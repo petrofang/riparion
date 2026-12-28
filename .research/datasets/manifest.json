@@ -1,0 +1,552 @@
+{
+  "HF070": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF070",
+    "riparion_use": "Beaver swamp and wetland hydrology: storm peaks and drought base flow",
+    "include": "daily|15min",
+    "files": {
+      "hf070-03-daily.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p07/hf070/hf070-03-daily.csv",
+        "sha256": "86037c56298b8da0215a7bd727d19e712e6784761eae000dd313ab65bea5ee8c",
+        "bytes": 379426,
+        "retrieved_at": "2026-12-28T03:08:50.387358+00:00"
+      },
+      "hf070-04-15min.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p07/hf070/hf070-04-15min.csv",
+        "sha256": "7af46d73e8d9b6375ee7cdd05197bcd94f2e6455b1bad2bf4018166564879c8a",
+        "bytes": 82903759,
+        "retrieved_at": "2026-12-28T03:08:56.918576+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:08:58.419097+00:00"
+  },
+  "HF002": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF002",
+    "riparion_use": "Hurricane blowdown recovery; pit-and-mound sizes and how saplings colonize them",
+    "include": "*",
+    "files": {
+      "hf002-01-control.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-01-control.csv",
+        "sha256": "31ce367b1b857f56a821d620cb77c92bc00bb317f90b7d49cba68e26a2d14301",
+        "bytes": 545851,
+        "retrieved_at": "2026-12-28T03:09:00.223730+00:00"
+      },
+      "hf002-02-experiment.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-02-experiment.csv",
+        "sha256": "26301dc216c99fad4597df346fccf8b39b47defeb89d5635f33a85848dcef220",
+        "bytes": 932587,
+        "retrieved_at": "2026-12-28T03:09:02.685249+00:00"
+      },
+      "hf002-03-damage-exp.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-03-damage-exp.csv",
+        "sha256": "219838bab47fbda29a26c0ea9aa3116e933187205323c31bc406d9da15080af4",
+        "bytes": 505895,
+        "retrieved_at": "2026-12-28T03:09:05.294745+00:00"
+      },
+      "hf002-04-damage-ctrl.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-04-damage-ctrl.csv",
+        "sha256": "a844c5e25a7d3bcf749b0b5613f4593d186a0aece328cd08a0c3e5064e49ff99",
+        "bytes": 185046,
+        "retrieved_at": "2026-12-28T03:09:07.538271+00:00"
+      },
+      "hf002-05-pit-mound.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-05-pit-mound.csv",
+        "sha256": "2eadca7ee93069d5b000c18300cf8284398840069c1d7b99ec092e08daf6cc54",
+        "bytes": 55169,
+        "retrieved_at": "2026-12-28T03:09:09.864148+00:00"
+      },
+      "hf002-06-regeneration.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-06-regeneration.csv",
+        "sha256": "0ee1dd3dfe8044ecc506c422623260eda0489b3b0083ddf15a81d16494474615",
+        "bytes": 992480,
+        "retrieved_at": "2026-12-28T03:09:12.301155+00:00"
+      },
+      "hf002-07-shrub-cover-height.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-07-shrub-cover-height.csv",
+        "sha256": "4545757e29206c372e1c0190ec123c646ca0d249e9c62c78f3979537578d863b",
+        "bytes": 107378,
+        "retrieved_at": "2026-12-28T03:09:14.612535+00:00"
+      },
+      "hf002-08-shrub-microsites.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-08-shrub-microsites.csv",
+        "sha256": "7076605ee94515abf3e3a862a9517dcc8b5676e6f5fc8137defc081cc7940a5f",
+        "bytes": 59264,
+        "retrieved_at": "2026-12-28T03:09:16.862354+00:00"
+      },
+      "hf002-09-herbs.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-09-herbs.csv",
+        "sha256": "9bae274484f1aa102966b282d672375c1e51159ba13e0562fa2deca3ecb6238d",
+        "bytes": 185813,
+        "retrieved_at": "2026-12-28T03:09:19.088588+00:00"
+      },
+      "hf002-10-recruitment.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-10-recruitment.csv",
+        "sha256": "d25163d65ca64ecb2aab632be1ae84b78623677c8f37356adfe14f2b73a0c477",
+        "bytes": 129847,
+        "retrieved_at": "2026-12-28T03:09:21.407411+00:00"
+      },
+      "hf002-11-regen-notes.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-11-regen-notes.csv",
+        "sha256": "057e1812682b5c1b5820f025ff66339b650192f295b6e9490500d5697185b14c",
+        "bytes": 224349,
+        "retrieved_at": "2026-12-28T03:09:23.849031+00:00"
+      },
+      "hf002-12-species.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-12-species.csv",
+        "sha256": "d25d19673736a6093f07a5ff3c5866156b777916c0796d8bfbc208e3bf328c5e",
+        "bytes": 8623,
+        "retrieved_at": "2026-12-28T03:09:26.001249+00:00"
+      },
+      "hf002-13-species-on-microsites.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf002/hf002-13-species-on-microsites.csv",
+        "sha256": "05bed155d44380d02386a33b23647048068e97f6e85df34d015eebbb757bbf88",
+        "bytes": 70418,
+        "retrieved_at": "2026-12-28T03:09:28.172393+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:09:29.672914+00:00"
+  },
+  "HF253": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF253",
+    "riparion_use": "35-ha stem map: density",
+    "include": "*",
+    "files": {
+      "hf253-01-elevation.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p25/hf253/hf253-01-elevation.csv",
+        "sha256": "2587754fff634db9e6a475b372dd8bb03f7ae2845e71c00cb4918334fd73acc6",
+        "bytes": 33058293,
+        "retrieved_at": "2026-12-28T03:09:33.396729+00:00"
+      },
+      "hf253-02-species-codes.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p25/hf253/hf253-02-species-codes.csv",
+        "sha256": "cd18a6a72e6434cfa70830d6fdbc70549307a3b54119a96475e3cf4a12a3fa5e",
+        "bytes": 5740,
+        "retrieved_at": "2026-12-28T03:09:35.595507+00:00"
+      },
+      "hf253-03-coordinates.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p25/hf253/hf253-03-coordinates.csv",
+        "sha256": "de7ddf5f3a7179435c9bcdbd8dc7fdf5a96b9aecf070e2540b881919a814a51f",
+        "bytes": 233,
+        "retrieved_at": "2026-12-28T03:09:37.634358+00:00"
+      },
+      "hf253-04-trees-2014.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p25/hf253/hf253-04-trees-2014.csv",
+        "sha256": "ebe5932c1d41b12377a08b849b00d04f7b65581c1cb27f4d00a8519648a12bc7",
+        "bytes": 9699549,
+        "retrieved_at": "2026-12-28T03:09:40.612324+00:00"
+      },
+      "hf253-05-stems-2014.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p25/hf253/hf253-05-stems-2014.csv",
+        "sha256": "1f788262ff77ba5bb24394d6674914962cd393438680c16e9d6eecba3be864cb",
+        "bytes": 13407924,
+        "retrieved_at": "2026-12-28T03:09:43.896093+00:00"
+      },
+      "hf253-06-stems-2019.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p25/hf253/hf253-06-stems-2019.csv",
+        "sha256": "bb48448b8a2cd920fcac7df21a352a0c70174652f11d76423b03770a565ce2e7",
+        "bytes": 12687409,
+        "retrieved_at": "2026-12-28T03:09:47.440679+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:09:48.941381+00:00"
+  },
+  "HF003": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF003",
+    "riparion_use": "Leaf-out and leaf-fall timing per species",
+    "include": "*",
+    "files": {
+      "hf003-01-plant.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-01-plant.csv",
+        "sha256": "fb5187f3b01e2caef03be5e874334299e9f7c6431041c1e87b4b6a36bf244824",
+        "bytes": 10317,
+        "retrieved_at": "2026-12-28T03:09:50.380783+00:00"
+      },
+      "hf003-02-daily.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-02-daily.csv",
+        "sha256": "de59faa83bb8950ef5d90baf62b066d7f8bc5b5ff721ddf061b582e4c0c5e776",
+        "bytes": 13969,
+        "retrieved_at": "2026-12-28T03:09:52.410483+00:00"
+      },
+      "hf003-03-spring.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-03-spring.csv",
+        "sha256": "1b77b82008671d331df4ef5130bc9b01f06841eb4e083186195400c5df099c48",
+        "bytes": 2952913,
+        "retrieved_at": "2026-12-28T03:09:55.164403+00:00"
+      },
+      "hf003-04-fall.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-04-fall.csv",
+        "sha256": "a700258e62fc62812ec6d0529ee04522cdf3467e59451bfa19cbcd8fdbb468a0",
+        "bytes": 1203947,
+        "retrieved_at": "2026-12-28T03:09:57.714235+00:00"
+      },
+      "hf003-05-spring-mean-ind.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-05-spring-mean-ind.csv",
+        "sha256": "d91f7f02749c4bf005aa67d0d70a42f54e5303d73f3fd4b6e5699b7956bc2555",
+        "bytes": 87174,
+        "retrieved_at": "2026-12-28T03:09:59.959982+00:00"
+      },
+      "hf003-06-spring-mean-spp.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-06-spring-mean-spp.csv",
+        "sha256": "accd4c0f879bc74cae7ed18eb0bf2f3d68b12ee3a4c825143d15af44f0c7ee19",
+        "bytes": 54233,
+        "retrieved_at": "2026-12-28T03:10:02.207840+00:00"
+      },
+      "hf003-07-fall-mean-ind.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-07-fall-mean-ind.csv",
+        "sha256": "58b6b1c617ffcbb38fbb2c45bbe6d929098636a8a53fec96c2fb4af81a3a21f2",
+        "bytes": 62283,
+        "retrieved_at": "2026-12-28T03:10:04.454890+00:00"
+      },
+      "hf003-08-fall-mean-spp.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-08-fall-mean-spp.csv",
+        "sha256": "b2d45a739e8c79c2bfb53c51f44dca216f1ae025def991d5ff98bb449dca1182",
+        "bytes": 35072,
+        "retrieved_at": "2026-12-28T03:10:06.622730+00:00"
+      },
+      "hf003-09-spring-dates.txt": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-09-spring-dates.txt",
+        "sha256": "6089d422e02fba05e114b728f8ca90e4ff092cd7c71fb481bfbd895c3f03aaee",
+        "bytes": 5150,
+        "retrieved_at": "2026-12-28T03:10:08.641784+00:00"
+      },
+      "hf003-10-fall-dates.txt": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-10-fall-dates.txt",
+        "sha256": "3caf8adfd2e524008df342582a3c80ae5b13bb91853445af6477c4fead96f36b",
+        "bytes": 3957,
+        "retrieved_at": "2026-12-28T03:10:10.717172+00:00"
+      },
+      "hf003-11-tree-locations.txt": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf003/hf003-11-tree-locations.txt",
+        "sha256": "819437b6a5162354b815dd04b03ead9c6a980181ee169d2a6745ab595313cb98",
+        "bytes": 10064,
+        "retrieved_at": "2026-12-28T03:10:12.830880+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:10:14.331360+00:00"
+  },
+  "HF001": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF001",
+    "riparion_use": "Climate driver: temperature",
+    "include": "daily-m|monthly-m",
+    "files": {
+      "hf001-04-monthly-m.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf001/hf001-04-monthly-m.csv",
+        "sha256": "418df0160dae5a76a7ed9b8465e3c8fd3781c4633c1aa71fafc4186c8c4a3474",
+        "bytes": 27762,
+        "retrieved_at": "2026-12-28T03:10:15.793934+00:00"
+      },
+      "hf001-06-daily-m.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p00/hf001/hf001-06-daily-m.csv",
+        "sha256": "48108052cc451d882ccd4479eabf5b9fd39e0c1046354e12d4aa0efa6ec47004",
+        "bytes": 1209795,
+        "retrieved_at": "2026-12-28T03:10:18.312729+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:10:19.813777+00:00"
+  },
+  "HF069": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF069",
+    "riparion_use": "Litterfall",
+    "include": "*",
+    "files": {
+      "hf069-01-lai-plot.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-01-lai-plot.csv",
+        "sha256": "eaa34e454560fc7bbf496079ed37108a4db9ee263666a00b248752628b536661",
+        "bytes": 342876,
+        "retrieved_at": "2026-12-28T03:10:21.429127+00:00"
+      },
+      "hf069-02-lai-site.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-02-lai-site.csv",
+        "sha256": "56e48d0bb32a73209b33e49cfea8668f5b9f4fa7d5add2cdd853308f742b180d",
+        "bytes": 22982,
+        "retrieved_at": "2026-12-28T03:10:23.612743+00:00"
+      },
+      "hf069-03-litter-chem.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-03-litter-chem.csv",
+        "sha256": "05321f72a762ebb51e4fb36f874a1672c133d4bcdd96fc03f1f9d49a2fbc60a4",
+        "bytes": 21619,
+        "retrieved_at": "2026-12-28T03:10:25.780884+00:00"
+      },
+      "hf069-04-canopy-chem.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-04-canopy-chem.csv",
+        "sha256": "60ed23ee16f4891b54bdecc51846fa21a4e65c5b74160b76bb5dd3257acd2830",
+        "bytes": 200146,
+        "retrieved_at": "2026-12-28T03:10:28.005450+00:00"
+      },
+      "hf069-05-litter.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-05-litter.csv",
+        "sha256": "a4c3ef45b9b8acc832033dac4992328f6e0e312b367c7cbaf8bbb7150afbd460",
+        "bytes": 2327798,
+        "retrieved_at": "2026-12-28T03:10:30.656318+00:00"
+      },
+      "hf069-06-litter-decomp.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-06-litter-decomp.csv",
+        "sha256": "3675531bc8365816c668819adefa2aa89468a295f09bab5288838a05a936b601",
+        "bytes": 11592,
+        "retrieved_at": "2026-12-28T03:10:32.740802+00:00"
+      },
+      "hf069-07-soil-moist.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-07-soil-moist.csv",
+        "sha256": "b842be3c56c76f6873af3edabaf0a5342df1c6b32ea5899eaa64515f18721874",
+        "bytes": 63425,
+        "retrieved_at": "2026-12-28T03:10:35.005040+00:00"
+      },
+      "hf069-08-soil-resp.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-08-soil-resp.csv",
+        "sha256": "11def259185fea3da1863199840056545f9cda4cfdca3ee7116ef8f6f4b39f77",
+        "bytes": 488414,
+        "retrieved_at": "2026-12-28T03:10:37.890136+00:00"
+      },
+      "hf069-09-ems-trees.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-09-ems-trees.csv",
+        "sha256": "4f5f6c1d936e355815a473086dfc3a07a6e14ff030c6ed44776329d702053058",
+        "bytes": 6898747,
+        "retrieved_at": "2026-12-28T03:10:47.920876+00:00"
+      },
+      "hf069-10-harvest-trees.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-10-harvest-trees.csv",
+        "sha256": "517869b07d11d05122e4ef5d97c66ff0f95e6416f57589712bde4ecf3cb9bc78",
+        "bytes": 2031350,
+        "retrieved_at": "2026-12-28T03:10:50.747604+00:00"
+      },
+      "hf069-11-understory-trees.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-11-understory-trees.csv",
+        "sha256": "fed64ed9161ac16bce042b8876e7bd83c4d6c13a30305ebf8dcd0869f7c7b7b7",
+        "bytes": 295906,
+        "retrieved_at": "2026-12-28T03:10:53.245187+00:00"
+      },
+      "hf069-12-biomass-basal.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-12-biomass-basal.csv",
+        "sha256": "88388d39ba828d03f44fff2840ff6812e2fd7b29111703217a92ae675f40414f",
+        "bytes": 109249,
+        "retrieved_at": "2026-12-28T03:10:55.647784+00:00"
+      },
+      "hf069-13-cwd.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-13-cwd.csv",
+        "sha256": "26272ebac4ed7d9044ac1bad49c9a56a58b2830e495607f4cbd5b0623a20f85b",
+        "bytes": 645027,
+        "retrieved_at": "2026-12-28T03:10:58.049195+00:00"
+      },
+      "hf069-14-fwd.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-14-fwd.csv",
+        "sha256": "d8c755325b320d4ea074af49dc7b9c6f20e3e4a2ddb9245a9c05aca4cc606a20",
+        "bytes": 56067,
+        "retrieved_at": "2026-12-28T03:11:00.289959+00:00"
+      },
+      "hf069-15-understory-summ.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-15-understory-summ.csv",
+        "sha256": "9e512688dbb3865653056ef73b0d1a5ebeae7d61c66831057b43db6f29f77122",
+        "bytes": 1348,
+        "retrieved_at": "2026-12-28T03:11:02.435449+00:00"
+      },
+      "hf069-16-ems-annual.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-16-ems-annual.csv",
+        "sha256": "de2e4285b169a30e4dbf3fbe819633396a07f66b59081141709cd609463f7151",
+        "bytes": 1210,
+        "retrieved_at": "2026-12-28T03:11:04.477642+00:00"
+      },
+      "hf069-17-harvest-annual.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-17-harvest-annual.csv",
+        "sha256": "62e97a0fd1a32271c272177f8a0953bb301e1439033eac3e65a0046533e9a1ae",
+        "bytes": 383,
+        "retrieved_at": "2026-12-28T03:11:06.570685+00:00"
+      },
+      "hf069-18-swc-2007-2017.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-18-swc-2007-2017.csv",
+        "sha256": "cb5ae6604e4df3671e44e8506cb96f99aa016b5da284e36381546841e5d316bc",
+        "bytes": 9425036,
+        "retrieved_at": "2026-12-28T03:11:09.935624+00:00"
+      },
+      "hf069-19-swc-since-2017.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-19-swc-since-2017.csv",
+        "sha256": "14cd2dce6add6d65d37b7fda4cf938fc18175b64e384d599a970e3e89b419d0b",
+        "bytes": 5167747,
+        "retrieved_at": "2026-12-28T03:11:12.939880+00:00"
+      },
+      "hf069-22-allometries.txt": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p06/hf069/hf069-22-allometries.txt",
+        "sha256": "bceb54667ac7168d6dbe5c74c0eed9fae06eaf1bf275da025784038791750105",
+        "bytes": 3878,
+        "retrieved_at": "2026-12-28T03:11:15.079579+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:11:16.580124+00:00"
+  },
+  "HF320": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF320",
+    "riparion_use": "80-year recovery after the 1938 hurricane",
+    "include": "*",
+    "files": {
+      "hf320-01-overstory.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p32/hf320/hf320-01-overstory.csv",
+        "sha256": "3a6052a04d942b76a5e78c7aed6e24902f38e07ddf26210636b2eade457798a2",
+        "bytes": 120442,
+        "retrieved_at": "2026-12-28T03:11:18.020202+00:00"
+      },
+      "hf320-02-cwd.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p32/hf320/hf320-02-cwd.csv",
+        "sha256": "597e8c1752553f59a990d4b2119002c6d4058b432adb842425b68b3f83d2f7f8",
+        "bytes": 3900,
+        "retrieved_at": "2026-12-28T03:11:20.179991+00:00"
+      },
+      "hf320-03-microtopo.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p32/hf320/hf320-03-microtopo.csv",
+        "sha256": "7f524db88d901182472b60a9c8dc30f64e2bc48b1666397e965de83b64828a7d",
+        "bytes": 85065,
+        "retrieved_at": "2026-12-28T03:11:22.452831+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:11:23.953258+00:00"
+  },
+  "HF443": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF443",
+    "riparion_use": "Hemlock loss: girdling vs logging synthesis",
+    "include": "*",
+    "files": {
+      "hf443-01-wood-prod-vol.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p44/hf443/hf443-01-wood-prod-vol.csv",
+        "sha256": "b84aa269f01e544f6f5e23dac2b0754634454cca866b2db6b8a928cd057f20f6",
+        "bytes": 238,
+        "retrieved_at": "2026-12-28T03:11:25.190136+00:00"
+      },
+      "hf443-02-wood-c.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p44/hf443/hf443-02-wood-c.csv",
+        "sha256": "0687520e69c325313a5858e041c1a3e9d1ab5fa8a1c8e2b58f4fb97de0ea2210",
+        "bytes": 930,
+        "retrieved_at": "2026-12-28T03:11:27.304330+00:00"
+      },
+      "hf443-03-sample-area.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p44/hf443/hf443-03-sample-area.csv",
+        "sha256": "44ebaf53c03bc8c3ef27f545a753f4c2db60a30ac2d26e4905b078765ceaf78a",
+        "bytes": 403,
+        "retrieved_at": "2026-12-28T03:11:29.419083+00:00"
+      },
+      "hf443-04-tree-comp.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p44/hf443/hf443-04-tree-comp.csv",
+        "sha256": "f15ba559a79ee61d0bb51de866fcca638f84d683b49184af67edd086733d7922",
+        "bytes": 60216,
+        "retrieved_at": "2026-12-28T03:11:31.589896+00:00"
+      },
+      "hf443-05-hem-rem-scripts-2024.zip": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p44/hf443/hf443-05-hem-rem-scripts-2024.zip",
+        "sha256": "6873fa51a14768f6a49d71979b2dff68084ea5393dc8dbcff15d6de6aea3c5f6",
+        "bytes": 37380,
+        "retrieved_at": "2026-12-28T03:11:33.776851+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:11:35.277468+00:00"
+  },
+  "HF106": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF106",
+    "riparion_use": "Understory response to hemlock loss",
+    "include": "*",
+    "files": {
+      "hf106-01-species-codes.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-01-species-codes.csv",
+        "sha256": "81f5c38258ef68c888c518a3e85aeb776daa6d3da862921632736512d009c93e",
+        "bytes": 5646,
+        "retrieved_at": "2026-12-28T03:11:36.588841+00:00"
+      },
+      "hf106-02-o-layer.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-02-o-layer.csv",
+        "sha256": "6e56799f180b5b4c3553db440d6209e4483665c2e233f9952c523ab9eb5241bf",
+        "bytes": 46856,
+        "retrieved_at": "2026-12-28T03:11:38.837544+00:00"
+      },
+      "hf106-03-shrub-herb-cover.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-03-shrub-herb-cover.csv",
+        "sha256": "83e3c1cd765bcc3a6ff43cbc2018a05903de24b8b434f40f9fea770b45be2ef4",
+        "bytes": 240506,
+        "retrieved_at": "2026-12-28T03:11:41.241758+00:00"
+      },
+      "hf106-04-seedling-count-cover.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-04-seedling-count-cover.csv",
+        "sha256": "22b5f5529c38d07ae44184351ff37b03bb1b8a1db4aa11d1062d0955323664d4",
+        "bytes": 213106,
+        "retrieved_at": "2026-12-28T03:11:43.547675+00:00"
+      },
+      "hf106-05-sapling.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-05-sapling.csv",
+        "sha256": "20189702726b511509ee6654274892943eddfeff6aa29a29b3bdbb77b686d853",
+        "bytes": 11519,
+        "retrieved_at": "2026-12-28T03:11:45.701997+00:00"
+      },
+      "hf106-06-species.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-06-species.csv",
+        "sha256": "65a47be249adce839d6a46ad36e788faf3f195fb09fd82829be128e02a4384e3",
+        "bytes": 40802,
+        "retrieved_at": "2026-12-28T03:11:47.846166+00:00"
+      },
+      "hf106-07-sapling-heights.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p10/hf106/hf106-07-sapling-heights.csv",
+        "sha256": "0bee404ae428be7647bba5f0632940b881dc417a13e972e44431d9cddda3eed4",
+        "bytes": 23637,
+        "retrieved_at": "2026-12-28T03:11:50.208591+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:11:51.709333+00:00"
+  },
+  "HF011": {
+    "title": "Data Archive",
+    "page": "https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF011",
+    "riparion_use": "New England hurricane history 1620-1997",
+    "include": "*",
+    "files": {
+      "hf011-01-hurricanes.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p01/hf011/hf011-01-hurricanes.csv",
+        "sha256": "903019101515c84609048b12d03a84f9db3cd7b601758c2eed4fe899b8e5437d",
+        "bytes": 3390,
+        "retrieved_at": "2026-12-28T03:11:53.080181+00:00"
+      },
+      "hf011-02-damage.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p01/hf011/hf011-02-damage.csv",
+        "sha256": "4e90fffab78177fe974a6759feb66da68ae4a5a0b153ee2e6e019621f19d8adc",
+        "bytes": 38118,
+        "retrieved_at": "2026-12-28T03:11:55.325397+00:00"
+      },
+      "hf011-03-tracks.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p01/hf011/hf011-03-tracks.csv",
+        "sha256": "e69e486a33419b8f3a89105d3a7bd9ae448a96b6c7ea79294138eedbb0af33ab",
+        "bytes": 103246,
+        "retrieved_at": "2026-12-28T03:11:57.648998+00:00"
+      },
+      "hf011-04-site.csv": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p01/hf011/hf011-04-site.csv",
+        "sha256": "33a53d595da53111552b7e041b9d14c89639db5116d7474615ebf30c63e098bb",
+        "bytes": 2842,
+        "retrieved_at": "2026-12-28T03:11:59.699535+00:00"
+      },
+      "hf011-05-reports.txt": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p01/hf011/hf011-05-reports.txt",
+        "sha256": "2bc101e3d26014d08e396586feb6cbb22e7cd39ac61f903f0c2845ac5e6e9c79",
+        "bytes": 742787,
+        "retrieved_at": "2026-12-28T03:12:02.707384+00:00"
+      },
+      "hf011-06-gis.zip": {
+        "url": "https://harvardforest.fas.harvard.edu/data/p01/hf011/hf011-06-gis.zip",
+        "sha256": "5db54c5b7ed358ec20466755142f068d6470eb92d5bb366f03b5fb959bb7f80e",
+        "bytes": 75287,
+        "retrieved_at": "2026-12-28T03:12:04.869588+00:00"
+      }
+    },
+    "status": "success",
+    "updated_at": "2026-12-28T03:12:06.370001+00:00"
+  }
+}

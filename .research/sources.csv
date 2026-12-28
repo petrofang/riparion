@@ -1,0 +1,15 @@
+creator,title,url,riparion_topics,source_type,ingestion_status
+Tom Wessels,Reading the Forested Landscape playlist,https://www.youtube.com/playlist?list=PL-cKOnYB94s4rDvYLB-AbYdSYVzycHe12,"forest forensics, disturbance, succession",video,success
+Tom Wessels,Cary Institute lecture,https://www.youtube.com/watch?v=OsY4Ugl8_3A,"forest dynamics, beaver ponds",video,success
+Tom Wessels,Ecology of Coevolved Species,https://www.youtube.com/watch?v=hCAvBmY7ZgA,"mutualism, coevolution",video,success
+Tom Wessels,Roadside Ecology,https://www.youtube.com/watch?v=UVvDByTRurA,"regional habitats, trees",video,success
+Bernd Heinrich,Life in the Maine Woods,https://lithub.com/bernd-heinrich-on-his-life-in-the-maine-woods/,"seasonality, natural history",article,success
+Bernd Heinrich,A Naturalist at Large,https://books.google.com/books/about/A_Naturalist_at_Large.html?id=S6_qDwAAQBAJ,wildlife behavior,book preview,manual
+Harvard Forest,Data Archive,https://harvardforest.fas.harvard.edu/data-archives/data-archive/data-archive-expanded/,empirical ecology,dataset catalog,success
+Harvard Forest,Long-term measurements,https://harvardforest1.fas.harvard.edu/exist/apps/datasets/da-long.html?min=30,"phenology, disturbance, plots",dataset catalog,success
+Native Plant Trust,Go Botany,https://gobotany.nativeplanttrust.org/,"plant traits, habitat, range",species reference,success
+Joan Maloof,Biodiversity in Old-Growth Forests,https://archive.adirondackcouncil.org/news/biodiversity-in-old-growth-forests-1528.html,old-growth biodiversity,article,success
+Joan Maloof,Natures Temples presentation,https://archive.org/details/Nature_s_Temples_-_Old_Growth_Forests_with_Dr._Joan_Maloof,"old-growth ecology, captions available",video,success
+USDA Forest Service,FIA DataMart,https://research.fs.usda.gov/products/dataandtools/fia-datamart,"forest composition, regeneration",dataset catalog,success
+USDA Forest Service,Forest Ecosystem Atlas,https://research.fs.usda.gov/nrs/products/dataandtools/forest-ecosystem-atlas?spp=802,tree habitat suitability,atlas,success
+UVM FEMC,FIA Forest Type Transitions,https://www.uvm.edu/femc/fia-transitions,regional transitions,data visualization,success

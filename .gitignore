@@ -1,4 +1,15 @@
-.research
+# --- .research: track pipeline + outputs, not raw third-party content ---
+.research/*
+!.research/*.py
+!.research/*.csv
+!.research/*.md
+!.research/manifest.json
+!.research/params/
+!.research/notes/
+!.research/datasets/
+.research/datasets/*
+!.research/datasets/manifest.json
+.research/sources.bak.csv
 
 # Logs
 logs

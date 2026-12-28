@@ -1,0 +1,175 @@
+{
+  "https://www.youtube.com/playlist?list=PL-cKOnYB94s4rDvYLB-AbYdSYVzycHe12": {
+    "creator": "Tom Wessels",
+    "title": "Reading the Forested Landscape playlist",
+    "url": "https://www.youtube.com/playlist?list=PL-cKOnYB94s4rDvYLB-AbYdSYVzycHe12",
+    "riparion_topics": "forest forensics, disturbance, succession",
+    "source_type": "video",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\video\\tom-wessels\\zcLQz-oR6sw\\transcript.md",
+      "sources\\video\\tom-wessels\\L81Ihhqe0gY\\transcript.md",
+      "sources\\video\\tom-wessels\\tEAfFq3gb30\\transcript.md",
+      "sources\\video\\tom-wessels\\hCAvBmY7ZgA\\transcript.md",
+      "sources\\video\\tom-wessels\\UVvDByTRurA\\transcript.md"
+    ],
+    "updated_at": "2026-12-28T02:52:02.624273+00:00"
+  },
+  "https://www.youtube.com/watch?v=OsY4Ugl8_3A": {
+    "creator": "Tom Wessels",
+    "title": "Cary Institute lecture",
+    "url": "https://www.youtube.com/watch?v=OsY4Ugl8_3A",
+    "riparion_topics": "forest dynamics, beaver ponds",
+    "source_type": "video",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\video\\tom-wessels\\OsY4Ugl8_3A\\transcript.md"
+    ],
+    "updated_at": "2026-12-28T02:52:11.183799+00:00"
+  },
+  "https://www.youtube.com/watch?v=hCAvBmY7ZgA": {
+    "creator": "Tom Wessels",
+    "title": "Ecology of Coevolved Species",
+    "url": "https://www.youtube.com/watch?v=hCAvBmY7ZgA",
+    "riparion_topics": "mutualism, coevolution",
+    "source_type": "video",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\video\\tom-wessels\\hCAvBmY7ZgA\\transcript.md"
+    ],
+    "updated_at": "2026-12-28T02:52:19.000018+00:00"
+  },
+  "https://www.youtube.com/watch?v=UVvDByTRurA": {
+    "creator": "Tom Wessels",
+    "title": "Roadside Ecology",
+    "url": "https://www.youtube.com/watch?v=UVvDByTRurA",
+    "riparion_topics": "regional habitats, trees",
+    "source_type": "video",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\video\\tom-wessels\\UVvDByTRurA\\transcript.md"
+    ],
+    "updated_at": "2026-12-28T02:52:24.677386+00:00"
+  },
+  "https://lithub.com/bernd-heinrich-on-his-life-in-the-maine-woods/": {
+    "creator": "Bernd Heinrich",
+    "title": "Life in the Maine Woods",
+    "url": "https://lithub.com/bernd-heinrich-on-his-life-in-the-maine-woods/",
+    "riparion_topics": "seasonality, natural history",
+    "source_type": "article",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\articles\\bernd-heinrich_life-in-the-maine-woods.md"
+    ],
+    "updated_at": "2026-12-28T02:52:27.456632+00:00"
+  },
+  "https://books.google.com/books/about/A_Naturalist_at_Large.html?id=S6_qDwAAQBAJ": {
+    "creator": "Bernd Heinrich",
+    "title": "A Naturalist at Large",
+    "url": "https://books.google.com/books/about/A_Naturalist_at_Large.html?id=S6_qDwAAQBAJ",
+    "riparion_topics": "wildlife behavior",
+    "source_type": "book preview",
+    "ingestion_status": "manual",
+    "files": [],
+    "updated_at": "2026-12-28T02:52:29.458316+00:00"
+  },
+  "https://harvardforest.fas.harvard.edu/data-archives/data-archive/data-archive-expanded/": {
+    "creator": "Harvard Forest",
+    "title": "Data Archive",
+    "url": "https://harvardforest.fas.harvard.edu/data-archives/data-archive/data-archive-expanded/",
+    "riparion_topics": "empirical ecology",
+    "source_type": "dataset catalog",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\catalogs\\harvard-forest_data-archive.md"
+    ],
+    "updated_at": "2026-12-28T02:52:31.932546+00:00"
+  },
+  "https://harvardforest1.fas.harvard.edu/exist/apps/datasets/da-long.html?min=30": {
+    "creator": "Harvard Forest",
+    "title": "Long-term measurements",
+    "url": "https://harvardforest1.fas.harvard.edu/exist/apps/datasets/da-long.html?min=30",
+    "riparion_topics": "phenology, disturbance, plots",
+    "source_type": "dataset catalog",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\catalogs\\harvard-forest_long-term-measurements.md"
+    ],
+    "updated_at": "2026-12-28T02:52:34.410738+00:00"
+  },
+  "https://gobotany.nativeplanttrust.org/": {
+    "creator": "Native Plant Trust",
+    "title": "Go Botany",
+    "url": "https://gobotany.nativeplanttrust.org/",
+    "riparion_topics": "plant traits, habitat, range",
+    "source_type": "species reference",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\catalogs\\native-plant-trust_go-botany.md"
+    ],
+    "updated_at": "2026-12-28T02:52:37.003943+00:00"
+  },
+  "https://archive.adirondackcouncil.org/news/biodiversity-in-old-growth-forests-1528.html": {
+    "creator": "Joan Maloof",
+    "title": "Biodiversity in Old-Growth Forests",
+    "url": "https://archive.adirondackcouncil.org/news/biodiversity-in-old-growth-forests-1528.html",
+    "riparion_topics": "old-growth biodiversity",
+    "source_type": "article",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\articles\\joan-maloof_biodiversity-in-old-growth-forests.md"
+    ],
+    "updated_at": "2026-12-28T02:52:39.569399+00:00"
+  },
+  "https://archive.org/details/Nature_s_Temples_-_Old_Growth_Forests_with_Dr._Joan_Maloof": {
+    "creator": "Joan Maloof",
+    "title": "Natures Temples presentation",
+    "url": "https://archive.org/details/Nature_s_Temples_-_Old_Growth_Forests_with_Dr._Joan_Maloof",
+    "riparion_topics": "old-growth ecology, captions available",
+    "source_type": "video",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\video\\joan-maloof\\nature-s-temples-old-growth-forests-with-dr-joan-maloof\\transcript_nature-s-temples-old-growth-forests-with-dr-joan-maloof-en-asr.md",
+      "sources\\video\\joan-maloof\\nature-s-temples-old-growth-forests-with-dr-joan-maloof\\transcript_nature-s-temples-old-growth-forests-with-dr-joan-maloof-en.md",
+      "sources\\video\\joan-maloof\\nature-s-temples-old-growth-forests-with-dr-joan-maloof\\transcript_nature-s-temples-old-growth-forests-with-dr-joan-maloof-es-asr.md",
+      "sources\\video\\joan-maloof\\nature-s-temples-old-growth-forests-with-dr-joan-maloof\\transcript_nature-s-temples-old-growth-forests-with-dr-joan-maloof-es.md"
+    ],
+    "updated_at": "2026-12-28T02:53:02.467965+00:00"
+  },
+  "https://research.fs.usda.gov/products/dataandtools/fia-datamart": {
+    "creator": "USDA Forest Service",
+    "title": "FIA DataMart",
+    "url": "https://research.fs.usda.gov/products/dataandtools/fia-datamart",
+    "riparion_topics": "forest composition, regeneration",
+    "source_type": "dataset catalog",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\catalogs\\usda-forest-service_fia-datamart.md"
+    ],
+    "updated_at": "2026-12-28T02:53:05.531765+00:00"
+  },
+  "https://research.fs.usda.gov/nrs/products/dataandtools/forest-ecosystem-atlas?spp=802": {
+    "creator": "USDA Forest Service",
+    "title": "Forest Ecosystem Atlas",
+    "url": "https://research.fs.usda.gov/nrs/products/dataandtools/forest-ecosystem-atlas?spp=802",
+    "riparion_topics": "tree habitat suitability",
+    "source_type": "atlas",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\catalogs\\usda-forest-service_forest-ecosystem-atlas.md"
+    ],
+    "updated_at": "2026-12-28T02:53:09.944500+00:00"
+  },
+  "https://www.uvm.edu/femc/fia-transitions": {
+    "creator": "UVM FEMC",
+    "title": "FIA Forest Type Transitions",
+    "url": "https://www.uvm.edu/femc/fia-transitions",
+    "riparion_topics": "regional transitions",
+    "source_type": "data visualization",
+    "ingestion_status": "success",
+    "files": [
+      "sources\\catalogs\\uvm-femc_fia-forest-type-transitions.md"
+    ],
+    "updated_at": "2026-12-28T02:53:12.448120+00:00"
+  }
+}
