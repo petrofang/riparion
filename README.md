@@ -1,8 +1,8 @@
-# Project Canopy
+# Riparion 
 
 A first-person watershed-restoration game built with TypeScript, Vite and Three.js (WebGPU, with automatic WebGL2 fallback). You walk a real-scale valley, read its soil and water, and bring a degraded stream back to life with shade, stone, roots and time.
 
-**Play it in your browser: <https://petrofang.github.io/project-canopy/>**. It needs a keyboard and a mouse or trackpad, and runs best in an up-to-date Chrome or Edge. Saves stay in the browser you play in.
+**Play it in your browser: <https://petrofang.github.io/riparion/>**. It needs a keyboard and a mouse or trackpad, and runs best in an up-to-date Chrome or Edge. Saves stay in the browser you play in.
 
 ## Quick start
 
