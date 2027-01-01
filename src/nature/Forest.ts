@@ -6,11 +6,11 @@
 import { decodeForest } from './ForestFile';
 import type { PlannedTree } from './ForestPlan';
 import type { Land } from './Land';
-import { HURRICANE_FALL } from './StandHistory';
+import { BLIGHT, HURRICANE_FALL } from './StandHistory';
 import { rnd } from './noise';
 import type { FallCause } from './StandSim';
 import { MAX_SLOPE, slopeAt } from './StandSite';
-import { STAND_SPECIES } from './StandSpecies';
+import { SPECIES_INDEX, STAND_SPECIES } from './StandSpecies';
 
 export interface GrownTree extends PlannedTree {
   /** Year of the innermost ring at breast height. */
@@ -88,6 +88,24 @@ function scarOf(t: GrownTree, land: Land): number | null {
   return Math.hypot(gx, gz) < 0.2 ? null : Math.atan2(gz, gx);
 }
 
+/**
+ * Great chestnuts that nobody felled, dead on their feet round the chestnut slope and on the rise north of it, so that
+ * the place can be told from a distance. No root of theirs is alive. Set by hand: the forest file knows nothing of them.
+ */
+const DEAD_CHESTNUTS: ReadonlyArray<[x: number, z: number, heightM: number, dbhCm: number]> = [
+  // Four close together on the crest, where somebody coming from the farm will see them.
+  [340, 380, 23, 112], [346, 384, 18, 96], [334, 376, 20, 104], [341, 389, 15, 90],
+  [326, 388, 16, 80], [370, 396, 19, 92], [316, 418, 18, 86], [384, 426, 22, 104],
+  [292, 432, 15, 78], [406, 472, 18, 88], [354, 518, 17, 84], [292, 510, 20, 94],
+];
+
+function deadChestnuts(land: Land): Snag[] {
+  const { id, matureHeight } = STAND_SPECIES[SPECIES_INDEX.american_chestnut];
+  return DEAD_CHESTNUTS.map(([x, z, height, dbhCm], i) => ({
+    id, x, y: land.height(x, z) - ROOT_DEPTH, z, scale: 1, seed: 90001 + i * 13, dbhCm, standing: height / matureHeight, deathYear: BLIGHT + (i % 4),
+  }));
+}
+
 export function loadForest(buffer: ArrayBuffer, land: Land): Forest {
   const { year, trees, snags, logs } = decodeForest(buffer);
   return {
@@ -100,7 +118,10 @@ export function loadForest(buffer: ArrayBuffer, land: Land): Forest {
         return habitat !== 'alpine' && (habitat !== 'krummholz' || slopeAt(land, t.x, t.z) <= MAX_SLOPE);
       })
       .map((t) => ({ ...t, scar: scarOf(t, land) })),
-    snags: snags.map(({ species, x, z, ...rest }, i) => ({ id: STAND_SPECIES[species].id, x, y: land.height(x, z) - ROOT_DEPTH, z, seed: i * 11 + 5, ...rest })),
+    snags: [
+      ...snags.map(({ species, x, z, ...rest }, i) => ({ id: STAND_SPECIES[species].id, x, y: land.height(x, z) - ROOT_DEPTH, z, seed: i * 11 + 5, ...rest })),
+      ...deadChestnuts(land),
+    ],
     logs: logs.map(({ species, x, z, ...rest }) => ({
       id: STAND_SPECIES[species].id,
       x,

@@ -257,6 +257,10 @@ describe('what the trees remember', () => {
     const slope = near(STORY_GROUND.chestnuts, 50);
     expect(slope(all).length).toBeGreaterThan(20);
     expect(slope(grown)).toEqual([]);
+    // The great dead ones that mark the place from afar have nothing alive at the root.
+    const dead = near(STORY_GROUND.chestnuts, 110)(forest.snags).filter((t) => t.id === 'american_chestnut' && t.dbhCm > 75 && t.standing > 0.45);
+    expect(dead.length).toBeGreaterThanOrEqual(12);
+    for (const t of dead) expect(near(t, 8)(all)).toEqual([]);
   });
 
   it('the elms: young ones by the water, and a great one only here and there', () => {

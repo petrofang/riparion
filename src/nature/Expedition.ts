@@ -94,6 +94,8 @@ const SAVE_VERSION = 2;
 /** Metres beyond the edge of a place in which its trees still lived through what happened there. */
 const CORE_MARGIN = 40;
 const FIRST_PLACES: PlaceId[] = ['reach', 'blowdown'];
+/** Newer places, marked from the start in the sandbox, where nobody has to earn the way to them. */
+const SANDBOX_PLACES: PlaceId[] = ['chestnuts'];
 /** Before version 2 these were in every pack from the first morning. */
 const ONCE_FREE: FieldTool[] = ['net', 'corer', 'kit'];
 const CHESTNUT = 'american_chestnut';
@@ -503,7 +505,7 @@ export class Expedition {
     this.revealed.clear();
     // A case solved long ago may point somewhere new by now.
     const shown = (this.cases.cases as StoryCase[]).flatMap((c) => (this.cases.state(c.id).solved ? (c.reward.reveals ?? []) : []));
-    for (const p of [...FIRST_PLACES, ...ids(raw.revealed), ...shown]) if (known(p)) this.revealed.add(p);
+    for (const p of [...FIRST_PLACES, ...(mode === 'sandbox' ? SANDBOX_PLACES : []), ...ids(raw.revealed), ...shown]) if (known(p)) this.revealed.add(p);
     this.visited.clear();
     for (const p of ids(raw.visited)) if (known(p)) this.visited.add(p);
     this.surveys.load(raw.surveys);

@@ -29,6 +29,10 @@ Paillet, who examined the root crowns, found most began as seedlings. We follow 
 3. **A canker**: orange pinheads, dead above, fresh shoots below.
 4. **Large stumps with no living sprouts.** The quiet clue that breaks the obvious answer.
 
+**Landmark (design).** Twelve tall dead chestnuts stand on the rise to the north and around the slope, so the place can be
+found. Paillet 1988 describes old stands "containing many chestnut snags and stumps" with very few or no sprouts, which
+fits. That was written in the 1980s: no source read says how many still stand today. Their number, size and places are ours.
+
 **Shape:** *revise*. The tempting answer is "they grow from the big stumps". Walking from stump to stump shows that
 the big ones have no living sprouts.
 

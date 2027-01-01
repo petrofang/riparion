@@ -43,6 +43,15 @@ describe('expedition', () => {
     expect(events.some((x) => x.type === 'rank')).toBe(true);
   });
 
+  it('marks the chestnut slope from the start in the sandbox, and nowhere else', () => {
+    const begun = (mode: 'sandbox' | 'naturalist' | 'expedition') => {
+      const e = new Expedition(land);
+      e.load(null, mode);
+      return e.revealed.has('chestnuts');
+    };
+    expect([begun('sandbox'), begun('naturalist'), begun('expedition')]).toEqual([true, false, false]);
+  });
+
   it('announces a case when its first clue is found and again when it can be answered', () => {
     const e = new Expedition(land);
     const seen: string[] = [];

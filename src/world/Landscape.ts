@@ -247,7 +247,8 @@ export class Landscape {
       const r = s.dbhCm / 200;
       e.set((rnd(s.seed) - 0.5) * 0.12, rnd(s.seed + 1) * 6.28, (rnd(s.seed + 2) - 0.5) * 0.12);
       mesh.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), q.setFromEuler(e), new THREE.Vector3(r, height, r)));
-      mesh.setColorAt(i, c.setHSL(0.09, 0.1, 0.42 + rnd(s.seed + 3) * 0.16));
+      // Chestnut weathers hard and pale, and keeps.
+      mesh.setColorAt(i, c.setHSL(0.09, 0.1, (s.id === 'american_chestnut' ? 0.62 : 0.42) + rnd(s.seed + 3) * 0.16));
     });
     mesh.count = snags.length;
     mesh.castShadow = mesh.receiveShadow = true;
