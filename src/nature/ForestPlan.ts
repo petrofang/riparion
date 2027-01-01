@@ -30,22 +30,22 @@ interface Stand {
 }
 
 /**
- * Relative abundance of canopy species. Chestnut and elm stand as they did before blight and Dutch elm
- * disease: this is the forest as it was, and could be again.
+ * Relative abundance of canopy species, for when the grown forest cannot be read. Chestnut is left out: its few
+ * survivors are known one by one.
  */
 export const STANDS: Record<HabitatId, Stand | null> = {
   stream: null,
   meadow: null,
   alpine: null,
-  hardwood: { density: 0.9, scale: [0.72, 1.12], mix: { sugar_maple: 3, american_beech: 3, yellow_birch: 2, american_chestnut: 1.1, northern_red_oak: 0.9, eastern_hemlock: 0.7, paper_birch: 0.6, eastern_white_pine: 0.4, white_oak: 0.2 } },
-  rich_cove: { density: 0.82, scale: [0.95, 1.2], mix: { sugar_maple: 7, american_elm: 1.4, yellow_birch: 1, american_beech: 0.6 } },
+  hardwood: { density: 0.9, scale: [0.72, 1.12], mix: { sugar_maple: 3, american_beech: 3, yellow_birch: 2, red_maple: 1.6, white_ash: 0.6, black_birch: 0.3, northern_red_oak: 0.9, eastern_hemlock: 0.7, paper_birch: 0.6, eastern_white_pine: 0.4, white_oak: 0.2 } },
+  rich_cove: { density: 0.82, scale: [0.95, 1.2], mix: { sugar_maple: 7, white_ash: 1.2, american_elm: 0.2, yellow_birch: 1, american_beech: 0.6 } },
   hemlock_ravine: { density: 0.95, scale: [0.8, 1.2], mix: { eastern_hemlock: 9, yellow_birch: 1.8, red_spruce: 0.5, american_beech: 0.3 } },
-  oak_ridge: { density: 0.68, scale: [0.5, 0.85], mix: { northern_red_oak: 4, white_oak: 2, american_chestnut: 2, eastern_white_pine: 1.8, paper_birch: 0.4 } },
+  oak_ridge: { density: 0.68, scale: [0.5, 0.85], mix: { northern_red_oak: 4, white_oak: 2, red_maple: 0.8, black_birch: 0.8, eastern_white_pine: 1.8, paper_birch: 0.4 } },
   spruce_fir: { density: 0.97, scale: [0.5, 0.9], mix: { red_spruce: 4, balsam_fir: 4, paper_birch: 0.9, yellow_birch: 0.2 } },
   krummholz: { density: 0.8, scale: [0.07, 0.2], mix: { balsam_fir: 3, black_spruce: 2.5 } },
   bog: { density: 0.42, scale: [0.22, 0.6], mix: { black_spruce: 4, tamarack: 3 } },
   old_field: { density: 0.08, scale: [0.25, 0.7], mix: { eastern_white_pine: 4, paper_birch: 1, sugar_maple: 0.5 } },
-  alder_bank: { density: 0.3, scale: [0.7, 1.05], mix: { silver_maple: 3, american_elm: 2, yellow_birch: 1, eastern_hemlock: 0.5 } },
+  alder_bank: { density: 0.3, scale: [0.7, 1.05], mix: { silver_maple: 3, red_maple: 1, american_elm: 0.5, yellow_birch: 1, eastern_hemlock: 0.5 } },
   beaver_pond: { density: 0.05, scale: [0.5, 0.9], mix: { silver_maple: 2, tamarack: 1 } },
   vernal_pool: { density: 0.18, scale: [0.7, 1], mix: { silver_maple: 2, yellow_birch: 1 } },
 };
@@ -58,7 +58,7 @@ export function siteMix(habitat: HabitatId, elevation: number, north: number): R
   const w = { ...stand.mix };
   // Oaks, chestnut and pine keep to low, warm slopes; yellow birch, beech and spruce take over higher up.
   const warm = Math.max(0, 1 - elevation * 1.6) * (1 - 0.6 * Math.max(0, north)) + 0.5 * Math.max(0, -north);
-  for (const id of ['northern_red_oak', 'white_oak', 'american_chestnut', 'eastern_white_pine']) w[id] *= 0.25 + 2 * warm;
+  for (const id of ['northern_red_oak', 'white_oak', 'black_birch', 'eastern_white_pine']) w[id] *= 0.25 + 2 * warm;
   w.yellow_birch *= 0.5 + 1.6 * elevation;
   w.american_beech *= 0.8 + 0.5 * Math.max(0, north);
   w.eastern_hemlock *= 1 + Math.max(0, north);

@@ -315,12 +315,24 @@ export class TrailCamera implements HandTool {
     return this.book.serialize();
   }
 
+  /** A camera whose tree is no longer there goes back in the pack, with its pictures in the album. */
+  private recover(): void {
+    const fallen = this.book.hanging.filter((d) => !this.scene.landscape.trees.near(d.tree.x, d.tree.z, 0.5).length);
+    if (!fallen.length) return;
+    for (const d of fallen) {
+      this.book.collect(d.id, d.next);
+      this.book.takeDown(d.id, d.next);
+    }
+    this.hooks.toast('The tree your trail camera hung on has come down. You found the camera in the leaves, none the worse, and it is back in your pack. Its pictures are in the album.', 'info');
+  }
+
   /** Restores a save, or begins afresh with null. */
   load(saved: string | null | undefined): void {
     this.scene.trailcams.cancelOrders();
     this.photos.forgetWaiting();
     this.book.load(saved, this.world, Math.floor(Math.random() * 2 ** 31));
     this.last = NaN;
+    this.recover();
     this.sync();
     void this.photos.keepOnly(new Set(this.book.pictures.map((p) => pictureKey(this.book, p))));
   }

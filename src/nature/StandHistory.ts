@@ -2,6 +2,7 @@
  * What people, wind, fire, ice and beavers did to this valley, and when. Every event is dated to the end of
  * a growing season, so survivors show their first wide ring the year after.
  */
+import { STORY_GROUND } from './Land';
 import { fbm, hash2, smoothstep } from './noise';
 import type { StandSite } from './StandSite';
 
@@ -24,6 +25,30 @@ const LOGGING = 1947;
 const ICE = 1997;
 const BEAVERS_RETURN = 2003;
 const REACH_CUT = 2021;
+/** Settlers burned the western knob for pasture; the rain took the soil, and no wood has closed over it since. */
+const KNOB_BURNED = 1820;
+/** Most blighted chestnut near Vernon, Vermont, was salvaged in 1915 (see .research/notes/mechanics/chestnut.md). */
+export const BLIGHT = 1915;
+/**
+ * When these reached the valley is the game's own choice. Dutch elm disease came to America in the 1930s; the
+ * adelgid was on wild trees in Vermont by 2007, and the ash borer in both states by 2018.
+ */
+export const ELM_DISEASE = 1950;
+export const ADELGID = 2013;
+export const ASH_BORER = 2019;
+
+/** Where the few chestnuts stand that the blight never found, and the great elms its own disease passed by. */
+export const SPARED: ReadonlyArray<{ species: 'american_chestnut' | 'american_elm'; x: number; z: number }> = [
+  { species: 'american_chestnut', x: 126, z: -152 },
+  { species: 'american_chestnut', x: -116, z: -148 },
+  { species: 'american_chestnut', x: 560, z: -250 },
+  { species: 'american_chestnut', x: 610, z: 60 },
+  { species: 'american_chestnut', x: 180, z: 560 },
+  { species: 'american_chestnut', x: -170, z: 260 },
+  { species: 'american_elm', x: 30, z: 190 },
+  { species: 'american_elm', x: -230, z: 100 },
+  { species: 'american_elm', x: 20, z: 330 },
+];
 
 const LOT_CELL = 20;
 
@@ -35,6 +60,16 @@ export class ValleyHistory {
   readonly meadow: Float32Array;
   /** Where old fence-line pines stood ready to seed an abandoned pasture. */
   readonly pines: Float32Array;
+  /** Where the adelgid has settled on the hemlocks. */
+  readonly adelgid: Float32Array;
+  /** The warm slope where chestnut seeded in thickest. */
+  readonly chestnuts: Float32Array;
+  /** Hardwoods never cut, where the trees of disturbed ground are scarce (Leak 1973). */
+  readonly oldwood: Float32Array;
+  /** Kept for sugar, so that maple had the first claim on every gap. */
+  readonly sugarbush: Float32Array;
+  /** Ground that lost its soil and stays open. */
+  readonly ledge: Float32Array;
   readonly lots: Array<{ x: number; z: number }> = [];
   private readonly lotGrid: number[][] = [];
   private readonly lotGridWidth: number;
@@ -52,16 +87,25 @@ export class ValleyHistory {
     const sheep = blob('erratic', 66, 80, 46);
     this.pines = sheep;
     const sugarbush = blob('sugarbush', 60, 80, 34);
+    this.sugarbush = sugarbush;
     const blowdown = blob('blowdown', 56, 84, 26);
     const ridge = site.communityMask(['oak_ridge'], 12);
     const ravine = site.communityMask(['hemlock_ravine'], 8);
     const cove = site.communityMask(['rich_cove'], 12);
+    const ground = ({ x: cx, z: cz, radius }: { x: number; z: number; radius: number }, edge: number): Float32Array =>
+      site.field((x, z) => 1 - smoothstep(radius, radius + edge, Math.hypot(x - cx, z - cz) + (fbm(x * 0.03 + 5, z * 0.03 + 17) - 0.47) * edge));
+    const oldwood = ground(STORY_GROUND.oldwood, 22);
+    const chestnuts = ground(STORY_GROUND.chestnuts, 24);
+    this.chestnuts = chestnuts;
+    this.oldwood = oldwood;
+    this.adelgid = ground(STORY_GROUND.hemlocks, 26);
+    this.ledge = ground(STORY_GROUND.knob, 12);
     const high = site.communityMask(['spruce_fir', 'krummholz', 'alpine'], 16);
     const wet = site.communityMask(['bog', 'beaver_pond'], 8);
     const pond = site.field((_x, _z, k) => (site.habitats[k] === 'beaver_pond' ? 1 : 0));
     const reach = site.field((x, z) => (Math.abs(x) < reachHalf && Math.abs(z) < reachHalf ? 1 : 0));
 
-    this.told = site.field((_x, _z, k) => Math.min(1, farm[k] + sheep[k] + sugarbush[k] + ridge[k] + ravine[k] + cove[k] + high[k] + wet[k]));
+    this.told = site.field((_x, _z, k) => Math.min(1, farm[k] + sheep[k] + sugarbush[k] + ridge[k] + ravine[k] + cove[k] + high[k] + wet[k] + oldwood[k] + chestnuts[k] + this.ledge[k]));
     const yard = land.place('farm');
     this.meadow = site.field((x, z, k) => {
       // The woods creep in unevenly: bays of turf, tongues of pine.
@@ -75,6 +119,9 @@ export class ValleyHistory {
       { kind: 'abandon', year: 1880, mask: farm, ...everywhere, sod: 1 },
       { kind: 'clear', year: 1810, mask: sheep, ...everywhere },
       { kind: 'abandon', year: 1890, mask: sheep, ...everywhere, sod: 1 },
+      { kind: 'clear', year: KNOB_BURNED, mask: this.ledge, ...everywhere },
+      // Chestnut was cut for rails and posts and came again from the stump.
+      { kind: 'cut', year: 1875, mask: chestnuts, ...everywhere, big: 0.6, small: 0.25 },
       { kind: 'cut', year: 1840, mask: wet, ...everywhere, big: 0.4, small: 0.2 },
       { kind: 'cut', year: 1845, mask: ridge, ...everywhere, big: 0.7, small: 0.3 },
       { kind: 'cut', year: 1858, mask: sugarbush, ...everywhere, big: 0.6, small: 0.55, sugar: true },
@@ -91,7 +138,7 @@ export class ValleyHistory {
           const [dx, dz] = site.downhill(x, z);
           const facing = Math.max(0, Math.min(1, (dx + dz) * 1.6));
           const gust = smoothstep(0.55, 0.72, fbm(x * 0.013 + 40, z * 0.013 - 9));
-          return Math.max(blowdown[k], (0.02 + 0.3 * facing * gust) * (1 - 0.8 * ravine[k]));
+          return Math.max(blowdown[k], (0.02 + 0.3 * facing * gust) * (1 - 0.8 * Math.max(ravine[k], oldwood[k])));
         }),
       },
       { kind: 'cut', year: LOGGING, mask: sugarbush, ...everywhere, big: 0.74, small: 0.45 },

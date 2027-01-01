@@ -6,7 +6,7 @@
  * Seeded and deterministic. Pure data in and out; run offline by art/grow-forest.mjs.
  */
 import { fbm, lerp, smoothstep } from './noise';
-import { HURRICANE_FALL, ValleyHistory, tipUpPits, type StandEvent } from './StandHistory';
+import { ADELGID, ASH_BORER, BLIGHT, ELM_DISEASE, HURRICANE_FALL, SPARED, ValleyHistory, tipUpPits, type StandEvent } from './StandHistory';
 import { REACH_HALF, StandSite, WHOLE_LAND, blur, type Bounds } from './StandSite';
 import { SPECIES_INDEX, STAND_SPECIES } from './StandSpecies';
 import type { Valley } from './StreamLine';
@@ -94,11 +94,20 @@ const CROWN_CELL = 5;
 const SEED_CELL = 16;
 const SKY_CELL = 10;
 const PINE = SPECIES_INDEX.eastern_white_pine;
+const CHESTNUT = SPECIES_INDEX.american_chestnut;
+const SUGAR_MAPLE = SPECIES_INDEX.sugar_maple;
+const ELM = SPECIES_INDEX.american_elm;
+const HEMLOCK = SPECIES_INDEX.eastern_hemlock;
+const ASH = SPECIES_INDEX.white_ash;
+/** Trees of cut, burned and abandoned ground. */
+const YOUNG_GROUND = new Set(['red_maple', 'paper_birch', 'northern_red_oak', 'white_ash'].map((id) => SPECIES_INDEX[id]));
 const BIRTH_DBH = 0.6;
 /** Years of ring widths kept to find releases: ten before against ten after (Nowacki & Abrams 1997). */
 const RINGS = 20;
 const FLAG_BROKEN = 1;
 const FLAG_LEAN = 2;
+/** One of the few that no disease has found. */
+const FLAG_SPARED = 4;
 
 /** Everything species-specific the yearly loop needs, as flat arrays. */
 const TABLE = {
@@ -274,6 +283,7 @@ class StandModel {
       this.establish(seedlings);
       this.grow();
       this.windThrows();
+      this.sicken();
       this.decay();
       while (next < events.length && events[next].year === this.year) this.happen(events[next++]);
       onYear?.(this.year, this.n);
@@ -431,6 +441,8 @@ class StandModel {
       const wide = blur(bearing[s], seedW, seedD, Math.max(1, Math.round(far / SEED_CELL)));
       const out = this.rain[s];
       for (let k = 0; k < out.length; k++) out[k] = sp.seed * (close[k] * (1 - share) + wide[k] * share) + sp.seedRain;
+      // No chestnut has ripened seed here since the blight but the few it missed, and they stand too far apart to set any.
+      if (s === CHESTNUT && this.year >= BLIGHT) out.fill(0);
       // Seed is soon plentiful near parents, where their own pests and browsers thin it (Comita et al. 2014).
       for (let k = 0; k < out.length; k++) out[k] /= out[k] + 1.5;
     });
@@ -498,6 +510,10 @@ class StandModel {
         const bed = STAND_SPECIES[s].seedbed;
         weights[s] = a < 0.002 ? 0 : a * lerp(lerp(bed[0], bed[1], bare), bed[2], sod) * establishment(light, TABLE.tolerance[s]) * this.rainAt(s, x, z);
         if (s === PINE) weights[s] *= 1 + 7 * site.sample(history.pines, x, z);
+        if (s === CHESTNUT) weights[s] *= 1 + 9 * site.sample(history.chestnuts, x, z);
+        if (s === HEMLOCK) weights[s] *= 1 + 5 * site.sample(history.adelgid, x, z);
+        if (s === SUGAR_MAPLE) weights[s] *= 1 + site.sample(history.sugarbush, x, z);
+        if (YOUNG_GROUND.has(s)) weights[s] *= 1 - 0.75 * site.sample(history.oldwood, x, z);
         total += weights[s];
       }
       if (total <= 0) continue;
@@ -506,6 +522,8 @@ class StandModel {
       const perHa = best * (total / (total + 0.12)) * turf;
       if (draw > perHa * MAX_PATCH || draw > perHa * Math.exp((fbm(x * 0.09 + 3, z * 0.09 + this.year * 0.21) - 0.47) * 4.5)) continue;
       if (!site.canRoot(x, z, !this.pondFull) || this.trunkWithin(x, z, 0.55)) continue;
+      // Seedlings fail where worms have eaten the litter they root in.
+      if (this.year > 1960 && this.random() < 0.75 * site.land.wormsAt(x, z)) continue;
       born.push([this.draw(weights, total), x, z]);
     }
     for (const [s, x, z] of born) this.add(s, x, z, this.year);
@@ -589,7 +607,10 @@ class StandModel {
       p += lerp(0.34, 0.085, tolerance) * Math.exp(-response * lerp(7, 15, tolerance));
       if (d < 6) p += 0.012;
       if (stature[i] < 0.3) p *= 0.6;
-      if (this.random() < p) this.die(i, response < 0.25 ? 0.75 : 0.42);
+      if (this.random() >= p) continue;
+      // Chestnut roots outlive one stem after another.
+      if (s === CHESTNUT && year >= BLIGHT && d < 14 && !(flags[i] & FLAG_SPARED)) this.blight(i);
+      else this.die(i, response < 0.25 ? 0.75 : 0.42);
     }
   }
 
@@ -606,8 +627,77 @@ class StandModel {
     best[i] = strength;
   }
 
+  // ----------------------------------------------------------------- diseases
+
+  /** The sicknesses that came from overseas, each from the year it reached the valley. */
+  private sicken(): void {
+    const { n, year, dbh, species, site, history } = this;
+    if (year < BLIGHT) return;
+    if (year === BLIGHT) this.spare(CHESTNUT);
+    if (year === ELM_DISEASE) this.spare(ELM);
+    for (let i = 0; i < n; i++) {
+      const d = dbh[i];
+      if (d <= 0 || this.flags[i] & FLAG_SPARED) continue;
+      const s = species[i];
+      if (s === CHESTNUT) {
+        // The great trees went within a few years. Sprouts live until their bark is rough enough to let the fungus in.
+        const p = d > 16 ? 0.45 : 0.004 + 0.3 * smoothstep(2.5, 11, d);
+        if (this.random() < p) this.blight(i);
+      } else if (s === ELM && year >= ELM_DISEASE) {
+        if (this.random() < 0.1 * smoothstep(13, 40, d)) this.stand(i);
+      } else if (s === HEMLOCK && year >= ADELGID) {
+        const m = site.sample(history.adelgid, this.x[i], this.z[i]);
+        if (m > 0.05 && this.random() < 0.075 * m * smoothstep(ADELGID, ADELGID + 6, year)) this.stand(i);
+      } else if (s === ASH && year >= ASH_BORER && d > 5) {
+        const found = smoothstep(0.42, 0.56, fbm(this.x[i] * 0.006 + 31, this.z[i] * 0.006 - 14));
+        if (this.random() < 0.15 * found) this.stand(i);
+      }
+    }
+  }
+
+  /** A blighted stem dies back to the root. Roots of small trees send up new shoots; those of great ones do not. */
+  private blight(i: number): void {
+    const d = this.dbh[i];
+    const sprouts = this.random() < (d < 14 ? 0.97 : 1 - smoothstep(18, 28, d)) ? 1 + Math.floor(this.random() * 2.6) : 0;
+    const id = this.clump[i] || this.nextClump++;
+    // A root already carrying several living stems adds no more.
+    let living = 0;
+    this.near(this.x[i], this.z[i], 1.2, (o) => {
+      if (o !== i && this.clump[o] === id) living++;
+    });
+    const turn = this.random() * Math.PI * 2;
+    for (let k = living; k < Math.min(4, sprouts); k++) {
+      const a = turn + (k * Math.PI * 2) / 3;
+      const x = this.x[i] + Math.cos(a) * 0.22;
+      const z = this.z[i] + Math.sin(a) * 0.22;
+      const t = this.site.canRoot(x, z, !this.pondFull) ? this.add(CHESTNUT, x, z, this.year + 1, id) : -1;
+      if (t >= 0) this.bend(t, a);
+    }
+    this.stand(i);
+  }
+
+  /** Marks the tree nearest each chosen spot, young enough to be alive today, as one the disease never reaches. */
+  private spare(species: number): void {
+    for (const spot of SPARED) {
+      if (SPECIES_INDEX[spot.species] !== species) continue;
+      let best = -1;
+      let bestD = 280;
+      for (let i = 0; i < this.n; i++) {
+        if (this.species[i] !== species || this.dbh[i] < (species === ELM ? 22 : 16) || this.dbh[i] > 60 || this.clump[i] || this.flags[i] & FLAG_SPARED) continue;
+        const d = Math.hypot(this.x[i] - spot.x, this.z[i] - spot.z);
+        if (d < bestD) {
+          bestD = d;
+          best = i;
+        }
+      }
+      if (best >= 0) this.flags[best] |= FLAG_SPARED;
+    }
+  }
+
   /** Natural death: some stand as snags, others are blown over and take smaller neighbours with them. */
   private die(i: number, standing: number): void {
+    // The spared are a handful in the whole valley, and the story needs them.
+    if (this.flags[i] & FLAG_SPARED) return;
     if (this.dbh[i] < 9 || this.random() < standing) {
       this.stand(i);
       return;
@@ -635,7 +725,7 @@ class StandModel {
     if (cause !== 'wind') return;
     for (const t of [0.35, 0.65, 0.92]) {
       this.near(x + Math.cos(a) * h * t, z + Math.sin(a) * h * t, wide, (o) => {
-        if (this.height[o] < h * 0.6 && this.random() < 0.4) this.dbh[o] = 0;
+        if (this.height[o] < h * 0.6 && this.random() < 0.4 && !(this.flags[o] & FLAG_SPARED)) this.dbh[o] = 0;
       });
     }
     this.scarify(x, z, 0.7);
@@ -660,7 +750,7 @@ class StandModel {
       const r = 5 + 13 * this.random() ** 2;
       const angle = 0.35 + (this.random() - 0.5) * 1.2;
       this.near(x, z, r, (i, d) => {
-        if (this.dbh[i] < 14 || this.random() > 0.8 * STAND_SPECIES[this.species[i]].wind * (1.15 - d / r)) return;
+        if (this.dbh[i] < 14 || this.flags[i] & FLAG_SPARED || this.random() > 0.8 * STAND_SPECIES[this.species[i]].wind * (1.15 - d / r)) return;
         this.fall(i, angle + (this.random() - 0.5) * 0.5, 'wind', 0.8);
       });
     }
@@ -698,7 +788,7 @@ class StandModel {
     /** Visits every living tree the event touches, with its strength there. */
     const each = (visit: (i: number, strength: number) => void): void => {
       for (let i = 0; i < n; i++) {
-        if (this.dbh[i] <= 0 || (!mask && this.lot[i] !== lot)) continue;
+        if (this.dbh[i] <= 0 || this.flags[i] & FLAG_SPARED || (!mask && this.lot[i] !== lot)) continue;
         const m = mask ? site.sample(mask, this.x[i], this.z[i]) : site.sample(history.told, this.x[i], this.z[i]) < 0.5 ? 1 : 0;
         if (m > 0.01) visit(i, m);
       }

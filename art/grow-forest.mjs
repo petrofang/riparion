@@ -1,5 +1,5 @@
 // Grows the valley's forest from old woods to today and writes public/data/forest.bin.
-// Usage: node art/grow-forest.mjs [--budget=21800] [--seed=1775] [--out=public/data/forest.bin]
+// Usage: node art/grow-forest.mjs [--budget=28000] [--seed=1775] [--out=public/data/forest.bin]
 // The same seed always gives the same bytes. Needs node 22.18+ (runs TypeScript directly).
 import './ts-loader.mjs';
 import { createHash } from 'node:crypto';
@@ -26,7 +26,7 @@ const stand = growStands(valley, {
 });
 // The coarse site map can miss a ledge or a wet edge, so ask the land itself once more.
 stand.trees = stand.trees.filter((t) => land.waterAt(t.x, t.z) === null && slopeAt(land, t.x, t.z) <= MAX_SLOPE);
-const sample = sampleStand(stand, land, Number(flag('budget', 21800)));
+const sample = sampleStand(stand, land, Number(flag('budget', 28000)));
 const bytes = encodeForest({ year: stand.year, ...sample });
 mkdirSync(dirname(out), { recursive: true });
 writeFileSync(out, bytes);

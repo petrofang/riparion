@@ -25,23 +25,23 @@ export const WHOLE_LAND: Bounds = { x0: -LAND_HALF, z0: -LAND_HALF, x1: LAND_HAL
  * How readily each species becomes established in each community (rows follow STAND_SPECIES). Compiled from
  * the habitat descriptions in Silvics of North America and the community profiles of Sperduto & Kimball,
  * The Nature of New Hampshire (2011), for soil and moisture; light and history are simulated.
- *                sug  bch  ybi  pbi  rok  wok  chs  elm  hem  wpi  rsp  bfi  bsp  tam  sil
+ *                sug  bch  ybi  pbi  rok  wok  chs  elm  hem  wpi  rsp  bfi  bsp  tam  sil  rma  ash  bbi
  */
 const AFFINITY: Record<HabitatId, readonly number[]> = {
-  hardwood:       [0.85, 1.2, 1.1, 1.4, 0.45, 0.16, 0.24, 0.1, 0.8, 0.14, 0.08, 0.04, 0, 0, 0.01],
-  rich_cove:      [1.3, 0.45, 0.8, 0.12, 0.08, 0, 0.05, 2, 0.05, 0.02, 0, 0, 0, 0, 0.04],
-  hemlock_ravine: [0.05, 0.14, 2.2, 0.15, 0.02, 0, 0.01, 0.02, 1.6, 0.07, 0.9, 0.12, 0, 0, 0],
-  oak_ridge:      [0.04, 0.05, 0.03, 0.35, 1.4, 2.1, 0.55, 0, 0.05, 1, 0.06, 0, 0, 0, 0],
-  spruce_fir:     [0.01, 0.01, 0.2, 1.2, 0, 0, 0, 0, 0.01, 0.02, 1.2, 1.5, 0.03, 0, 0],
-  krummholz:      [0, 0, 0, 0.02, 0, 0, 0, 0, 0, 0, 0.03, 1.2, 1.5, 0, 0],
-  alpine:         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.6, 0, 0],
-  bog:            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02, 0.03, 1.8, 1.4, 0],
-  old_field:      [0.3, 0.02, 0.08, 1.4, 0.12, 0.03, 0.02, 0.08, 0.02, 1.2, 0.08, 0.03, 0, 0, 0],
-  alder_bank:     [0.1, 0.03, 0.9, 0.15, 0.02, 0, 0.01, 1, 0.25, 0.03, 0.05, 0.08, 0, 0.03, 2.4],
-  stream:         [0.1, 0.03, 0.9, 0.15, 0.02, 0, 0.01, 1, 0.25, 0.03, 0.05, 0.08, 0, 0.03, 2.4],
-  meadow:         [0.4, 0.2, 0.5, 0.4, 0.3, 0.05, 0.1, 0.5, 0.2, 0.1, 0.05, 0.05, 0, 0, 0.8],
-  beaver_pond:    [0.03, 0, 0.3, 0.1, 0, 0, 0, 0.8, 0.15, 0.06, 0.35, 0.4, 0.15, 0.6, 1.6],
-  vernal_pool:    [0.15, 0.05, 1.1, 0.1, 0.03, 0, 0, 0.6, 0.35, 0.03, 0.05, 0.05, 0, 0, 1.6],
+  hardwood:       [0.6, 1.2, 1.1, 1.4, 0.45, 0.16, 0.24, 0.1, 0.8, 0.14, 0.08, 0.04, 0, 0, 0.01, 2.2, 0.26, 0.3],
+  rich_cove:      [1.3, 0.45, 0.8, 0.12, 0.08, 0, 0.05, 2, 0.05, 0.02, 0, 0, 0, 0, 0.04, 0.06, 1.1, 0.06],
+  hemlock_ravine: [0.05, 0.14, 2.2, 0.15, 0.02, 0, 0.01, 0.02, 1.6, 0.07, 0.9, 0.12, 0, 0, 0, 0.2, 0.03, 0.9],
+  oak_ridge:      [0.04, 0.05, 0.03, 0.35, 1.4, 2.1, 0.55, 0, 0.05, 1, 0.06, 0, 0, 0, 0, 1.5, 0.04, 1.1],
+  spruce_fir:     [0.01, 0.01, 0.2, 1.2, 0, 0, 0, 0, 0.01, 0.02, 1.2, 1.5, 0.03, 0, 0, 0.05, 0, 0],
+  krummholz:      [0, 0, 0, 0.02, 0, 0, 0, 0, 0, 0, 0.03, 1.2, 1.5, 0, 0, 0, 0, 0],
+  alpine:         [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.5, 0.6, 0, 0, 0, 0, 0],
+  bog:            [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0.02, 0.03, 1.8, 1.4, 0, 0.03, 0, 0],
+  old_field:      [0.3, 0.02, 0.08, 1.4, 0.12, 0.03, 0.02, 0.08, 0.02, 1.2, 0.08, 0.03, 0, 0, 0, 0.9, 0.3, 0.15],
+  alder_bank:     [0.1, 0.03, 0.9, 0.15, 0.02, 0, 0.01, 1, 0.25, 0.03, 0.05, 0.08, 0, 0.03, 2.4, 0.7, 0.25, 0.03],
+  stream:         [0.1, 0.03, 0.9, 0.15, 0.02, 0, 0.01, 1, 0.25, 0.03, 0.05, 0.08, 0, 0.03, 2.4, 0.7, 0.25, 0.03],
+  meadow:         [0.4, 0.2, 0.5, 0.4, 0.3, 0.05, 0.1, 0.5, 0.2, 0.1, 0.05, 0.05, 0, 0, 0.8, 0.5, 0.4, 0.1],
+  beaver_pond:    [0.03, 0, 0.3, 0.1, 0, 0, 0, 0.8, 0.15, 0.06, 0.35, 0.4, 0.15, 0.6, 1.6, 0.6, 0.06, 0],
+  vernal_pool:    [0.15, 0.05, 1.1, 0.1, 0.03, 0, 0, 0.6, 0.35, 0.03, 0.05, 0.05, 0, 0, 1.6, 1.3, 0.15, 0],
 };
 
 /** Growth rate and tree height on each community's soils, relative to a good upland site. */
@@ -250,6 +250,9 @@ function climate(id: string, h: number, north: number): number {
     case 'northern_red_oak': case 'white_oak': case 'american_chestnut': return 0.12 + 1.5 * warm + 0.9 * smoothstep(60, 80, h) * (1 - smoothstep(110, 130, h)) * Math.max(0, 0.5 - north);
     case 'eastern_white_pine': return 0.3 + warm;
     case 'american_elm': case 'silver_maple': return 1 - smoothstep(40, 90, h);
+    case 'red_maple': return (0.7 + 0.5 * warm) * (1 - 0.94 * smoothstep(84, 122, h));
+    case 'white_ash': return (0.5 + 0.7 * warm) * (1 - 0.96 * smoothstep(58, 100, h));
+    case 'black_birch': return (0.08 + 1.5 * warm) * (1 - smoothstep(58, 92, h));
     case 'sugar_maple': return 1 - 0.95 * smoothstep(80, 116, h);
     case 'american_beech': return (1 + 0.3 * Math.max(0, north)) * (1 - 0.95 * smoothstep(86, 118, h));
     case 'eastern_hemlock': return (1 + 0.9 * Math.max(0, north)) * (1 - 0.9 * smoothstep(60, 105, h));

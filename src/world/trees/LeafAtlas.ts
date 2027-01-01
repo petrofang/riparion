@@ -49,6 +49,8 @@ interface Habit {
 const HABITS: Partial<Record<LeafKind, Habit>> = {
   maple: { blade: 0.115, petiole: 0.06, arrangement: 'opposite', internode: 0.075, twigs: 12, twigAngle: 0.85, twigLength: 0.6, leafAngle: 0.95, zigzag: 0.05 },
   silverMaple: { blade: 0.13, petiole: 0.07, arrangement: 'opposite', internode: 0.08, twigs: 12, twigAngle: 0.8, twigLength: 0.6, leafAngle: 0.9, zigzag: 0.05 },
+  redMaple: { blade: 0.092, petiole: 0.055, arrangement: 'opposite', internode: 0.066, twigs: 13, twigAngle: 0.82, twigLength: 0.6, leafAngle: 0.95, zigzag: 0.05 },
+  ash: { blade: 0.27, petiole: 0.05, arrangement: 'opposite', internode: 0.1, twigs: 7, twigAngle: 0.75, twigLength: 0.56, leafAngle: 0.85, zigzag: 0.03 },
   beech: { blade: 0.105, petiole: 0.008, arrangement: 'alternate', internode: 0.04, twigs: 18, twigAngle: 0.9, twigLength: 0.62, leafAngle: 0.8, zigzag: 0.16 },
   elm: { blade: 0.105, petiole: 0.008, arrangement: 'alternate', internode: 0.046, twigs: 14, twigAngle: 0.85, twigLength: 0.62, leafAngle: 0.75, zigzag: 0.14 },
   birch: { blade: 0.075, petiole: 0.025, arrangement: 'alternate', internode: 0.034, twigs: 15, twigAngle: 0.72, twigLength: 0.62, leafAngle: 0.95, zigzag: 0.1 },
@@ -510,7 +512,7 @@ export function drawSpecimen(g: CanvasRenderingContext2D, kind: LeafKind, w: num
     for (const p of [pens.twig, pens.leaf]) g.drawImage(p.canvas, (w - s) / 2, (h - s) / 2, s, s);
     return;
   }
-  const lobed = kind === 'maple' || kind === 'silverMaple';
+  const lobed = kind === 'maple' || kind === 'silverMaple' || kind === 'redMaple' || kind === 'ash';
   const { poly, veins } = leafOutline(kind);
   const width = poly.reduce((m, [x]) => Math.max(m, Math.abs(x)), 0) * 2;
   const stalk = lobed ? 0.34 : 0.12;

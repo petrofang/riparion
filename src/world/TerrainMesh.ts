@@ -16,7 +16,7 @@ export const HALF_EXTENT = (GRID_SIZE * TILE_SIZE) / 2;
 /** Half-size of the detailed terrain mesh (sim area plus a walkable margin). */
 export const TERRAIN_HALF = HALF_EXTENT + 64;
 const SEGMENTS = 400;
-const FAR_LIMIT = 900;
+const FAR_LIMIT = 1060;
 
 export function tileCenterXZ(x: number, z: number): [number, number] {
   return [(x + 0.5) * TILE_SIZE - HALF_EXTENT, (z + 0.5) * TILE_SIZE - HALF_EXTENT];

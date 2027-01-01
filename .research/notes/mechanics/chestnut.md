@@ -34,7 +34,8 @@ the big ones have no living sprouts.
 
 ## Where it can be
 
-- Low, warm and facing south, near (300, 620) at about 370 m.
+- Low, warm and facing southwest, near (345, 475) at about 440 m. The spot first planned, (300, 620), turned out to
+  face west.
 - The assessment puts chestnut mainly in the southern half of the region. Paillet puts Pisgah, in southernmost New
   Hampshire, near its natural northern limit. The game's weather is Saint Johnsbury's, well north of that, so the text
   should call this a last outpost.

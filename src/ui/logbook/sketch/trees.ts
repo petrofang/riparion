@@ -30,6 +30,9 @@ const HABIT: Record<string, Habit> = {
   american_elm: { kind: 'vase', leaf: 'elm', bark: 'furrowed', barkColor: '#857a6b' },
   sugar_maple: { kind: 'oval', leaf: 'maple', bark: 'shaggy', barkColor: '#8a8175' },
   silver_maple: { kind: 'vase', leaf: 'silver_maple', bark: 'shaggy', barkColor: '#9a9284' },
+  red_maple: { kind: 'oval', leaf: 'redMaple', bark: 'shaggy', barkColor: '#8d877d' },
+  white_ash: { kind: 'oval', leaf: 'ash', bark: 'furrowed', barkColor: '#8f8a7e' },
+  black_birch: { kind: 'oval', leaf: 'yellowBirch', bark: 'smooth', barkColor: '#5f554d' },
 };
 
 const habitOf = (r: FloraRecord): Habit =>
@@ -240,6 +243,9 @@ export function drawTree(pen: Pen, r: FloraRecord): void {
   const c = r.colors.leaf;
   if (h.leaf === 'silver_maple') silverMaple(pen, 304, 112, 150, c);
   else if (['pine', 'larch', 'hemlock', 'spruce', 'fir'].includes(h.leaf)) spray(pen, h, c);
-  else broadLeaf(pen, h.leaf as LeafKind, h.leaf === 'maple' ? 302 : 268, h.leaf === 'maple' ? 156 : 164, h.leaf === 'maple' ? 0 : 0.5, 150, c);
+  else {
+    const wide = ['maple', 'redMaple', 'ash'].includes(h.leaf);
+    broadLeaf(pen, h.leaf as LeafKind, wide ? 302 : 268, wide ? 156 : 164, wide ? 0 : 0.5, 150, c);
+  }
   barkPatch(pen, h);
 }

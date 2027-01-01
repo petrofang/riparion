@@ -1,6 +1,7 @@
 # Evidence sheets: five new places
 
-Status: **draft, waiting for the owner's approval.** Nothing here is in the game yet.
+Status: **approved by the owner on 2027-01-01**, apart from two later sheets that still need a look: the rewritten burned
+knob and the new one on the ash borer. A single strong source is allowed if it is marked.
 
 | Sheet | Evidence | Recommendation |
 | --- | --- | --- |
@@ -8,7 +9,8 @@ Status: **draft, waiting for the owner's approval.** Nothing here is in the game
 | [Worm front](worms.md) | Strong on signs; plant losses measured in Minnesota | Build |
 | [Thinning hemlocks](adelgid.md) | Strong | Build, without the "warmer brook" clue |
 | [Old hardwoods](old-hardwoods.md) | Strong, and measured in New Hampshire | Build, with a new question |
-| [Burned knob](burned-knob.md) | One direct source read; none in `.research` | Keep the view, drop the mystery |
+| [Burned knob](burned-knob.md) | Good, from New Hampshire's own publications | Build. The mystery is back |
+| [Emerald ash borer](ash-borer.md) | Good | Sick trees and one clue anywhere ash grows; no place of its own |
 | [American elm](elm.md) | Good | Make big elms rare, as planned |
 
 ## Rules used
@@ -34,13 +36,11 @@ The Forest Service's 2018 assessment for New England and northern New York (Jano
 | Beech bark disease | Already a clue (`beech_bark_disease`) |
 | Deer and moose browsing | Already clues (`deer_browse_line`, `moose_browse`) |
 | Fragmentation by development | Not in the game |
-| Emerald ash borer | Not in the game. **We are about to add white ash, so this matters** |
+| Emerald ash borer | New: sick white ash across the valley |
 | Acid deposition and red spruce decline | Not in the game |
 
 Loss of old growth was not found in the passages checked. It earns its place as the healthy reference. Beech leaf
 disease was not found there either, but the assessment is from 2018, so that says little about today.
-
-**Suggestion:** add white ash healthy for now, and leave ash borer for a later round.
 
 ## Claims the game must not make
 
@@ -77,3 +77,8 @@ disease was not found there either, but the assessment is from 2018, so that say
   <https://extension.unh.edu/blog/2025/08/invasive-spotlight-jumping-worms>
 - Forest Service, the Bowl. Full. <https://research.fs.usda.gov/nrs/rnas/locations/bowl>
 - Kluge 2025, Harris Center. Full. <https://harriscenter.org/story/fire-wind-andwolves>
+- Baldwin 1974, flora of Mount Monadnock, *Rhodora* 76. Passages cited.
+  <https://archive.org/stream/biostor-138748/biostor-138748_djvu.txt>
+- NH Natural Heritage Bureau, no date, *Mount Cardigan Subalpine Summit & Rocky Ridge*. Full brochure.
+  <https://www.nhstateparks.org/getmedia/fa92847c-e3d8-406d-aad5-a5eef9b434e8/Mt-Cardigan-Subalpine-Summit-and-Rocky-Ridge_1.aspx>
+- Ash borer sources are listed in that sheet.

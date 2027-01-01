@@ -10,7 +10,7 @@ const GRID = 16;
 const TILE = 12;
 const HALF_EXTENT = (GRID * TILE) / 2;
 const TERRAIN_HALF = HALF_EXTENT + 64;
-const FAR_LIMIT = 900;
+const FAR_LIMIT = 1060;
 
 type Point = [x: number, z: number];
 

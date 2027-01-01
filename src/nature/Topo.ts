@@ -2,7 +2,7 @@
  * A survey of the land as a map-maker would draw it: contours at a fixed interval, water, wet ground, cliffs
  * and where the woods are open. Everything is plain polylines and polygons in world metres, true north up (−z).
  */
-import { BASE_ELEVATION_M, VERTICAL_SCALE, WORLD_HALF, type Land, type WaterBody } from './Land';
+import { BASE_ELEVATION_M, VERTICAL_SCALE, MAP_HALF, type Land, type WaterBody } from './Land';
 import type { HabitatId } from './types';
 
 export interface Pt {
@@ -389,7 +389,7 @@ export function surveyLand(land: Land, options: SurveyOptions): TopoSheet {
 
 /** The same work in small steps, so a game can carry on while its map is drawn. */
 export function* surveySteps(land: Land, options: SurveyOptions): Generator<void, TopoSheet> {
-  const half = options.half ?? WORLD_HALF;
+  const half = options.half ?? MAP_HALF;
   const relief = options.relief ?? new Relief(half, 4, (x, z) => land.height(x, z));
   const soft = relief.softened(1);
   let lo = Infinity;

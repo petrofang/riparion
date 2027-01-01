@@ -72,6 +72,8 @@ const GROWTH: Record<string, Growth> = {
   sugar_maple: { wood: 'diffuse_porous', open: 1.7, shaded: 0.5 },
   paper_birch: { wood: 'diffuse_porous', open: 1.9, shaded: 0.7 },
   yellow_birch: { wood: 'diffuse_porous', open: 1.7, shaded: 0.6 },
+  black_birch: { wood: 'diffuse_porous', open: 1.7, shaded: 0.6 },
+  red_maple: { wood: 'diffuse_porous', open: 1.9, shaded: 0.6 },
 };
 const DEFAULT_GROWTH: Growth = { wood: 'diffuse_porous', open: 1.8, shaded: 0.55 };
 

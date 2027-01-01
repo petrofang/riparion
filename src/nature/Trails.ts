@@ -7,7 +7,7 @@
  */
 import { bearingTo, turn } from './Bearing';
 import type { PlacedEvidence } from './EvidencePlan';
-import { WORLD_HALF, streamLevel, type Land, type PlaceId } from './Land';
+import { MAP_HALF, streamLevel, type Land, type PlaceId } from './Land';
 import { clamp01, fbm, lerp, rnd, smoothstep } from './noise';
 import { Relief, pathLength, smoothLine, type Pt } from './Topo';
 import type { HabitatId } from './types';
@@ -196,7 +196,7 @@ interface Leg {
 
 /** Walking costs over a coarse grid, and the search for the cheapest way across it. */
 class Router {
-  readonly n = Math.floor((WORLD_HALF * 2) / CELL) + 1;
+  readonly n = Math.floor((MAP_HALF * 2) / CELL) + 1;
   readonly rough: Float32Array;
   readonly height: Float32Array;
   private readonly step: Float32Array;
@@ -240,7 +240,7 @@ class Router {
       for (const e of solid) if (Math.hypot(x - e.x, z - e.z) < e.clear + 2) c *= 4;
       // Boulders, blowdown and brush no map shows: enough to keep a path from running ruler-straight.
       c *= 0.7 + 0.64 * fbm(x * 0.024 + 5, z * 0.024 - 9);
-      const edge = WORLD_HALF - Math.max(Math.abs(x), Math.abs(z));
+      const edge = MAP_HALF - Math.max(Math.abs(x), Math.abs(z));
       if (edge < 40) c *= 3;
       this.rough[k] = c;
     }
@@ -248,11 +248,11 @@ class Router {
   }
 
   at(k: number): Pt {
-    return { x: -WORLD_HALF + (k % this.n) * CELL, z: -WORLD_HALF + Math.floor(k / this.n) * CELL };
+    return { x: -MAP_HALF + (k % this.n) * CELL, z: -MAP_HALF + Math.floor(k / this.n) * CELL };
   }
 
   cell(x: number, z: number): number {
-    return Math.round((z + WORLD_HALF) / CELL) * this.n + Math.round((x + WORLD_HALF) / CELL);
+    return Math.round((z + MAP_HALF) / CELL) * this.n + Math.round((x + MAP_HALF) / CELL);
   }
 
   /** The best open cell close to a point: near, and easy going. */
@@ -546,7 +546,7 @@ const BLAZE: Record<string, BlazeColor> = { summit: 'blue', beaver: 'white', fal
 export function planTrails(land: Land, options: TrailOptions): TrailNetwork {
   const { station, course } = options;
   const evidence = options.evidence ?? [];
-  const relief = options.relief ?? new Relief(WORLD_HALF, 4, (x, z) => land.height(x, z));
+  const relief = options.relief ?? new Relief(MAP_HALF, 4, (x, z) => land.height(x, z));
   const net = new TrailNetwork(relief);
   const router = new Router(land, relief, course, evidence);
 

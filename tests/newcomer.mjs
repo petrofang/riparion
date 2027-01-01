@@ -90,7 +90,7 @@ async function main() {
   await sleep(4000);
   await cdp.keyUp('KeyW');
   const edge = await js(`({ x: canopy.scene.player.position.x, y: canopy.scene.player.position.y, z: canopy.scene.player.position.z })`);
-  check('the edge of the valley holds', Math.abs(edge.x) <= 760 && Math.abs(edge.z) <= 760 && Number.isFinite(edge.y));
+  check('the edge of the valley holds', Math.abs(edge.x) <= 920 && Math.abs(edge.z) <= 920 && Number.isFinite(edge.y));
   await shoot('edge');
 
   console.log('Sleeping the year away');

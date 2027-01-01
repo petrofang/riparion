@@ -3,7 +3,7 @@
  * the certain landmarks that settle an "I think I am here". The HUD only has to pass on keys and frames.
  */
 import type { Expedition } from '../../nature/Expedition';
-import { WORLD_HALF } from '../../nature/Land';
+import { MAP_HALF } from '../../nature/Land';
 import { bearingOfYaw } from '../../nature/Bearing';
 import type { TrailSign } from '../../nature/Trails';
 import type { SceneManager } from '../../world/SceneManager';
@@ -78,7 +78,7 @@ export class Wayfinding {
         cue: (kind) => (kind === 'unfold' ? scene.cues?.newPage() : scene.cues?.pencil()),
       },
     );
-    this.source = { art: () => this.map.sheet, notes: this.map.notes, tracing, station: trails.station, half: WORLD_HALF, ground, revealed: () => expedition.revealed, counts, guided, player: where, tent };
+    this.source = { art: () => this.map.sheet, notes: this.map.notes, tracing, station: trails.station, half: MAP_HALF, ground, revealed: () => expedition.revealed, counts, guided, player: where, tent };
     this.board = document.createElement('div');
     this.board.className = 'trail-sign hidden';
     this.board.setAttribute('role', 'status');

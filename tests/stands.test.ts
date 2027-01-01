@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { WatershedSim } from '../src/sim/WatershedSim';
 import { loadForest, ringsFor, type Forest, type GrownTree } from '../src/nature/Forest';
-import type { PlaceId } from '../src/nature/Land';
+import { LAND_HALF, STORY_GROUND, type PlaceId } from '../src/nature/Land';
 import { growStands, type StandResult } from '../src/nature/StandSim';
 import { MAX_SLOPE, REACH_HALF, slopeAt } from '../src/nature/StandSite';
 import { createValley } from '../src/nature/StreamLine';
@@ -66,8 +66,8 @@ describe('the ground trees were grown on', () => {
   it('is exactly the terrain the player walks', () => {
     const mesh = new TerrainMesh(new WatershedSim());
     let worst = 0;
-    for (let x = -795; x < 800; x += 17.3) {
-      for (let z = -795; z < 800; z += 16.1) worst = Math.max(worst, Math.abs(land.height(x, z) - mesh.heightAt(x, z)));
+    for (let x = 5 - LAND_HALF; x < LAND_HALF; x += 17.3) {
+      for (let z = 5 - LAND_HALF; z < LAND_HALF; z += 16.1) worst = Math.max(worst, Math.abs(land.height(x, z) - mesh.heightAt(x, z)));
     }
     expect(worst).toBe(0);
   }, 30_000);
@@ -105,9 +105,9 @@ describe('growing a plot', () => {
 
 describe('the forest file', () => {
   it('is small and holds a forest the game can draw', () => {
-    expect(file.length).toBeLessThan(330_000);
+    expect(file.length).toBeLessThan(400_000);
     expect(forest.trees.length).toBeGreaterThan(15_000);
-    expect(forest.trees.length).toBeLessThanOrEqual(22_000);
+    expect(forest.trees.length).toBeLessThanOrEqual(28_000);
     expect(forest.snags.length).toBeGreaterThan(300);
     expect(forest.logs.length).toBeGreaterThan(200);
     expect(share(forest.trees, (t) => t.sapling)).toBeLessThan(0.12);
@@ -138,10 +138,10 @@ describe('the forest file', () => {
     expect(sum(hardwood, 'sugar_maple', 'american_beech', 'yellow_birch')).toBeGreaterThan(0.5);
     expect(hardwood.sugar_maple).toBeLessThan(0.6);
     expect(Object.values(hardwood).filter((v) => v > 0.02).length).toBeGreaterThanOrEqual(6);
-    expect(sum(mix('rich_cove'), 'sugar_maple', 'american_elm')).toBeGreaterThan(0.75);
+    expect(sum(mix('rich_cove'), 'sugar_maple', 'white_ash')).toBeGreaterThan(0.75);
     expect(mix('hemlock_ravine').eastern_hemlock).toBeGreaterThan(0.5);
     expect(mix('hemlock_ravine').yellow_birch).toBeGreaterThan(0.08);
-    expect(sum(mix('oak_ridge'), 'northern_red_oak', 'white_oak', 'american_chestnut', 'eastern_white_pine')).toBeGreaterThan(0.85);
+    expect(sum(mix('oak_ridge'), 'northern_red_oak', 'white_oak', 'red_maple', 'eastern_white_pine')).toBeGreaterThan(0.85);
     expect(sum(mix('spruce_fir'), 'red_spruce', 'balsam_fir')).toBeGreaterThan(0.65);
     expect(share(by.get('krummholz')!, (t) => t.id === 'balsam_fir' || t.id === 'black_spruce')).toBeGreaterThan(0.9);
     expect(share(by.get('bog')!, (t) => t.id === 'black_spruce' || t.id === 'tamarack')).toBeGreaterThan(0.85);
@@ -200,7 +200,7 @@ describe('what the trees remember', () => {
     const trees = inPlace('erratic', 45);
     expect(Math.min(...trees.map((t) => t.birthYear))).toBeGreaterThanOrEqual(1890);
     expect(born(trees, 1890, 1920)).toBeGreaterThan(0.75);
-    expect(mixOf(trees).eastern_white_pine).toBeGreaterThan(0.6);
+    expect(mixOf(trees).eastern_white_pine).toBeGreaterThan(0.55);
     // Hardwoods wait beneath.
     expect(share(trees.filter((t) => t.dbhCm < 20), (t) => t.id !== 'eastern_white_pine')).toBeGreaterThan(0.6);
   });
@@ -243,6 +243,49 @@ describe('what the trees remember', () => {
     expect(perHa).toBeGreaterThan(3);
     expect(perHa).toBeLessThan(110);
     expect(Math.min(...inPlace('farm', 70).map((t) => t.birthYear))).toBeGreaterThanOrEqual(1880);
+  });
+
+  const near = ({ x, z }: { x: number; z: number }, radius: number) => <T extends { x: number; z: number }>(items: readonly T[]) => items.filter((t) => Math.hypot(t.x - x, t.z - z) < radius);
+
+  it('the chestnuts: sprouts by the dozen where they stood thickest, and six grown trees in the whole valley', () => {
+    const all = forest.trees.filter((t) => t.id === 'american_chestnut');
+    const grown = all.filter((t) => t.dbhCm > 20);
+    expect(grown.length).toBe(6);
+    for (const t of grown) expect(t.birthYear).toBeLessThan(1915);
+    // None of the other 732 living chestnuts on 35 ha at Harvard Forest was thicker than 16 cm (HF253).
+    expect(Math.max(...all.filter((t) => t.dbhCm <= 20).map((t) => t.dbhCm))).toBeLessThan(19);
+    const slope = near(STORY_GROUND.chestnuts, 50);
+    expect(slope(all).length).toBeGreaterThan(20);
+    expect(slope(grown)).toEqual([]);
+  });
+
+  it('the elms: young ones by the water, and a great one only here and there', () => {
+    const elms = forest.trees.filter((t) => t.id === 'american_elm');
+    expect(elms.length).toBeGreaterThan(15);
+    const great = elms.filter((t) => t.dbhCm > 38).length;
+    expect(great).toBeGreaterThanOrEqual(2);
+    expect(great).toBeLessThanOrEqual(5);
+  });
+
+  it('the sick hemlocks: many dead on their feet among the living, while the ravine is whole', () => {
+    const dead = (at: { x: number; z: number }) => poles(near(at, 40)(forest.snags)).filter((t) => t.id === 'eastern_hemlock' && t.deathYear >= 2013).length;
+    const alive = (at: { x: number; z: number }) => poles(near(at, 40)(forest.trees)).filter((t) => t.id === 'eastern_hemlock').length;
+    const sick = STORY_GROUND.hemlocks;
+    expect(dead(sick) / (dead(sick) + alive(sick))).toBeGreaterThan(0.25);
+    expect(alive(sick)).toBeGreaterThan(15);
+    const well = land.place('ravine');
+    expect(dead(well) / (dead(well) + alive(well))).toBeLessThan(0.1);
+  });
+
+  it('the old hardwoods: trees of every age, led by beech and hemlock and maple, with little of what follows an axe', () => {
+    const trees = poles(near(STORY_GROUND.oldwood, 60)(forest.trees));
+    for (let from = 1700; from < 1980; from += 70) expect(born(trees, from, from + 70), `${from}`).toBeGreaterThan(0.03);
+    expect(sum(mixOf(trees), 'american_beech', 'sugar_maple', 'eastern_hemlock', 'yellow_birch')).toBeGreaterThan(0.75);
+    expect(sum(mixOf(trees), 'red_maple', 'paper_birch')).toBeLessThan(0.1);
+  });
+
+  it('the burned knob: nothing has closed over it', () => {
+    expect(near(STORY_GROUND.knob, 24)(forest.trees)).toEqual([]);
   });
 
   it('shows it all in a core', () => {

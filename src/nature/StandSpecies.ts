@@ -7,7 +7,8 @@
  *  [SOR]   Pacala et al. 1996, Ecological Monographs 66: SORTIE height, light, mortality and dispersal
  *  [CAN]   Canham et al. 1994, Can. J. Forest Research 24: light under the crowns of nine northern species
  *  [DG]    Del Tredici 2001, Botanical Review 67: sprouting in temperate trees
- * Chestnut and elm are healthy here by design: no blight, no Dutch elm disease.
+ * The last three rows are estimates from the species' general character: the sources could not be reached to check
+ * them. The blight and the elm disease are events in StandHistory, not traits.
  */
 
 export interface StandSpecies {
@@ -64,6 +65,9 @@ export const STAND_SPECIES: readonly StandSpecies[] = [
   { id: 'black_spruce', matureHeight: 11, maxHeight: 15, maxDbh: 32, heightRate: 0.075, growth: 0.28, tolerance: 0.75, maxAge: 250, crown: [0.4, 0.058, 0.7], leafArea: 3.4, dispersal: [18, 70, 0.2], seed: 1, seedRain: 0.04, seedbed: [0.8, 0.9, 0.1], sprout: [0, 1], fireDbh: 80, wind: 0.8, ice: 0.5, snagYears: 16, logYears: 80 },
   { id: 'tamarack', matureHeight: 15, maxHeight: 20, maxDbh: 50, heightRate: 0.062, growth: 0.42, tolerance: 0.05, maxAge: 220, crown: [0.5, 0.07, 0.6], leafArea: 1.8, dispersal: [22, 80, 0.2], seed: 1, seedRain: 0.05, seedbed: [0.5, 1.1, 0.1], sprout: [0, 1], fireDbh: 60, wind: 0.9, ice: 0.7, snagYears: 14, logYears: 70 },
   { id: 'silver_maple', matureHeight: 24, maxHeight: 28, maxDbh: 105, heightRate: 0.055, growth: 0.62, tolerance: 0.4, maxAge: 160, crown: [0.8, 0.118, 0.55], leafArea: 3.5, dispersal: [35, 160, 0.3], seed: 1.1, seedRain: 0.08, seedbed: [0.4, 1.4, 0.08], sprout: [0.85, 32], fireDbh: 60, wind: 1.2, ice: 1.5, snagYears: 6, logYears: 25 },
+  { id: 'red_maple', matureHeight: 21, maxHeight: 27, maxDbh: 75, heightRate: 0.058, growth: 0.5, tolerance: 0.68, maxAge: 160, crown: [0.8, 0.108, 0.5], leafArea: 3.6, dispersal: [35, 150, 0.3], seed: 1.3, seedRain: 0.1, seedbed: [0.7, 1.2, 0.3], sprout: [0.9, 28], fireDbh: 58, wind: 1, ice: 1.1, snagYears: 7, logYears: 30 },
+  { id: 'white_ash', matureHeight: 24, maxHeight: 30, maxDbh: 90, heightRate: 0.055, growth: 0.55, tolerance: 0.38, maxAge: 260, crown: [0.6, 0.095, 0.45], leafArea: 2.9, dispersal: [35, 140, 0.3], seed: 1, seedRain: 0.06, seedbed: [0.7, 1.2, 0.35], sprout: [0.7, 25], fireDbh: 50, wind: 0.8, ice: 0.9, snagYears: 8, logYears: 30 },
+  { id: 'black_birch', matureHeight: 18, maxHeight: 23, maxDbh: 60, heightRate: 0.06, growth: 0.47, tolerance: 0.48, maxAge: 250, crown: [0.7, 0.1, 0.5], leafArea: 3.2, dispersal: [35, 170, 0.35], seed: 1.3, seedRain: 0.05, seedbed: [0.5, 1.6, 0.1], sprout: [0.4, 14], fireDbh: 46, wind: 0.9, ice: 1.1, snagYears: 8, logYears: 30 },
 ];
 
 export const SPECIES_INDEX: Readonly<Record<string, number>> = Object.fromEntries(STAND_SPECIES.map((s, i) => [s.id, i]));

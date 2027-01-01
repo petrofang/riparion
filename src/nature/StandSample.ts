@@ -9,7 +9,7 @@ import { smoothstep } from './noise';
 import { REACH_HALF } from './StandSite';
 import { STAND_SPECIES } from './StandSpecies';
 import type { StandLog, StandResult, StandSnag, StandTree } from './StandSim';
-import type { Land, PlaceId } from './Land';
+import { STORY_GROUND, type Land, type PlaceId } from './Land';
 
 /** Trunk diameter (cm) below which a stem counts as a sapling and is only sampled. */
 export const SAPLING_DBH = 8;
@@ -18,6 +18,8 @@ export const SAPLING_DBH = 8;
 const COMPLETE: Partial<Record<PlaceId, number>> = {
   ravine: 34, farm: 60, sugarbush: 36, blowdown: 38, cove: 28, erratic: 36, ridge: 34, spruce: 22, falls: 10, vernal: 10, talus: 10, beaver: 50,
 };
+/** The same for ground with a story that the player finds unnamed. */
+const COMPLETE_GROUND: Partial<Record<keyof typeof STORY_GROUND, number>> = { chestnuts: 34, hemlocks: 34, oldwood: 38, front: 26 };
 const FADE = 85;
 const STUNTED = new Set(['black_spruce', 'tamarack', 'balsam_fir']);
 
@@ -33,6 +35,10 @@ export function detailAt(land: Land, x: number, z: number): number {
   for (const p of land.places) {
     const r = COMPLETE[p.id];
     if (r) best = Math.max(best, 1 - smoothstep(r, r + FADE, Math.hypot(x - p.x, z - p.z)));
+  }
+  for (const [id, r] of Object.entries(COMPLETE_GROUND) as Array<[keyof typeof STORY_GROUND, number]>) {
+    const g = STORY_GROUND[id];
+    best = Math.max(best, 1 - smoothstep(r, r + FADE, Math.hypot(x - g.x, z - g.z)));
   }
   return best * best;
 }
@@ -52,6 +58,7 @@ function lottery(x: number, z: number, salt: number): number {
 export const DRAWN_CROWN: Record<string, number> = {
   sugar_maple: 7.5, american_beech: 8, yellow_birch: 6.5, paper_birch: 5, northern_red_oak: 9, white_oak: 11, american_chestnut: 10, american_elm: 10.5,
   eastern_hemlock: 5, eastern_white_pine: 6, red_spruce: 3.25, balsam_fir: 2.5, black_spruce: 1.6, tamarack: 3, silver_maple: 9,
+  red_maple: 6.5, white_ash: 6.5, black_birch: 6,
 };
 /** Spruce and fir stand too thick to draw them all, even the canopy. */
 const CROWDED = new Set(['red_spruce', 'balsam_fir', 'black_spruce']);
@@ -97,6 +104,12 @@ function canopyTrees(trees: readonly StandTree[], tallestFirst: readonly number[
   return picked;
 }
 
+/** The few chestnuts and elms that outlived their sickness are known one by one. */
+function survivor(t: StandTree): boolean {
+  const { id } = STAND_SPECIES[t.species];
+  return (id === 'american_chestnut' && t.dbhCm > 20) || (id === 'american_elm' && t.dbhCm > 38);
+}
+
 export function sampleStand(stand: StandResult, land: Land, budget: number): SampledStand {
   const { trees } = stand;
   const detail = Float32Array.from(trees, (t) => detailAt(land, t.x, t.z));
@@ -112,13 +125,15 @@ export function sampleStand(stand: StandResult, land: Land, budget: number): Sam
       const roll = lottery(t.x, t.z, 1);
       // Low woods: the taller stems stand for the thicket.
       if (stunted[i]) return roll < 0.012 + (land.habitatAt(t.x, t.z) === 'bog' ? 0.17 : 0.32) * smoothstep(0.8, 4.5, t.height);
+      // Chestnut is all sprouts now, and they are what people come to see.
+      if (STAND_SPECIES[t.species].id === 'american_chestnut' && detail[i] > 0.3 && t.dbhCm > 1.5) return roll < 0.6;
       if (t.dbhCm < SAPLING_DBH) return roll < 0.004 + 0.2 * detail[i] * smoothstep(1, 4, t.dbhCm);
       if (t.dbhCm < 10) return roll < 0.03 + 0.9 * detail[i];
       return canopy.has(i) || roll < 0.05 + 0.95 * detail[i];
     });
     // A sprout clump is read as a whole, so it is kept whole.
     const clumps = new Set(trees.flatMap((t, i) => (kept[i] && t.sprout && t.dbhCm >= SAPLING_DBH ? [t.sprout] : [])));
-    return kept.map((k, i) => k || clumps.has(trees[i].sprout));
+    return kept.map((k, i) => k || clumps.has(trees[i].sprout) || survivor(trees[i]));
   };
 
   let low = 0.4;

@@ -144,7 +144,8 @@ function treeRound(k: Kit, maker: string, legs: number, min: number, max: number
     if (!next || trees.some((t) => t.x === next.x && t.z === next.z)) continue;
     const a = Math.atan2(next.z - from.z, next.x - from.x);
     const off = (t: { x: number; z: number; r: number }, s: number) => ({ x: t.x + s * Math.cos(a) * (t.r + 0.2), z: t.z + s * Math.sin(a) * (t.r + 0.2) });
-    points.push(...findWay(k.world, off(from, 1), off(next, -1), { seed: k.r.next() * 90, wander, step: 1.8 }));
+    // A trunk on the very bank may have water at its foot.
+    points.push(...findWay(k.world, off(from, 1), off(next, -1), { seed: k.r.next() * 90, wander, step: 1.8 }).filter((p) => !wetAt(k.world, p.x, p.z)));
     trees.push(next);
   }
   return long(points) ? { trail: trail(k, 'a', maker, points, 'a tree', 'another tree'), trees } : null;

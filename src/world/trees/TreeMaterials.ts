@@ -24,7 +24,7 @@ import {
 } from 'three/tsl';
 import { TREE_RECORDS, type TreeRecord } from '../../sim/TreeSpecies';
 import { BARK_FOR_TREE, barkColor, textures, type BarkId } from '../Textures';
-import { LEAF_FLOOR, LEAF_TOP, leavesAt } from '../../nature/LeafCalendar';
+import { AUTUMN_DAYS, LEAF_FLOOR, LEAF_TOP, leavesAt } from '../../nature/LeafCalendar';
 import { bendNode, coated, coatedFar, leafFlash, wetGround } from '../weather/WeatherNodes';
 import { FoliageMaterial } from './FoliageMaterial';
 import { foliageSheet, LEAF_ALPHA_TEST, type LeafKind } from './LeafAtlas';
@@ -37,6 +37,7 @@ const FAR_BARK = 0.9;
 /** How far moss takes hold on the foot of each bark, 0 – 1. Rough bark in damp shade suits it best. */
 const MOSSY: Partial<Record<BarkId, number>> = {
   eastern_hemlock: 0.95, yellow_birch: 0.9, sugar_maple: 0.75, red_spruce: 0.8, balsam_fir: 0.7, black_spruce: 0.85, american_beech: 0.6, silver_maple: 0.6, american_elm: 0.7,
+  red_maple: 0.7, white_ash: 0.75, black_birch: 0.65,
 };
 /** Flat flakes hold none of the sparkle of real leaves; this matches their average brightness. */
 const FAR_GAIN = vec3(1.3, 1.2, 1.35);
@@ -114,6 +115,30 @@ const WILD_TREES: readonly RenderTree[] = [
     evergreen: false,
     form: { kind: 'broadleaf', envelope: 'vase', height: 25, crownWidth: 19, crownBase: 0.16, stems: 1, limbs: 11, leader: 0.35, limbAngle: [46, 16], limbCurve: 0.75, crook: 0.3, droop: 0.3, layered: 0.15, girth: 1.25, spray: 1.2, sprays: 2050 },
     look: { leaf: 'silverMaple', spring: '#a9b468', summer: '#5a7a42', autumn: '#c2ae48', autumn2: '#b98a4a', winter: '#b98a4a', far: '#547240' },
+  },
+  {
+    // The commonest tree of cut-over land: often several stems from one stump, and the first to redden.
+    id: 'red_maple',
+    type: 'broadleaf',
+    evergreen: false,
+    form: { kind: 'broadleaf', envelope: 'oval', height: 22, crownWidth: 13, crownBase: 0.3, stems: 2, limbs: 18, leader: 0.72, limbAngle: [52, 20], limbCurve: 0.4, crook: 0.3, droop: 0.12, layered: 0.2, girth: 1, spray: 1.05, sprays: 2100 },
+    look: { leaf: 'redMaple', spring: '#b0814a', summer: '#557039', autumn: '#b23a26', autumn2: '#cf7a2c', winter: '#8f5a3c', far: '#4e6735' },
+  },
+  {
+    // Straight and open, with stout twigs in pairs, so its crown lets more sky through than a maple's.
+    id: 'white_ash',
+    type: 'broadleaf',
+    evergreen: false,
+    form: { kind: 'broadleaf', envelope: 'oval', height: 25, crownWidth: 13, crownBase: 0.38, stems: 1, limbs: 14, leader: 0.82, limbAngle: [48, 18], limbCurve: 0.5, crook: 0.18, droop: 0.12, layered: 0.15, girth: 1, spray: 1.3, sprays: 1500 },
+    look: { leaf: 'ash', spring: '#9fb266', summer: '#57753c', autumn: '#7c4756', autumn2: '#bb9440', winter: '#8d6f4c', far: '#516c39' },
+  },
+  {
+    // Dark, tight bark and fine twigs: the birch that looks like a cherry and smells of wintergreen.
+    id: 'black_birch',
+    type: 'broadleaf',
+    evergreen: false,
+    form: { kind: 'broadleaf', envelope: 'round', height: 19, crownWidth: 12, crownBase: 0.3, stems: 1, limbs: 17, leader: 0.78, limbAngle: [60, 24], limbCurve: 0.3, crook: 0.3, droop: 0.2, layered: 0.35, girth: 0.9, spray: 1, sprays: 2050 },
+    look: { leaf: 'yellowBirch', spring: '#9db65a', summer: '#527237', autumn: '#d8ad30', autumn2: '#caa035', winter: '#a8883e', far: '#4b6934' },
   },
 ];
 
@@ -365,7 +390,7 @@ export function applySeason(yearPhase: number): void {
         at.leafMix.value = 0;
         at.leafAmount.value = 1;
       } else {
-        const now = leavesAt(p, at === look ? 0 : 1, r.look.marcescent ?? 0);
+        const now = leavesAt(p, at === look ? 0 : 1, r.look.marcescent ?? 0, AUTUMN_DAYS[r.id]);
         at.leafA.value.copy(c.spring).lerp(c.summer, now.summer);
         at.leafB.value.copy(c.autumn).lerp(c.winter, now.dry);
         at.leafC.value.copy(c.autumn2).lerp(c.winter, now.dry);

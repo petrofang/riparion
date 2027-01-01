@@ -11,9 +11,11 @@ import { clamp01, fbm, hash2, lerp, smoothstep } from './noise';
 import type { HabitatId } from './types';
 
 /** Half-width (m) of the walkable world. */
-export const WORLD_HALF = 760;
+export const WORLD_HALF = 920;
 /** Half-width (m) of the ground that has terrain and trees. */
-export const LAND_HALF = 800;
+export const LAND_HALF = 960;
+/** Half-width (m) of the country Maren walked and mapped. Beyond it lie no paths and no names. */
+export const MAP_HALF = 760;
 
 export const BASE_ELEVATION_M = 300;
 export const VERTICAL_SCALE = 5;
@@ -97,6 +99,22 @@ const COVE = { x: -240, z: 90 };
 const BLOWDOWN = { x: -250, z: -120, radius: 75 };
 const VERNAL = { x: 205, z: -20 };
 const CLIFF_X = 405;
+
+/** Ground with a story of its own that the forest must be grown to tell: its middle and how far (m) it reaches. */
+export const STORY_GROUND = {
+  /** A low, warm slope facing southwest where chestnut once stood thick. */
+  chestnuts: { x: 345, z: 475, radius: 58 },
+  /** Hemlocks by the brook that the woolly adelgid has found. */
+  hemlocks: { x: -4, z: 640, radius: 52 },
+  /** Hardwoods on the high ground to the north that were never cut. */
+  oldwood: { x: 180, z: -600, radius: 80 },
+  /** A bare top on the western hills. */
+  knob: { x: -680, z: 220, radius: 30 },
+  /** Where the earthworms that came with the farm have got to. */
+  worms: { x: 478, z: 216, radius: 122 },
+  /** The edge of that ground, where both kinds of forest floor can be seen at once. */
+  front: { x: 594, z: 256, radius: 36 },
+} as const;
 
 export class Land {
   readonly places: readonly Place[];
@@ -405,12 +423,22 @@ export class Land {
     if (Math.hypot(x - FARM.x, z - FARM.z) + patch * 22 < 105) return 'old_field';
     const ax = Math.abs(x - this.axisX(z));
     if (z < FALL_Z + 4 && z > -520 && ax + patch * 14 < 58) return 'hemlock_ravine';
+    const low = STORY_GROUND.hemlocks;
+    if (d >= 9 && Math.hypot(x - low.x, z - low.z) + patch * 14 < low.radius + 8) return 'hemlock_ravine';
     if (Math.hypot(x - COVE.x, z - COVE.z) + patch * 16 < 82) return 'rich_cove';
     const rx = (x - RIDGE.x) / 135;
     const rz = (z - RIDGE.z) / 190;
     if (Math.hypot(rx, rz) + patch * 0.2 < 1) return 'oak_ridge';
     if (d < 14) return 'alder_bank';
     return 'hardwood';
+  }
+
+  /** 1 where earthworms have eaten the forest floor, 0 where it lies as the ice left it, with a few metres between. */
+  wormsAt(x: number, z: number): number {
+    const w = STORY_GROUND.worms;
+    const d = Math.hypot(x - w.x, z - w.z);
+    if (d > w.radius + 40) return 0;
+    return 1 - smoothstep(-2.5, 2.5, d + (fbm(x * 0.03 - 6, z * 0.03 + 21) - 0.47) * 60 - w.radius);
   }
 
   /** Typical soil and light for a wild place, with local variation. */

@@ -1,5 +1,5 @@
 /**
- * The forest file: the grown forest packed column by column into about ten bytes a tree.
+ * The forest file: the grown forest packed column by column into about eleven bytes a tree.
  * All numbers are little-endian. Positions span the land in 16 bits, about 2.5 cm a step.
  */
 import { LAND_HALF } from './Land';
@@ -7,7 +7,7 @@ import { STAND_SPECIES } from './StandSpecies';
 import type { FallCause, StandLog, StandSnag, StandTree } from './StandSim';
 
 const MAGIC = 0x52544645;
-const VERSION = 1;
+const VERSION = 2;
 const SPAN = LAND_HALF * 2;
 const FIRST_YEAR = 1769;
 const CAUSES: readonly FallCause[] = ['wind', 'hurricane', 'decay'];
@@ -101,7 +101,8 @@ export function encodeForest({ year, trees, snags, logs }: ForestSource): Uint8A
 
   const clumps = new Map<number, number>();
   for (const t of trees) if (t.sprout && !clumps.has(t.sprout)) clumps.set(t.sprout, clumps.size + 1);
-  w.column(trees, (t) => t.species | (t.sprout ? SPROUT : 0) | (t.sapling ? SAPLING : 0) | (t.brokenTop ? BROKEN : 0) | (t.lean !== null ? LEAN : 0));
+  w.column(trees, (t) => t.species);
+  w.column(trees, (t) => (t.sprout ? SPROUT : 0) | (t.sapling ? SAPLING : 0) | (t.brokenTop ? BROKEN : 0) | (t.lean !== null ? LEAN : 0));
   w.column(trees, (t) => packPlace(t.x), true);
   w.column(trees, (t) => packPlace(t.z), true);
   w.column(trees, (t) => byte((t.height / STAND_SPECIES[t.species].matureHeight) * 160));
@@ -120,7 +121,7 @@ export function encodeForest({ year, trees, snags, logs }: ForestSource): Uint8A
   w.column(snags, (s) => byte(s.standing * 255));
   w.column(snags, (s) => packYear(s.deathYear));
 
-  w.column(logs, (l) => l.species | (CAUSES.indexOf(l.cause) << 4));
+  w.column(logs, (l) => l.species | (CAUSES.indexOf(l.cause) << 6));
   w.column(logs, (l) => packPlace(l.x), true);
   w.column(logs, (l) => packPlace(l.z), true);
   w.column(logs, (l) => packAngle(l.angle));
@@ -141,6 +142,7 @@ export function decodeForest(buffer: ArrayBuffer): PackedForest {
   const place = (v: number) => (v / 65535) * SPAN - LAND_HALF;
   const angle = (v: number) => (v / 256) * 2 * Math.PI;
 
+  const species = r.column(nt);
   const kind = r.column(nt);
   const [x, z] = [r.column(nt, true), r.column(nt, true)];
   const [scale, dbh] = [r.column(nt), r.column(nt)];
@@ -151,7 +153,7 @@ export function decodeForest(buffer: ArrayBuffer): PackedForest {
   let c = 0;
   let l = 0;
   const trees = kind.map((k, i): PackedTree => ({
-    species: k & 15,
+    species: species[i],
     x: place(x[i]),
     z: place(z[i]),
     scale: scale[i] / 160,
@@ -171,7 +173,7 @@ export function decodeForest(buffer: ArrayBuffer): PackedForest {
 
   const g = { kind: r.column(nl), x: r.column(nl, true), z: r.column(nl, true), angle: r.column(nl), length: r.column(nl), dbh: r.column(nl), fell: r.column(nl), decay: r.column(nl) };
   const logs = g.kind.map((k, i): StandLog => ({
-    species: k & 15, cause: CAUSES[k >> 4], x: place(g.x[i]), z: place(g.z[i]), angle: angle(g.angle[i]), length: g.length[i] / 5, dbhCm: g.dbh[i] / 2, fellYear: g.fell[i] + FIRST_YEAR, decay: g.decay[i] / 255,
+    species: k & 63, cause: CAUSES[k >> 6], x: place(g.x[i]), z: place(g.z[i]), angle: angle(g.angle[i]), length: g.length[i] / 5, dbhCm: g.dbh[i] / 2, fellYear: g.fell[i] + FIRST_YEAR, decay: g.decay[i] / 255,
   }));
   return { year, trees, snags, logs };
 }

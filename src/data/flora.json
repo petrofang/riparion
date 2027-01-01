@@ -3946,6 +3946,176 @@
         "https://www.minnesotawildflowers.info/tree/silver-maple",
         "https://www.wildflower.org/plants/result.php?id_plant=ACSA2"
       ]
+    },
+    {
+      "id": "red_maple",
+      "name": "Red Maple",
+      "latin": "Acer rubrum",
+      "group": "tree",
+      "form": "tree",
+      "heightCm": 2100,
+      "colors": {
+        "leaf": "#68884a",
+        "flower": "#b8453a",
+        "fruit": "#b5614a",
+        "autumn": "#b93f2b"
+      },
+      "flowerShape": "cluster",
+      "petals": null,
+      "leafShape": "palmate",
+      "habitats": [
+        "hardwood",
+        "oak_ridge",
+        "old_field",
+        "alder_bank",
+        "beaver_pond",
+        "vernal_pool"
+      ],
+      "substrate": "soil",
+      "seasons": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "bloom": [
+        "spring"
+      ],
+      "evergreen": false,
+      "ph": [
+        4.5,
+        7
+      ],
+      "moisture": [
+        0.3,
+        0.95
+      ],
+      "light": [
+        0.25,
+        1
+      ],
+      "idTips": "Three main lobes with sharp notches between them and many small teeth; the middle lobe is square-sided. The leaves grow in pairs and are much paler beneath.",
+      "indicates": "It grows almost anywhere, from swamps to dry ridges, and is far commoner in woods that have been cut than in woods that have not.",
+      "fact": "In old hardwoods measured in New Hampshire it made up about an eighth of the wood. In nearby woods cut over in the late 1800s it was nearly a third.",
+      "caution": null,
+      "rarity": 1,
+      "verified": true,
+      "sources": [
+        "https://www.minnesotawildflowers.info/tree/red-maple",
+        "https://research.fs.usda.gov/download/treesearch/19482.pdf"
+      ]
+    },
+    {
+      "id": "white_ash",
+      "name": "White Ash",
+      "latin": "Fraxinus americana",
+      "group": "tree",
+      "form": "tree",
+      "heightCm": 2400,
+      "colors": {
+        "leaf": "#67894a",
+        "flower": "#8a5a62",
+        "fruit": "#b3a36a",
+        "autumn": "#84505c"
+      },
+      "flowerShape": "cluster",
+      "petals": null,
+      "leafShape": "oval",
+      "habitats": [
+        "rich_cove",
+        "hardwood",
+        "old_field",
+        "alder_bank"
+      ],
+      "substrate": "soil",
+      "seasons": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "bloom": [
+        "spring"
+      ],
+      "evergreen": false,
+      "ph": [
+        5,
+        7.5
+      ],
+      "moisture": [
+        0.45,
+        0.75
+      ],
+      "light": [
+        0.35,
+        1
+      ],
+      "idTips": "Leaves and twigs grow in pairs, and each leaf is made of five to nine stalked leaflets, usually seven. The bark is ridged in a pattern of diamonds.",
+      "indicates": "In these hills it is a minor tree, one in fifty or so, and does best where the soil is deep and moist.",
+      "fact": "Of our ashes, only this one turns purple in autumn. A green beetle from Asia, the emerald ash borer, is now killing ash across New England.",
+      "caution": null,
+      "rarity": 1,
+      "verified": true,
+      "sources": [
+        "https://www.minnesotawildflowers.info/tree/white-ash",
+        "https://research.fs.usda.gov/download/treesearch/59682.pdf",
+        "https://vtinvasives.org/invasive/emerald-ash-borer"
+      ]
+    },
+    {
+      "id": "black_birch",
+      "name": "Black Birch",
+      "latin": "Betula lenta",
+      "group": "tree",
+      "form": "tree",
+      "heightCm": 1800,
+      "colors": {
+        "leaf": "#608346",
+        "flower": "#a98d4a",
+        "fruit": "#85704c",
+        "autumn": "#dcb23a"
+      },
+      "flowerShape": "spike",
+      "petals": null,
+      "leafShape": "oval",
+      "habitats": [
+        "hemlock_ravine",
+        "oak_ridge",
+        "hardwood"
+      ],
+      "substrate": "soil",
+      "seasons": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "bloom": [
+        "spring"
+      ],
+      "evergreen": false,
+      "ph": [
+        4.5,
+        6.8
+      ],
+      "moisture": [
+        0.35,
+        0.75
+      ],
+      "light": [
+        0.25,
+        0.95
+      ],
+      "idTips": "Dark bark like a cherry tree’s, smooth with long pale pores while young and broken into plates when old. It never peels in curls.",
+      "indicates": "Its tiny seeds need bare soil or a fallen trunk to start on, so a crowd of young ones means that something opened the ground or let in the light.",
+      "fact": "Crushed twigs smell of wintergreen, and the oil was once distilled from its bark to flavour medicine and sweets.",
+      "caution": null,
+      "rarity": 2,
+      "verified": true,
+      "sources": [
+        "https://www.wildflower.org/plants/result.php?id_plant=BELE",
+        "https://newenglandforests.blogspot.com/2020/08/black-birch-setting-record-straight.html"
+      ]
     }
   ]
 }

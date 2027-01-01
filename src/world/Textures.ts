@@ -16,6 +16,7 @@ import { COVERS } from '../nature/GroundCover';
 export const BARK_IDS = [
   'sugar_maple', 'silver_maple', 'american_beech', 'paper_birch', 'yellow_birch', 'red_oak', 'white_oak', 'american_chestnut',
   'american_elm', 'eastern_hemlock', 'red_spruce', 'black_spruce', 'balsam_fir', 'white_pine', 'tamarack', 'speckled_alder',
+  'red_maple', 'white_ash', 'black_birch',
 ] as const;
 export type BarkId = (typeof BARK_IDS)[number];
 
@@ -28,6 +29,7 @@ export const BARK_SIZE: Record<BarkId, readonly [number, number]> = {
   sugar_maple: [0.9, 1.8], silver_maple: [0.9, 1.8], american_beech: [0.9, 1.8], paper_birch: [0.7, 1.4], yellow_birch: [0.45, 0.9],
   red_oak: [0.9, 1.8], white_oak: [0.9, 1.8], american_chestnut: [1, 2], american_elm: [0.9, 1.8], eastern_hemlock: [0.9, 1.8],
   red_spruce: [0.8, 1.6], black_spruce: [0.6, 1.2], balsam_fir: [0.45, 0.9], white_pine: [1, 2], tamarack: [0.6, 1.2], speckled_alder: [0.26, 0.52],
+  red_maple: [0.9, 1.8], white_ash: [0.8, 1.6], black_birch: [0.6, 1.2],
 };
 /** Real size of the moss overlay: wraps around the trunk, stands once from the ground up. */
 export const MOSS_SIZE: readonly [number, number] = [0.9, 0.9];
@@ -150,7 +152,7 @@ export const GROUND_MEAN: Record<GroundId, string> = {
 export const BARK_MEAN: Record<BarkId, string> = {
   sugar_maple: '#807a71', silver_maple: '#878379', american_beech: '#979892', paper_birch: '#c3beb3', yellow_birch: '#98876c', red_oak: '#7a756d',
   white_oak: '#999489', american_chestnut: '#7d6f60', american_elm: '#7b746b', eastern_hemlock: '#776556', red_spruce: '#817061', black_spruce: '#7b6f64',
-  balsam_fir: '#86877f', white_pine: '#6d625a', tamarack: '#856a5b', speckled_alder: '#7c7062',
+  balsam_fir: '#86877f', white_pine: '#6d625a', tamarack: '#856a5b', speckled_alder: '#7c7062', red_maple: '#7d776e', white_ash: '#7f796e', black_birch: '#5f564f',
 };
 
 /** Corrections to painted bark under the forest's warm light: yellow birch is bronze and dull silver, not gold. */

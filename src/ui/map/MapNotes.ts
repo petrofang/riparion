@@ -1,6 +1,6 @@
 /** Everything the player has pencilled on the map. Pure state, saved with the expedition. */
 import { bearingTo, wrap360 } from '../../nature/Bearing';
-import { WORLD_HALF } from '../../nature/Land';
+import { MAP_HALF } from '../../nature/Land';
 import { pathLength, simplify, type Pt } from '../../nature/Topo';
 import type { BearingLine } from './plotting';
 
@@ -40,7 +40,7 @@ const list = (v: unknown): unknown[] => (Array.isArray(v) ? v : []);
 const point = (v: unknown): Pt | null => {
   const r = record(v);
   if (!r || typeof r.x !== 'number' || typeof r.z !== 'number' || !Number.isFinite(r.x) || !Number.isFinite(r.z)) return null;
-  const c = (n: number) => Math.max(-WORLD_HALF - 200, Math.min(WORLD_HALF + 200, Math.round(n * 10) / 10));
+  const c = (n: number) => Math.max(-MAP_HALF - 200, Math.min(MAP_HALF + 200, Math.round(n * 10) / 10));
   return { x: c(r.x), z: c(r.z) };
 };
 

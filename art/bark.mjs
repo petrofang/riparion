@@ -791,6 +791,112 @@ P.speckled_alder = {
   },
 };
 
+// ---------------------------------------------------------------- red maple
+/** Long grey plates, loose at top and bottom, darker and closer than silver maple's. */
+P.red_maple = {
+  size: [900, 1800],
+  finish: { albedo: 0.19, ao: 0.72, aoDepth: 6, bump: 0.8 },
+  make(w, h) {
+    const a = {};
+    const o = { nx: 14, ny: 5, hw: 0.64, hl: 0.78, s: 1811, power: 3.2, tiltU: 0.18, liftEnds: 0.6, dome: 0.16, spread: 0.55, vary: 0.5, stagger: 1 };
+    return paint(this.size, w, h,
+      (u, v, m) => {
+        const wu = fbm(u, v, 7, 5, 4, 1821) * 0.042 + fbm(u, v, 46, 22, 3, 1823) * 0.008;
+        const wv = fbm(u, v, 14, 7, 3, 1831) * 0.05;
+        shingles(u + wu, v + wv, o, a);
+        const g = grain(u + wu, v, 96, 12, 1841);
+        m[0] = a.id;
+        m[1] = a.sd;
+        m[2] = g;
+        return a.z * 9 + step(0, 0.08, a.sd) * 2 - g * 1 + fbm(u, v, 46, 26, 3, 1851) * 1.2;
+      },
+      (u, v, m, c, cav) => {
+        set(c, hex('#8a857c'));
+        tint(c, hex('#a19c93'), step(0.55, 1, m[0]) * 0.7);
+        tint(c, hex('#6f665b'), step(0.42, 0, m[0]) * 0.75);
+        tint(c, hex('#4a3e35'), step(-0.6, -5, cav) * 0.88);
+        shade(c, 1 - m[2] * 0.26 + fbm(u, v, 36, 16, 4, 1861) * 0.22);
+        tint(c, hex('#b3b8a8'), flecks(u, v, 26, 1871, 0.08) * step(0, 0.05, m[1]) * 0.5);
+        return 0.93;
+      }, { micro: 0.65, tone: 0.25, stretch: 2.6 });
+  },
+};
+
+// ---------------------------------------------------------------- white ash
+/** Corky ridges that part and meet again round diamond-shaped furrows. */
+P.white_ash = {
+  size: [800, 1600],
+  finish: { albedo: 0.2, ao: 0.66, aoDepth: 9, bump: 0.75 },
+  make(w, h) {
+    const at = strands({ n: 15, amp: 1.5, fy: 7, width: 0.37, s: 1901, rows: h, vary: 0.3 });
+    const cracks = lenticelField(1500, 1917, [10, 42], [1.4, 3.4], w, h, this.size, false, 0.16);
+    const a = {};
+    return paint(this.size, w, h,
+      (u, v, m, y, x) => {
+        const wu = fbm(u, v, 8, 7, 4, 1911) * 0.012;
+        at(u + wu, y, a);
+        const gap = a.gap + fbm(u, v, 44, 24, 5, 1913, 0.66) * 0.26;
+        const round = clamp(-gap / 0.3);
+        const top = step(0.06, -0.08, gap);
+        const wall = step(0.4, 0, gap);
+        const depth = terrace(gap, 0.4, u, v, 1927);
+        const crack = cracks[y * w + x] * top;
+        m[0] = top;
+        m[1] = crack;
+        m[2] = depth;
+        m[3] = fbm(u, v, 40, 26, 5, 1923, 0.66);
+        return top * 4 + wall * 3 + Math.sqrt(round) * 4 - depth * 7 - crack * 4 + m[3] * 6;
+      },
+      (u, v, m, c) => {
+        set(c, hex('#8f8b80'));
+        tint(c, hex('#a8a498'), step(-0.05, 0.35, m[3]) * 0.6);
+        tint(c, hex('#7b7468'), step(0, -0.35, m[3]) * 0.6);
+        shade(c, 1 - m[1] * 0.55 + m[3] * 0.35 + fbm(u, v, 60, 40, 4, 1931) * 0.24);
+        const f = hex('#655c50');
+        tint(f, hex('#38312a'), step(0.05, 0.95, m[2]) * 0.8);
+        shade(f, 1 + m[3] * 1.1);
+        tint(c, f, 1 - m[0]);
+        tint(c, hex('#adb3a3'), flecks(u, v, 24, 1941, 0.03) * m[0] * 0.45);
+        return 0.94;
+      }, { micro: 0.75, tone: 0.22, stretch: 1.8 });
+  },
+};
+
+// ---------------------------------------------------------------- black birch
+/** Dark and tight, ruled across with long pale pores; with age it cracks upright into plates that never curl. */
+P.black_birch = {
+  size: [600, 1200],
+  finish: { albedo: 0.12, ao: 0.6, aoDepth: 4, bump: 0.8 },
+  make(w, h) {
+    const size = this.size;
+    const pores = lenticelField(900, 2001, [8, 46], [1.2, 2.6], w, h, size, true);
+    const a = {};
+    const o = { nx: 8, ny: 5, hw: 0.8, hl: 0.88, s: 2011, power: 3.2, tiltU: 0.12, dome: 0.06, spread: 0.4, vary: 0.4, stagger: 0.7 };
+    return paint(size, w, h,
+      (u, v, m, y, x) => {
+        const wu = fbm(u, v, 6, 8, 4, 2021) * 0.085 + fbm(u, v, 40, 20, 3, 2023) * 0.006;
+        shingles(u + wu, v + fbm(u, v, 8, 6, 3, 2031) * 0.05, o, a);
+        // Only some of the trunk has broken up; the rest is still whole.
+        const broken = step(-0.15, 0.25, fbm(u, v, 3, 3, 3, 2033));
+        const plate = lerp(1, step(0, 0.1, a.sd), broken);
+        m[0] = a.id;
+        m[1] = pores[y * w + x] * plate;
+        m[2] = plate;
+        return plate * (3.4 + a.z * 2.4 * broken) + m[1] * 1.1 + fbm(u, v, 4, 5, 3, 2041) * 1.4;
+      },
+      (u, v, m, c, cav) => {
+        set(c, hex('#544a43'));
+        tint(c, hex('#6b625a'), step(0.5, 1, m[0]) * 0.6);
+        tint(c, hex('#54463d'), step(0.4, 0, m[0]) * 0.45);
+        shade(c, 1 + noise(u * 6, v * 130, 6, 130, 2051) * 0.09 + fbm(u, v, 40, 60, 3, 2053) * 0.14);
+        tint(c, hex('#a3968a'), step(0.15, 0.6, m[1]) * 0.7);
+        tint(c, hex('#2b231f'), (1 - m[2]) * 0.8 + step(-0.6, -3, cav) * 0.3);
+        tint(c, hex('#8f988a'), flecks(u, v, 22, 2061, -0.02) * m[2] * 0.4);
+        return 0.78;
+      }, { micro: 0.2, tone: 0.18, stretch: 0.7 });
+  },
+};
+
 export const BARKS = P;
 
 // ---------------------------------------------------------------- moss at the trunk base
