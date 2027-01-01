@@ -15,8 +15,8 @@ describe('land', () => {
 
   it('puts each place in the habitat it is named for', () => {
     const at = (id: Parameters<Land['place']>[0]) => { const p = land.place(id); return land.habitatAt(p.x + 6, p.z); };
-    expect([at('bog'), at('farm'), at('cove'), at('ridge'), at('spruce'), at('summit'), at('ravine'), at('beaver'), at('vernal')]).toEqual([
-      'bog', 'old_field', 'rich_cove', 'oak_ridge', 'spruce_fir', 'alpine', 'hemlock_ravine', 'beaver_pond', 'vernal_pool',
+    expect([at('bog'), at('farm'), at('cove'), at('ridge'), at('spruce'), at('summit'), at('ravine'), at('beaver'), at('vernal'), at('chestnuts')]).toEqual([
+      'bog', 'old_field', 'rich_cove', 'oak_ridge', 'spruce_fir', 'alpine', 'hemlock_ravine', 'beaver_pond', 'vernal_pool', 'hardwood',
     ]);
   });
 

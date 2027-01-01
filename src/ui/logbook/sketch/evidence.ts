@@ -467,6 +467,66 @@ const DRAW: Record<EvidenceId, (pen: Pen) => void> = {
     pen.coat(base, 34, 1.4, 14, INK, 0.42);
     pen.detail(() => { for (let i = 0; i < 7; i++) pen.blush(140 + i * 21, 264, 15, 7, '#84974a', 0.75); pen.fill(pen.curve([[190, 246], [204, 240], [214, 248], [203, 258]], true), '#3c2b1e', 0.8); });
   },
+  chestnut_stumps(pen) {
+    woods(pen, 148);
+    floor(pen, flatFloor(168), '#a4945f', 90);
+    const mound = pen.curve([[118, 226], [150, 196], [204, 184], [256, 196], [288, 226], [204, 238]], true);
+    pen.wash(mound, '#84974a', { shade: 0.35 });
+    pen.detail(() => pen.clip(mound, () => { for (let i = 0; i < 16; i++) pen.blush(pen.range(126, 280), pen.range(192, 232), 20, 9, i % 2 ? '#97a85a' : '#6f8440', 0.8); }));
+    pen.outline(mound, 1.1);
+    const stump = (x: number, y: number, s: number) => {
+      const p = pen.shape([[x - 40 * s, y - 62 * s, 1], [x - 39 * s, y - 26 * s], [x - 52 * s, y + 6 * s], [x - 22 * s, y + 12 * s], [x, y + 15 * s], [x + 24 * s, y + 12 * s], [x + 52 * s, y + 5 * s], [x + 39 * s, y - 26 * s], [x + 40 * s, y - 60 * s, 1], [x + 17 * s, y - 50 * s], [x + 6 * s, y - 30 * s], [x - 6 * s, y - 50 * s]], SILVER, { line: 1.3, shade: 0.4 });
+      pen.coat(p, 40 * s, 1.55, 20, INK, 0.45);
+      // The far side of the shell, and nothing inside it.
+      const hole = pen.curve([[x - 40 * s, y - 62 * s, 1], [x - 20 * s, y - 73 * s], [x + 10 * s, y - 74 * s], [x + 40 * s, y - 60 * s, 1], [x + 17 * s, y - 50 * s], [x + 6 * s, y - 30 * s], [x - 6 * s, y - 50 * s]], true);
+      pen.fill(hole, '#2f231a', 0.92);
+      pen.outline(hole, 3.2, light(SILVER, 0.3), 0.95);
+      pen.outline(hole, 1);
+    };
+    stump(206, 178, 0.6);
+    stump(72, 222, 0.92);
+    stump(336, 226, 0.96);
+    stump(202, 276, 1.05);
+  },
+  chestnut_sprouts(pen) {
+    woods(pen, 246);
+    floor(pen, flatFloor(256));
+    const c = '#85745e';
+    const long = (at: Pt, a: number, l: number) => leaf(pen, at, a, l, 'lance', pen.rand() < 0.5 ? LEAF : light(LEAF, 0.14), { teeth: 9, width: 1.35, line: 0.75 });
+    for (const [x, top, w, alive] of [[128, 40, 3.4, 0], [164, 18, 4.6, 1], [196, 58, 3, 0], [222, 10, 4.2, 1], [262, 34, 4.4, 0], [296, 70, 3.4, 1]] as Array<[number, number, number, number]>) {
+      const foot = 206 + (x - 206) * 0.28;
+      const q = pen.curve([[foot, 258], [foot + (x - foot) * 0.5, 190], [x, (top + 150) / 2], [x + (x - 206) * 0.08, top]]);
+      pen.ink(q, w + 1.7, INK, 0.9, false);
+      pen.ink(q, w, alive ? c : SILVER, 1, false);
+      const from = Math.floor(q.length * (alive ? 0.34 : 0.42));
+      if (alive) for (let i = from; i < q.length; i += 4) for (const s of [-1, 1]) long(q[i], -1.57 + s * pen.range(0.85, 1.5), pen.range(30, 42));
+      else for (let i = from; i < q.length - 1; i += 7) { const s = i % 2 ? 1 : -1; pen.ink(pen.curve([q[i], [q[i][0] + s * 10, q[i][1] - 9], [q[i][0] + s * pen.range(14, 22), q[i][1] - pen.range(20, 30)]]), 1.7, dark(SILVER, 0.35), 0.95); }
+    }
+    const root = pen.shape([[166, 268], [180, 252], [206, 247], [234, 252], [248, 268], [206, 276]], c, { line: 1.3, shade: 0.45 });
+    pen.coat(root, 20, 1.4, 12, INK, 0.45);
+    pen.detail(() => { for (const [x, a] of [[176, -2.3], [190, -1.8], [226, -1.2], [240, -0.8]] as Pt[]) long([x, 256], a, 30); });
+  },
+  blight_canker(pen) {
+    woods(pen, 262);
+    floor(pen, flatFloor(270), '#a08a62', 30);
+    const c = '#85745e';
+    for (const [y, s] of [[18, 1], [40, -1], [62, 1]] as Pt[]) pen.ink(pen.curve([[200, y + 20], [200 + s * 38, y], [200 + s * 70, y - 16]]), 3.4, dark(SILVER, 0.25), 1);
+    const dead = pen.limb([[200, 108, 20], [200, 50, 18], [202, -8, 17]], SILVER, { openTop: true, line: 1.2, shade: 0.4 });
+    pen.coat(dead, 30, 1.57, 22, INK, 0.4);
+    const live = pen.limb([[200, 282, 27], [200, 240, 23], [200, 196, 22]], c, { openTop: true, line: 1.2, shade: 0.45 });
+    pen.coat(live, 30, 1.57, 20, INK, 0.45);
+    const patch = pen.shape([[180, 100], [170, 126], [166, 156], [174, 190], [182, 208], [218, 208], [227, 188], [235, 154], [230, 124], [220, 100]], '#a5744c', { line: 1.4, shade: 0.4 });
+    pen.detail(() => pen.clip(patch, () => {
+      pen.blush(198, 154, 15, 30, '#5a3422', 0.9);
+      for (const x of [188, 198, 207]) pen.ink(pen.curve([[x, 128], [x + pen.jit(4), 154], [x + pen.jit(3), 182]]), 2, '#2a1810', 0.9);
+      for (let i = 0; i < 120; i++) pen.dot(pen.range(168, 233), pen.range(106, 204), pen.range(1.1, 2), i % 3 ? '#dd7a1e' : '#e8a632', 0.95);
+    }));
+    for (const [x, y, a, n] of [[180, 218, -2.5, 4], [221, 222, -0.7, 4], [178, 250, -2.7, 3], [224, 254, -0.5, 3]] as Array<[number, number, number, number]>) {
+      const e: Pt = [x + Math.cos(a) * 36, y + Math.sin(a) * 36];
+      pen.ink(pen.curve([[x, y], [(x + e[0]) / 2, (y + e[1]) / 2 + 4], e]), 2.4, '#7d8a4c', 1);
+      for (let k = 0; k < n; k++) leaf(pen, [x + (e[0] - x) * (0.4 + k * 0.2), y + (e[1] - y) * (0.4 + k * 0.2)], a + (k % 2 ? 0.75 : -0.75) * (k === n - 1 ? 0.2 : 1), 40, 'lance', k % 2 ? LEAF : light(LEAF, 0.16), { teeth: 9, width: 1.35, line: 0.8 });
+    }
+  },
   skid_scars(pen) {
     pen.detail(() => { const path = pen.curve([[194, 150, 1], [216, 150, 1], [248, 196], [336, 312, 1], [84, 312, 1], [166, 196]], true); pen.fill(path, '#b09a6a', 0.55); for (const k of [-1, 1]) pen.ink(pen.curve([[205 + k * 5, 152], [206 + k * 22, 206], [212 + k * 68, 306]]), 7, '#86704c', 0.45); });
     floor(pen, flatFloor(150), '#a4945f', 60);

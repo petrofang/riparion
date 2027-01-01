@@ -365,6 +365,55 @@
       ]
     },
     {
+      "id": "chestnut_stumps",
+      "name": "Ring of hollow stumps",
+      "category": "human",
+      "see": "Three or four old stumps stand in a ring around a low, mossy mound. Each is hollow, but the shell around the hollow is grey, hard and sound.",
+      "means": "The mound is all that is left of one great chestnut. It was cut, its stump sent up a ring of sprouts, and when those had grown into trees they were cut as well. Chestnut rots from the middle and keeps its outside, so the stumps still stand.",
+      "tellApart": "Knock on the shell. It is wood, and it is hard. Hemlock leaves a hollow ring too, but a ring of thick bark. Most hardwoods rot all at once and keep no clear shape. Sprouts of other trees also stand in a ring around a lost trunk, but as a rule they are still alive.",
+      "dating": "Around Vernon, Vermont, tax records show that four-fifths of the blighted chestnut saved for timber was cut in a single year, 1915. That does not date these, but old chestnut stumps still stand in many woods of southern New England.",
+      "supports": ["logging"],
+      "rulesOut": ["old_growth"],
+      "verified": true,
+      "sources": [
+        "https://www.youtube.com/watch?v=L81Ihhqe0gY",
+        "https://harvardforest1.fas.harvard.edu/publications/pdfs/Paillet_BulletinTorreyBotClub_1988.pdf"
+      ]
+    },
+    {
+      "id": "chestnut_sprouts",
+      "name": "Clump of chestnut sprouts",
+      "category": "disease",
+      "see": "Several thin stems rise close together from one root. Some are dead and bare to the top. Others are alive, with long leaves edged in hooked teeth.",
+      "means": "One root is sending all of these up. The blight kills a stem, the root lives on, and another stem takes its place. Nearly every one dies while it is still a sapling.",
+      "tellApart": "Look at the leaf: long and narrow, with large, widely spaced teeth that hook like a saw's. Beech also sends up thickets from its roots, but its bark is smooth and grey. Stems that have been browsed are torn off at the height of a mouth. These die standing, whole.",
+      "dating": "The rings of a stem give the age of that stem. The root under it may be older than the blight, and the stem cannot tell you so.",
+      "supports": ["disease"],
+      "rulesOut": [],
+      "verified": true,
+      "sources": [
+        "https://vtinvasives.org/invasive/chestnut-blight",
+        "https://harvardforest1.fas.harvard.edu/publications/pdfs/Paillet_BulletinTorreyBotClub_1988.pdf",
+        "https://doi.org/10.1046/j.1365-2699.2002.00767.x"
+      ]
+    },
+    {
+      "id": "blight_canker",
+      "name": "Chestnut blight canker",
+      "category": "disease",
+      "see": "A patch of bark on a thin chestnut trunk is swollen in one place and sunken in another, and sprinkled with yellow-orange dots the size of pinheads. Above it the stem is dead. Below it fresh shoots are coming.",
+      "means": "This is chestnut blight, a fungus. The stem dies from the patch upward. The root does not die with it, and new shoots start from below.",
+      "tellApart": "Put the hand lens to the dots. Beech bark disease has tiny red dots, often with white wool, and keeps to beech. A scar from a log or a fire is bare wood with a healed rim, and has no dots at all.",
+      "dating": null,
+      "supports": ["disease"],
+      "rulesOut": [],
+      "verified": true,
+      "sources": [
+        "https://vtinvasives.org/invasive/chestnut-blight",
+        "https://content.ces.ncsu.edu/chestnut-blight"
+      ]
+    },
+    {
       "id": "bear_claw_marks",
       "name": "Bear claw marks",
       "category": "wildlife",

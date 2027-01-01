@@ -6,7 +6,7 @@ import type { Observable } from '../nature/types';
 import type { SceneManager } from '../world/SceneManager';
 import { SPECIES_HEIGHT } from '../world/Landscape';
 import type { Glasses } from './Glasses';
-import { KIT_OPTIONS } from './pack/tray';
+import { trayFor } from './pack/tray';
 import type { Toolbar } from './Toolbar';
 import type { HandTool } from './TrailCamera';
 
@@ -31,6 +31,10 @@ export const MARKS: Record<string, { size: (seed: number) => number; say: (cm: n
   deer_browse_line: { size: () => 150, say: (cm) => `The twigs stop at ${(cm / 100).toFixed(1)} m, as if somebody had drawn a line.` },
 };
 const CARD_REACH = 6;
+/** Living stems modelled as evidence that the tape goes round: what they are, and how thick (cm). */
+const STEMS: Record<string, { id: string; cm: number }> = { chestnut_sprouts: { id: 'american_chestnut', cm: 4 }, blight_canker: { id: 'american_chestnut', cm: 9 } };
+/** How far (m) a trunk may stand for the tape to be put round it. */
+const ARM = 2.6;
 /** Farthest top (m) worth sighting with the clinometer. */
 const SIGHT = 45;
 export const TALL_EVIDENCE = new Set(['ice_storm_crown', 'snapped_trunk', 'flag_trees', 'wolf_tree', 'drowned_snags', 'weeviled_pine']);
@@ -55,7 +59,12 @@ export function registerFieldTools(bar: Toolbar, scene: SceneManager, expedition
   // The HUD works out what these three would do to the ground or the water.
   bar.register({ id: 'net', ...hold('net') });
   bar.register({ id: 'corer', ...hold('corer') });
-  bar.register({ id: 'kit', options: KIT_OPTIONS, taken: hooks.openTray, again: hooks.openTray });
+  bar.register({
+    id: 'kit', taken: hooks.openTray, again: hooks.openTray,
+    get options() {
+      return trayFor((id) => expedition.carriesSeedling(id)).flatMap((g) => g.options);
+    },
+  });
   bar.register({
     id: 'borer', ...hold('borer'), use: hooks.takeCore,
     prompt: () => (hooks.trunk() ? null : { label: 'Stand close to a good-sized trunk', valid: false }),
@@ -70,13 +79,16 @@ export function registerFieldTools(bar: Toolbar, scene: SceneManager, expedition
   });
 
   /** What the tape and clinometer would measure now. */
-  const target = (): { kind: 'girth'; tree: GrownTree } | { kind: 'height'; x: number; z: number; m: number; id: string; name: string } | { kind: 'slope'; x: number; z: number } | null => {
+  const target = (): { kind: 'girth'; x: number; z: number; cm: number; id: string } | { kind: 'height'; x: number; z: number; m: number; id: string; name: string } | { kind: 'slope'; x: number; z: number } | null => {
     const s = hooks.subject();
     if (s?.kind === 'evidence' && TALL_EVIDENCE.has(s.id) && near(s) < SIGHT) {
       return { kind: 'height', x: s.x, z: s.z, m: s.y + s.radius - land.height(s.x, s.z), id: s.id, name: expedition.logbook.nameOf(s.id) };
     }
-    const tree = hooks.trunk();
-    if (tree) return { kind: 'girth', tree };
+    if (s && s.id in STEMS && near(s) < ARM) return { kind: 'girth', x: s.x, z: s.z, ...STEMS[s.id] };
+    // The very stem looked at, however thin; else whatever stout trunk is close.
+    const thin = s?.dbhCm !== undefined && near(s) < ARM ? scene.landscape.trees.near(s.x, s.z, 0.1)[0] : null;
+    const tree = thin ?? hooks.trunk();
+    if (tree) return { kind: 'girth', x: tree.x, z: tree.z, cm: Math.round(tree.dbhCm), id: tree.id };
     if (s?.kind === 'flora' && near(s) > 4 && near(s) < SIGHT) {
       const t = scene.landscape.trees.near(s.x, s.z, 0.6)[0];
       if (t) return { kind: 'height', x: t.x, z: t.z, m: t.scale * (SPECIES_HEIGHT.get(t.id) ?? 20) * (t.brokenTop ? 0.8 : 1), id: t.id, name: expedition.logbook.nameOf(t.id) };
@@ -96,9 +108,8 @@ export function registerFieldTools(bar: Toolbar, scene: SceneManager, expedition
       if (!t) return;
       scene.held.trigger();
       if (t.kind === 'girth') {
-        const cm = Math.round(t.tree.dbhCm);
-        hooks.toast(`${cm} cm through, at chest height.`, 'action');
-        hooks.measure('girth', t.tree, cm, t.tree.id);
+        hooks.toast(`${t.cm} cm through, at chest height.`, 'action');
+        hooks.measure('girth', t, t.cm, t.id);
       } else if (t.kind === 'height') {
         hooks.toast(`${t.m < 5 ? t.m.toFixed(1) : Math.round(t.m)} m tall.`, 'action');
         hooks.measure('height', t, t.m, t.id);

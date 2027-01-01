@@ -237,7 +237,7 @@ export class Places implements Section {
     const { sunlight, moisture } = tile.soil;
     const words = `${sunlight > 0.75 ? 'Open' : sunlight > 0.45 ? 'Half shaded' : 'Shaded'}, ${moisture < 0.35 ? 'dry' : moisture < 0.55 ? 'neither wet nor dry' : 'moist'} ground, ${c.phLabel.toLowerCase()}.`;
     const planted = fieldGuide(ctx.sim, tile).activeFlora;
-    const trees = kit ? rankTrees(tile).slice(0, 4).map((t) => `${go(`tree:${t.id}`, esc(t.name), 'bk-link')} ${Math.round(t.score * 100)}%`).join(', ') : '';
+    const trees = kit ? rankTrees(tile).filter((t) => ctx.expedition.carriesSeedling(t.id)).slice(0, 4).map((t) => `${go(`tree:${t.id}`, esc(t.name), 'bk-link')} ${Math.round(t.score * 100)}%`).join(', ') : '';
     return `<h3>The soil here</h3><p>${words}</p>${tools.has('corer') ? figures([['Acidity', `pH ${c.ph.toFixed(1)}`], ['Moisture', `${c.moisturePct}%`], ['Humus', `${c.organicPct}%`], ['Light', `${c.sunlightPct}%`]]) : ''}
       ${planted.length ? `<h3>Planted here</h3><p>${planted.map((p) => `${esc(p.name)}, ${esc(p.detail)}`).join('; ')}.</p>` : ''}${trees ? `<h3>Trees it would suit</h3><p>${trees}</p>` : ''}${this.advice(kit)}`;
   }

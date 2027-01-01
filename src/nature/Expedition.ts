@@ -71,6 +71,8 @@ export type ExpeditionEvent =
   | { type: 'case_sealed'; case: StoryCase; missing: FieldTool[] }
   /** The player's own book of the valley has been put on the shelf. */
   | { type: 'book' }
+  /** A grown, healthy chestnut has been found for the first time. `seedlings`: that is what puts them in the planting kit. */
+  | { type: 'survivor'; seedlings: boolean }
   | { type: 'place_revealed' | 'place_reached'; place: PlaceId; name: string }
   | { type: 'rank'; title: string };
 
@@ -94,6 +96,9 @@ const CORE_MARGIN = 40;
 const FIRST_PLACES: PlaceId[] = ['reach', 'blowdown'];
 /** Before version 2 these were in every pack from the first morning. */
 const ONCE_FREE: FieldTool[] = ['net', 'corer', 'kit'];
+const CHESTNUT = 'american_chestnut';
+/** A living chestnut thicker than this (cm) is no sprout: the blight has passed it by. */
+const SURVIVOR_CM = 20;
 
 export class Expedition {
   readonly logbook: Logbook;
@@ -123,6 +128,8 @@ export class Expedition {
   private readonly told = new Set<string>();
   private readonly teased = new Set<string>();
   private mode: GameMode = 'naturalist';
+  /** Whether a grown chestnut has been met, and whether its seedlings are carried. Games begun before they had to be earned may have the second alone. */
+  private chestnut = { met: false, seedlings: false };
   /** The sky the player is out under. */
   private weather: WeatherNow['sky'] | null = null;
   private rankTitle = placesData.ranks[0].title;
@@ -179,6 +186,11 @@ export class Expedition {
   /** Tools a case needs that the player does not carry. */
   lacking(c: StoryCase): FieldTool[] {
     return (c.requires?.tools ?? []).filter((t) => !this.tools.has(t));
+  }
+
+  /** Whether the planting kit has seedlings of this kind in it, for somebody who carries one. */
+  carriesSeedling(id: string): boolean {
+    return id !== CHESTNUT || this.chestnut.seedlings || (this.mode !== 'naturalist' && this.mode !== 'expedition');
   }
 
   /** Unsolved cases, known or not, in which a tool is of use. */
@@ -282,6 +294,11 @@ export class Expedition {
     if (result.entry.kind === 'fauna') this.sightings.settle(result.entry.id);
     if (!result.suppressed) this.onEvent?.({ type: 'recorded', result });
     this.weigh(o, result);
+    if (o.kind === 'flora' && o.id === CHESTNUT && (o.dbhCm ?? 0) > SURVIVOR_CM && !this.chestnut.met) {
+      const seedlings = !this.carriesSeedling(CHESTNUT);
+      this.chestnut = { met: true, seedlings: true };
+      this.onEvent?.({ type: 'survivor', seedlings });
+    }
     this.review();
     return result;
   }
@@ -456,16 +473,18 @@ export class Expedition {
       crafts: this.crafts.serialize(),
       trips: this.trips.serialize(),
       bookDay: this.bookDay,
+      chestnut: this.chestnut,
     });
   }
 
   /**
    * Restores a save; anything missing or damaged falls back to a fresh start for that part.
    * @param mode decides what a new game sets out with
+   * @param planted kinds already growing where the player put them
    */
-  load(saved: string | null | undefined, mode: GameMode = this.mode): void {
+  load(saved: string | null | undefined, mode: GameMode = this.mode, planted: ReadonlySet<string> = new Set()): void {
     this.mode = mode;
-    let raw: { version?: unknown; surveys?: unknown; cores?: unknown; reasoning?: unknown; logbook?: string; sightings?: string; cases?: string; tools?: unknown; revealed?: unknown; visited?: unknown; crafts?: unknown; trips?: unknown; bookDay?: unknown } = {};
+    let raw: { version?: unknown; surveys?: unknown; cores?: unknown; reasoning?: unknown; logbook?: string; sightings?: string; cases?: string; tools?: unknown; revealed?: unknown; visited?: unknown; crafts?: unknown; trips?: unknown; bookDay?: unknown; chestnut?: unknown } = {};
     try {
       raw = JSON.parse(saved ?? '{}') ?? {};
     } catch {
@@ -482,7 +501,9 @@ export class Expedition {
     const earned = (this.cases.cases as StoryCase[]).flatMap((c) => (this.cases.state(c.id).solved && c.reward.tool ? [c.reward.tool] : []));
     for (const t of [...ids(raw.tools), ...startingTools(mode), ...(old ? ONCE_FREE : []), ...earned]) if (isTool(t)) this.tools.add(t);
     this.revealed.clear();
-    for (const p of [...FIRST_PLACES, ...ids(raw.revealed)]) if (known(p)) this.revealed.add(p);
+    // A case solved long ago may point somewhere new by now.
+    const shown = (this.cases.cases as StoryCase[]).flatMap((c) => (this.cases.state(c.id).solved ? (c.reward.reveals ?? []) : []));
+    for (const p of [...FIRST_PLACES, ...ids(raw.revealed), ...shown]) if (known(p)) this.revealed.add(p);
     this.visited.clear();
     for (const p of ids(raw.visited)) if (known(p)) this.visited.add(p);
     this.surveys.load(raw.surveys);
@@ -491,6 +512,10 @@ export class Expedition {
     this.crafts.load(raw.crafts);
     this.trips.load(raw.trips);
     this.bookDay = typeof raw.bookDay === 'number' ? raw.bookDay : null;
+    const chestnut = raw.chestnut as { met?: unknown; seedlings?: unknown } | undefined;
+    // Chestnut was once in every kit, and whoever had it then keeps it.
+    const always = !chestnut && !!(raw.logbook ?? raw.tools) && this.tools.has('kit');
+    this.chestnut = { met: chestnut?.met === true, seedlings: chestnut?.seedlings === true || always || planted.has(CHESTNUT) };
     this.status.clear();
     this.told.clear();
     this.teased.clear();

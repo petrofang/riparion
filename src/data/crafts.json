@@ -28,7 +28,7 @@
           "gives": "You notice how a tree started and what it has been through: sprung from a stump, let into the light, or snapped at the top.",
           "how": "Shape is history. A swollen or many-stemmed base was once a stump. A kink high in the trunk is where a side branch took over from a broken leader.",
           "needs": [
-            { "kind": "case", "ids": ["pine_wood", "many_trunks", "tumbled_slope", "ridge_fire", "broken_tops", "never_cut"], "n": 3, "text": "Work out what happened to three pieces of forest." }
+            { "kind": "case", "ids": ["pine_wood", "many_trunks", "tumbled_slope", "ridge_fire", "broken_tops", "never_cut", "chestnut_ghosts"], "n": 3, "text": "Work out what happened to three pieces of forest." }
           ]
         },
         {
@@ -36,7 +36,7 @@
           "gives": "Stop and take in a wood, and you can say whether it all began at once, and about when.",
           "how": "One generation of trees means one event cleared the ground. Every age together means that nothing has, for a very long time.",
           "needs": [
-            { "kind": "case", "ids": ["pine_wood", "many_trunks", "tumbled_slope", "ridge_fire", "broken_tops", "never_cut"], "n": 5, "text": "Work out what happened to five pieces of forest." },
+            { "kind": "case", "ids": ["pine_wood", "many_trunks", "tumbled_slope", "ridge_fire", "broken_tops", "never_cut", "chestnut_ghosts"], "n": 5, "text": "Work out what happened to five pieces of forest." },
             { "kind": "core", "n": 2, "text": "Read two tree cores." },
             { "kind": "varied", "groups": ["tree"], "over": "seasons", "times": 2, "n": 6, "text": "See six trees both in leaf and out, or in any two seasons." }
           ]

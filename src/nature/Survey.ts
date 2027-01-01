@@ -200,7 +200,7 @@ export class SurveyBook {
     const sorted = [...values].sort((a, b) => a - b);
     const said = t.finding.name.replace(/\{(\w+)\}/g, (_, k: string) => write(k === 'v' ? values[0] : k === 'a' || k === 'min' ? sorted[0] : k === 'b' || k === 'max' ? sorted[sorted.length - 1] : undefined));
     // Two readings that came out the same are said once.
-    return said.replace(/\bin (\d+) and \1\b/, 'about $1');
+    return said.replace(/\bin (\d+) and \1\b/, 'about $1').replace(/\b(\d+) to \1\b/, 'about $1');
   }
 
   means(id: string): string {
@@ -234,8 +234,8 @@ export class SurveyBook {
       }
       const again = !!t.with || this.awaited(c, t);
       const list = again ? [] : (this.readings.get(key) ?? []);
-      // Looking at two things means two different things; measuring two trees means two different trees.
-      if (list.some((r) => (t.act === 'look' && (t.n ?? 1) > 1 ? r.id === m.id : Math.hypot(r.x - m.x, r.z - m.z) < SAME_SPOT))) continue;
+      // Looking at two things means two different things, unless only one kind is asked for; measuring two trees means two different trees.
+      if (list.some((r) => (t.act === 'look' && (t.n ?? 1) > 1 && t.ids?.length !== 1 ? r.id === m.id : Math.hypot(r.x - m.x, r.z - m.z) < SAME_SPOT))) continue;
       list.push({ v: m.value ?? null, x: m.x, z: m.z, id: m.id, day: m.day });
       this.readings.set(key, list);
       const done = this.has(key);

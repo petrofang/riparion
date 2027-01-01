@@ -4,6 +4,7 @@ import type { GroundPoint } from '../../nature/GroundCover';
 import type { Land } from '../../nature/Land';
 import type { EvidenceId, Observable } from '../../nature/types';
 import { buildEvidence } from './EvidenceModels';
+import { STUMP_RING } from './NatureEvidence';
 
 /** Pieces are built and shown within this distance (m) of the player. */
 const SHOW = 150;
@@ -27,6 +28,8 @@ const SOLID: Partial<Record<EvidenceId, Array<[number, number, number]>>> = {
   bear_claw_marks: [[0, 0, 0.3]],
   beech_bark_disease: [[0, 0, 0.3]],
   cut_stump: [[0, 0, 0.35]],
+  chestnut_stumps: STUMP_RING.map(([x, z, r]) => [x, z, r]),
+  blight_canker: [[0, 0, 0.1]],
 };
 
 interface Piece {

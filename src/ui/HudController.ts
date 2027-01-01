@@ -314,7 +314,7 @@ export class HudController {
     this.almanac.onNotice = (id) => this.expedition.learn(`sign:${id}`);
     this.expedition.moments = () => scene.wonders.almanac.memories.map((m) => ({ name: wonder(m.id).name, day: m.day, season: seasonOf(m.day) }));
     this.almanac.load(options.field ? SaveStore.read()?.signs : null);
-    this.expedition.load(options.field, sim.mode);
+    this.expedition.load(options.field, sim.mode, this.planted());
     this.wayfinding.load(options.field ? SaveStore.read()?.wayfinding : null);
     this.mapDesk = new MapDesk(root, scene, this.expedition, () => sim.tiles, (m, k) => this.toast(m, k));
     this.mapDesk.onPage = (id) => this.openBook(`place:${id}`);
@@ -555,7 +555,7 @@ export class HudController {
       if (!save) return this.toast('No saved expedition found.', 'warning');
       try {
         this.sim.load(save.sim);
-        this.expedition.load(save.field, this.sim.mode);
+        this.expedition.load(save.field, this.sim.mode, this.planted());
         this.study.notes.clear();
         this.notices.queue.clear();
         this.toolbar.sync();
@@ -614,6 +614,11 @@ export class HudController {
     });
   }
 
+  /** Every kind growing in the reach because somebody put it there. */
+  private planted(): Set<string> {
+    return new Set(this.sim.tiles.flatMap((t) => t.plants.map((p) => p.speciesId)));
+  }
+
   /** Name of what the player is looking at, if it is in their logbook. */
   private knownSubject(): string | null {
     const s = this.study.subject;
@@ -629,8 +634,8 @@ export class HudController {
     for (const t of this.scene.landscape.trees.near(p.x, p.z, this.study.looking && this.expedition.crafts.has('tree_at_a_distance') ? KNOWN_TREE_RANGE : TREE_RANGE)) {
       const h = 20 * t.scale;
       // The trunk at eye level, and the crown.
-      out.push({ kind: 'flora', id: t.id, x: t.x, y: t.y + Math.min(1.6, h * 0.4), z: t.z, radius: 0.45 });
-      out.push({ kind: 'flora', id: t.id, x: t.x, y: t.y + h * 0.7, z: t.z, radius: h * 0.22 });
+      out.push({ kind: 'flora', id: t.id, x: t.x, y: t.y + Math.min(1.6, h * 0.4), z: t.z, radius: 0.45, dbhCm: t.dbhCm });
+      out.push({ kind: 'flora', id: t.id, x: t.x, y: t.y + h * 0.7, z: t.z, radius: h * 0.22, dbhCm: t.dbhCm });
     }
     return out;
   }

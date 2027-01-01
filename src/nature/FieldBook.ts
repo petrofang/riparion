@@ -117,11 +117,11 @@ export function assemble(e: Expedition): FieldBook {
   });
   const cared = plants.filter((f) => f.d.level === 'known').map((f) => f.e.name);
   chapter('woods', 'The woods and what grows under them', [
-    claim('never_cut'), claim('spring_garden'),
+    claim('never_cut'), claim('chestnut_ghosts'), claim('spring_garden'),
     text(trees.length > 0 && `I know these trees when I meet them: ${some(trees.map((f) => f.e.name), 12)}.`),
     text(zones.length > 2 && `Going up the mountain the company changes. In my notes it runs: ${zones.join('; ')}.`),
     text(cared.length > 0 && `The plants I came to know best, in more than one season and more than one place, were ${some(cared)}.`),
-  ], [...cluesOf(['never_cut', 'spring_garden']), trees[0]?.e.key]);
+  ], [...cluesOf(['never_cut', 'chestnut_ghosts', 'spring_garden']), trees[0]?.e.key]);
 
   // The animals.
   const animals = living.filter((f) => f.e.kind === 'fauna');

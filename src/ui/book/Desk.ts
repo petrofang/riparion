@@ -111,9 +111,10 @@ export class Desk {
 
   /** Whether the player may be told what something is called: they have recorded it, or carry its seedlings by name. */
   named(e: CatalogueEntry): boolean {
-    const { logbook, tools } = this.ctx.expedition;
-    if (e.kind === 'place') return this.ctx.expedition.visited.has(e.id as never) || this.ctx.expedition.revealed.has(e.id as never);
-    return logbook.level(e) !== 'unknown' || (e.kind === 'flora' && tools.has('kit') && SEEDLINGS.has(e.id));
+    const { expedition } = this.ctx;
+    const { logbook, tools } = expedition;
+    if (e.kind === 'place') return expedition.visited.has(e.id as never) || expedition.revealed.has(e.id as never);
+    return logbook.level(e) !== 'unknown' || (e.kind === 'flora' && tools.has('kit') && SEEDLINGS.has(e.id) && expedition.carriesSeedling(e.id));
   }
 }
 

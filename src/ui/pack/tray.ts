@@ -28,6 +28,10 @@ export const TRAY: readonly TrayGroup[] = [
 /** Everything in the kit, in the order of the tray, which is the order `[` and `]` step through it. */
 export const KIT_OPTIONS: readonly ToolOption[] = TRAY.flatMap((g) => g.options);
 
+/** The tray as one player carries it: seedlings they have yet to come by are left out. */
+export const trayFor = (carries: (species: string) => boolean): TrayGroup[] =>
+  TRAY.map((g) => ({ ...g, options: g.options.filter((o) => !o.id.startsWith('seed:') || carries(o.id.slice(5))) }));
+
 const damp = (m: number) => (m < 0.35 ? 'dry' : m < 0.55 ? 'middling' : m < 0.86 ? 'damp' : 'wet');
 const ph = (v: number) => String(+v.toFixed(1));
 

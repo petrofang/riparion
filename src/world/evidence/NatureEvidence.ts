@@ -1,4 +1,4 @@
-import { add, clamp01, lerp, mixC, norm, smooth, tint, type Paint, type V3 } from './Sculpt';
+import { add, clamp01, lerp, mixC, norm, smooth, tint, type Paint, type Sculpt, type V3 } from './Sculpt';
 import {
   FACING, LITTER, SOIL, TAU, TREES, bole, branch, bump, crown, fern, jagged, leafScatter, log, rock, rootwad, seedling, turn, type Builder,
 } from './EvidenceParts';
@@ -116,6 +116,55 @@ const decayed_stump: Builder = (s) => {
   seedling(s, TREES.hemlock, [-0.33 * K, g + top(2.9) - 0.04, 0.08], 0.5, 9);
   seedling(s, TREES.hemlock, [0.05, g + 0.16, -0.05], 0.3, 6);
   return { x: 0, y: g + 0.4, z: 0, radius: 0.8 };
+};
+
+/** Middles of the stumps in a ring, and how thick each is. */
+export const STUMP_RING: ReadonlyArray<[x: number, z: number, radius: number]> = [[1.02, 0.28, 0.36], [-0.3, 1.05, 0.33], [-1.0, -0.32, 0.38], [0.34, -1.02, 0.31]];
+
+const chestnut_stumps: Builder = (s) => {
+  const shell = '#85827b';
+  // One of the four has often gone altogether.
+  const gone = s.rand() < 0.45 ? Math.floor(s.rand() * 4) : -1;
+  for (const [k, [x, z, R]] of STUMP_RING.entries()) {
+    if (k === gone) continue;
+    const g = s.ground(x, z);
+    const T = s.range(0.34, 0.74);
+    const wide = R * s.range(0.9, 1.08);
+    const split = Math.atan2(z, x) + s.jit(0.9);
+    const phase = s.rand() * TAU;
+    // Cut level once; the weather has nicked the rim since, and split it down one side.
+    const top = (a: number) => T * (1 - 0.58 * bump(turn(a, split), 0.24) - 0.11 * Math.abs(Math.sin(a * 2.5 + phase)) - 0.06 * Math.sin(a * 7 + phase) - 0.22 * bump(turn(a, split + 2.4), 0.3));
+    const rows = [[1.3, -0.14], [1.14, 0.06], [1.02, 0.34], [0.98, 0.72], [0.95, 1], [0.77, 0.98], [0.74, 0.55], [0.66, 0.24], [0, 0.2]] as const;
+    s.lattice('wood', rows.length - 1, 22, true, (i, j) => {
+      const a = (j / 22) * TAU;
+      const [r, h] = rows[i];
+      const inner = i >= 5;
+      const flute = 1 + (inner ? 0.02 : 0.05 - 0.03 * (i / 4)) * Math.sin(a * 6 + phase) + 0.025 * Math.sin(a * 11 + i);
+      const y = h * (i < 2 ? T : top(a));
+      return {
+        p: [x + Math.cos(a) * r * wide * flute, g + y, z + Math.sin(a) * r * wide * flute], uv: [(j / 22) * 4, y * 0.7 + (inner ? 0.5 : 0)],
+        paint: { color: inner ? tint('#5b4532', i > 6 ? 0.55 : i > 5 ? 0.75 : 1.1) : tint(shell, 0.72 + 0.3 * (i / 4) + s.jit(0.1)), aux: [inner ? (i > 6 ? 0.3 : 0) : 0.95 * (1 - smooth(0.4, 3, i + 0.8 * Math.sin(a * 2 + phase))), inner ? 0 : 0.72, 0, 0.5] },
+      };
+    });
+    // Long checks down the grey shell.
+    for (let q = 0; q < 5; q++) {
+      const a = split + 0.7 + q * 1.1 + s.jit(0.2);
+      const r = wide * 1.015;
+      const n: V3 = [Math.cos(a), 0, Math.sin(a)];
+      s.mark('wood', [0.3, 0.6, 0.97].map((h) => ({ p: [x + n[0] * r, g + h * top(a), z + n[2] * r] as V3, n })), 0.012, 0.001, { color: tint('#2f2922') });
+    }
+  }
+  // The first tree: a low swell of its own rot, all moss.
+  s.disc(0, 0, 1.9, 7, 24, (r, a) => 0.27 * (1 - smooth(0.06, 0.31, r)) * (1 + 0.1 * Math.sin(a * 3)) + 0.03 * (1 - smooth(0.5, 1, r)) - 0.015, (r) => {
+    const mound = 1 - smooth(0.24, 0.36, r);
+    return { color: mixC(tint(LITTER), tint('#6b4a2e'), mound), aux: [0.95 * mound, 1 - smooth(0.7, 1, r), 0, 0.15 * mound] };
+  });
+  leafScatter(s, 24, () => {
+    const a = s.rand() * TAU;
+    const r = s.range(0.5, 1.7);
+    return [Math.cos(a) * r, 0.03, Math.sin(a) * r];
+  });
+  return { x: 0, y: s.ground(0, 0) + 0.35, z: 0, radius: 1.25 };
 };
 
 const nurse_log: Builder = (s) => {
@@ -387,6 +436,119 @@ const beech_bark_disease: Builder = (s) => {
   return { x: 0, y: s.ground(0, 0) + 1.6, z: 0.2, radius: 1.1 };
 };
 
+/** A thin stem that blight has killed: bare to the tip, its bark hanging off in strips. */
+function deadStem(s: Sculpt, x: number, z: number, dbh: number, height: number, lean: [number, number]): void {
+  const b = bole(s, TREES.chestnut, {
+    x, z, dbh, height, lean, cols: 7, rows: 8, flare: 0.5, tip: 0.3, bark: 'wood', color: '#b3aca0', aux: () => [0, 0.3, 0, 0.5],
+  });
+  for (let i = 0; i < 6; i++) {
+    const a = i * 2.4;
+    branch(s, TREES.chestnut, b.tube.frame(b.t(height * lerp(0.4, 0.93, i / 5))).p, [Math.cos(a), 0.9, Math.sin(a)], { length: s.range(0.25, 0.65) * (1.2 - i * 0.1), radius: 0.008, twigs: 1, dead: true, cols: 3 });
+  }
+  // What bark is left hangs close along the wood.
+  for (let i = 0; i < 4; i++) {
+    const a = i * 2.1 + s.jit(0.5);
+    const h = height * s.range(0.15, 0.55);
+    const c = b.tube.at(a, b.t(h), 0.001);
+    s.board(c.p, b.tube.at(a, b.t(h - s.range(0.14, 0.34)), 0.009).p, dbh * 0.75, 0.004, c.n, { color: tint(TREES.chestnut.color, 0.8), aux: [0, 0.3, 0, 0.5] });
+  }
+}
+
+/** A young shoot, all leaf. */
+function shoot(s: Sculpt, from: V3, dir: V3, length: number): void {
+  branch(s, TREES.chestnut, from, dir, { length, radius: 0.004 + length * 0.006, twigs: 1, sprays: 2, size: 0.3 + length * 0.12, rise: 0.25, bareTo: 0.2, cols: 4 });
+}
+
+const chestnut_sprouts: Builder = (s) => {
+  // Old stubs, dead stems and live ones all stand on one swollen root.
+  const stems: Array<[angle: number, r: number, dbh: number, height: number, alive: boolean]> = [
+    [0.3, 0.2, 0.042, 4.4, true], [1.35, 0.26, 0.042, 3.5, false], [2.3, 0.2, 0.036, 3.7, true], [3.3, 0.27, 0.05, 3.9, false], [4.2, 0.2, 0.03, 3, true], [5.2, 0.26, 0.036, 2.8, false],
+  ];
+  for (const [a, r, dbh, h, alive] of stems) {
+    const [x, z] = [Math.cos(a) * r, Math.sin(a) * r];
+    const height = h * s.range(0.9, 1.1);
+    const lean: [number, number] = [Math.cos(a) * s.range(0.55, 0.95), Math.sin(a) * s.range(0.55, 0.95)];
+    if (!alive) {
+      deadStem(s, x, z, dbh, height, lean);
+      continue;
+    }
+    const b = bole(s, TREES.chestnut, { x, z, dbh, height, lean, cols: 7, rows: 9, flare: 0.5, tip: 0.2 });
+    crown(s, b, { from: height * 0.48, count: 7, reach: [0.8, 0.4], twigs: 2, sprays: 2, size: 0.52 });
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = 0.8 + i * 2 + s.jit(0.3);
+    const stub = s.tube([s.on(Math.cos(a) * 0.1, Math.sin(a) * 0.1, -0.05), s.on(Math.cos(a) * 0.13, Math.sin(a) * 0.13, 0.12), s.on(Math.cos(a) * 0.15, Math.sin(a) * 0.15, s.range(0.2, 0.36))], () => 0.022, { layer: 'wood', cols: 6, rows: 2, paint: () => ({ color: tint('#8b8376'), aux: [0.4, 0.3, 0, 0.5] }) });
+    jagged(s, stub, 1, 0.06, 0.4, 4);
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = i * 2.1 + s.jit(0.3);
+    shoot(s, s.on(Math.cos(a) * 0.3, Math.sin(a) * 0.3), [Math.cos(a) * 0.7, 1, Math.sin(a) * 0.7], s.range(0.3, 0.55));
+  }
+  s.disc(0, 0, 0.75, 5, 20, (r, a) => 0.13 * (1 - smooth(0.25, 0.75, r)) * (1 + 0.16 * Math.sin(a * 5)) - 0.012, (r) => ({ color: mixC(tint('#5f5140'), tint(LITTER), smooth(0.3, 0.7, r)), aux: [0.6 * (1 - smooth(0.3, 0.7, r)), 1 - smooth(0.65, 1, r), 0, 0.1] }));
+  return { x: 0, y: s.ground(0, 0) + 1.3, z: 0, radius: 0.85 };
+};
+
+const blight_canker: Builder = (s) => {
+  const H = 4.6;
+  const [LOW, MID, HIGH] = [0.95, 1.3, 1.68];
+  const b = bole(s, TREES.chestnut, {
+    x: 0, z: 0, dbh: 0.092, height: H, cols: 12, rows: 18, bias: 1.1, flare: 0.5, tip: 0.3, lean: [0.12, 0.05], levels: [HIGH, HIGH + 0.06],
+    // Everything over the patch is dead wood, with the bark let go.
+    aux: (_, h) => [0.5 * (1 - smooth(0.02, 0.3, h)), 0.45, smooth(HIGH, HIGH + 0.3, h), 0.5],
+  });
+  // Swollen all round, and sunk and split where it began.
+  const swell = (h: number) => smooth(LOW, MID - 0.12, h) * (1 - smooth(MID + 0.14, HIGH, h));
+  const heart = (a: number, h: number) => bump(turn(a, FACING), 0.62) * bump(h - MID, 0.15);
+  const t0 = b.t(LOW);
+  const t1 = b.t(HIGH);
+  const at = (t: number) => LOW + (HIGH - LOW) * t;
+  const axis = Array.from({ length: 7 }, (_, i) => b.tube.frame(lerp(t0, t1, i / 6)).p);
+  const patch = s.tube(axis, (t) => b.tube.radius(0, lerp(t0, t1, t)) * 1.02, {
+    layer: 'american_chestnut', cols: 22, rows: 16, focus: { angle: FACING, strength: 0.4 },
+    shape: (a, _, t) => 0.95 + 0.05 * smooth(0, 0.07, t) * (1 - smooth(0.93, 1, t)) + 0.42 * swell(at(t)) * (1 + 0.16 * Math.sin(a * 5 + t * 9)) - 0.5 * heart(a, at(t)),
+    paint: (a, _, t) => {
+      const k = swell(at(t));
+      const sunk = heart(a, at(t));
+      return { color: mixC(mixC(tint(TREES.chestnut.color), tint('#84664a'), 0.6 * k), tint('#4b382b'), 0.75 * sunk), aux: [0, 0.3 * (1 - k), 0, 0.5] };
+    },
+  });
+  for (let i = 0; i < 4; i++) {
+    const a = FACING + (i - 1.5) * 0.24;
+    s.mark('wood', [-0.13, -0.05, 0.04, 0.12].map((q) => patch.at(a + s.jit(0.05), (MID + q + s.jit(0.02) - LOW) / (HIGH - LOW), 0.002)), 0.011, 0.002, { color: tint('#1d120c') });
+  }
+  // The fungus itself: dots the size of pinheads, in drifts.
+  const l = s.layer('smooth');
+  for (let i = 0; i < 190; i++) {
+    const near = i % 5 > 1;
+    const a = near ? FACING + s.jit(1.1) : s.rand() * TAU;
+    const c = patch.at(a, 0.5 + s.jit(0.36) * (near ? 0.75 : 1), 0.001);
+    const r = s.range(0.003, 0.0052);
+    const side = norm([-c.n[2], 0, c.n[0]]);
+    const orange = tint(i % 3 ? '#d08a35' : '#d8ab4b', s.range(0.85, 1.1));
+    const tip = l.vertex(add(c.p, c.n, r * 1.3), c.n, orange, 0, 0, [0, 0, 0, 0.5]);
+    const ring = [0, 1, 2, 3, 4].map((q) => {
+      const v: V3 = add([side[0] * Math.cos(q * 1.257), Math.sin(q * 1.257), side[2] * Math.cos(q * 1.257)], [0, 0, 0]);
+      return l.vertex(add(c.p, v, r), norm(add(c.n, v)), orange, 0, 0, [0, 0, 0, 0.5]);
+    });
+    for (let q = 0; q < 5; q++) l.idx.push(tip, ring[(q + 1) % 5], ring[q]);
+  }
+  for (let i = 0; i < 10; i++) {
+    const a = i * 2.4 + 0.4;
+    branch(s, TREES.chestnut, b.tube.frame(b.t(lerp(1.95, H * 0.96, i / 9))).p, [Math.cos(a), 0.75, Math.sin(a)], { length: s.range(0.4, 0.95) * (1.15 - i * 0.06), radius: 0.012, twigs: 2, dead: true, cols: 3 });
+  }
+  // Fresh growth from under the patch, and from the root.
+  for (let i = 0; i < 7; i++) {
+    const a = i * 2.4 + 0.9;
+    const h = lerp(0.35, LOW - 0.12, i / 6);
+    shoot(s, b.tube.at(a, b.t(h)).p, [Math.cos(a), 0.45, Math.sin(a)], s.range(0.25, 0.42));
+  }
+  for (let i = 0; i < 4; i++) {
+    const a = i * 1.6 + 0.2;
+    shoot(s, s.on(Math.cos(a) * 0.09, Math.sin(a) * 0.09), [Math.cos(a) * 0.9, 1, Math.sin(a) * 0.9], s.range(0.35, 0.6));
+  }
+  return { x: axis[3][0], y: s.ground(0, 0) + MID, z: axis[3][2], radius: 0.45 };
+};
+
 const bear_claw_marks: Builder = (s) => {
   const b = bole(s, TREES.beech, { x: 0, z: 0, dbh: 0.42, height: 14, cols: 16, rows: 16, flare: 0.5, aux: (_, h) => [0.55 * (1 - smooth(0.02, 0.4, h)), 0.45, 0, 0.5] });
   const scar: Paint = { color: tint('#1d1815') };
@@ -621,5 +783,5 @@ const drowned_snags: Builder = (s) => {
 
 export const NATURE = {
   pillow_and_cradle, aligned_deadfalls, snapped_trunk, decayed_stump, nurse_log, stilt_rooted_birch, fire_scar, charcoal_soil, frost_crack, ice_storm_crown,
-  beech_bark_disease, bear_claw_marks, moose_browse, deer_browse_line, beaver_stump, beaver_dam, drowned_snags,
+  chestnut_stumps, chestnut_sprouts, blight_canker, beech_bark_disease, bear_claw_marks, moose_browse, deer_browse_line, beaver_stump, beaver_dam, drowned_snags,
 } satisfies Record<string, Builder>;

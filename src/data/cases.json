@@ -119,7 +119,7 @@
         { "id": "farmers", "text": "Farmers dragged it to the edge of their field.", "correct": false, "contradictedBy": ["glacial_erratic"], "feedback": "It weighs hundreds of tons, and there is no sign it was ever dragged. Farmers with oxen built their walls around stones like this." }
       ],
       "explanation": "Everything here is built on what the ice left: the stony soil the farmers cursed, the bog in its basin, the bare summit. About 14,000 years ago the ice let go of these valleys, and within a couple of thousand years the first people were walking here.",
-      "reward": { "tool": "tape", "reveals": ["talus", "ravine"], "page": "Put your hand on it. It came from the north, and it was the last thing to arrive before everything alive. I left the tape and the clinometer in the dry place underneath. How big, how tall, how steep: until you have measured it that is only an opinion, and I had a good many opinions about the ravine that did not survive being measured. - M.T." },
+      "reward": { "tool": "tape", "reveals": ["talus", "ravine", "chestnuts"], "page": "Put your hand on it. It came from the north, and it was the last thing to arrive before everything alive. I left the tape and the clinometer in the dry place underneath. How big, how tall, how steep: until you have measured it that is only an opinion, and I had a good many opinions about the ravine that did not survive being measured. - M.T." },
       "requires": { "tools": ["loupe"] },
       "tease": "A boulder with no cliff to have come from. Is it even the same rock as the ledge it sits on? You would need to look at the grain of it.",
       "survey": [
@@ -315,6 +315,33 @@
         { "id": "cold", "act": "net", "tool": "net", "text": "Read the thermometer in the brook here.", "finding": { "name": "The brook in the ravine, {v} °C", "means": "This is what the water was like before anybody changed it." }, "for": ["old"], "against": ["logged"] }
       ],
       "key": ["slope", "cold", "search"]
+    },
+    {
+      "id": "chestnut_ghosts",
+      "place": "chestnuts",
+      "title": "The tree that won't stay dead",
+      "question": "These thin chestnuts keep dying and coming back. Where did they come from?",
+      "intro": "Long toothed leaves on stems no thicker than your wrist, and dead stems standing among the live ones. Elsewhere on the slope are old hollow stumps, and those were not small trees. Look at both. Then walk from one to the next, and look at what is between them.",
+      "clues": ["chestnut_sprouts", "chestnut_stumps", "blight_canker"],
+      "enough": 2,
+      "hypotheses": [
+        { "id": "seedlings", "text": "Most began as small seedlings, waiting in the shade before the blight. Their roots have outlived every stem since.", "correct": true, "supportedBy": ["chestnut_sprouts", "blight_canker"], "contradictedBy": [], "feedback": "A small root could begin again, and again after that. The great trees mostly could not: the larger and older a chestnut was, the less able it was to sprout. So what is left here is not the old forest. It is what was waiting underneath it." },
+        { "id": "stumps", "text": "They sprout from the great stumps.", "correct": false, "contradictedBy": ["chestnut_sprouts"], "feedback": "It is what most people would say. But go from ring to ring, and there is nothing alive at any of them. The living stems stand by themselves, well away." },
+        { "id": "deer", "text": "Deer keep biting them back, and they grow again.", "correct": false, "contradictedBy": ["chestnut_sprouts", "blight_canker"], "feedback": "Deer do keep young trees down, and they leave torn twigs at the height of a mouth. These died standing, whole, from a patch on the trunk upward." },
+        { "id": "nuts", "text": "They are young trees, grown from fresh nuts.", "correct": false, "contradictedBy": ["chestnut_sprouts", "blight_canker"], "feedback": "There is not one grown chestnut on this slope to have dropped a nut. And a root with dead stems standing on it beside the live ones did not start last spring." }
+      ],
+      "explanation": "The blight kills the stem and the root sends up another, and that is all a chestnut does here now. Where the roots came from is something experts have disagreed about. The Forest Service says the sprouts come mostly from old stumps and root systems. Paillet, who examined the root crowns themselves, mainly in Connecticut and Massachusetts, found that most had begun as small seedlings in the shade. What you found here sides with him. None of them gets far: of 732 living chestnuts measured at Harvard Forest, half were thinner than 3 cm, and the largest was 15.9 cm through.",
+      "reward": { "page": "I tied a ribbon on one of these the spring I moved in. It died, and I wrote it off. It came up again beside itself, and died, and I wrote it off again. After the fourth time I left the ribbon on and put the pencil away. They say there are still a few big ones the sickness never found. I looked for one for forty years. If you meet it, sit down under it for a while. - M.T." },
+      "requires": { "tools": ["loupe", "tape"] },
+      "tease": "Thin stems, some dead and some alive, and a slope of old hollow stumps. What is killing them is small, and how big they ever get is anybody's guess. You would need a hand lens for the one and a tape for the other.",
+      "survey": [
+        { "id": "clump", "clue": "chestnut_sprouts", "text": "Look closely at a clump of the thin stems." },
+        { "id": "rings", "act": "look", "ids": ["chestnut_stumps"], "n": 3, "text": "Go to three rings of old stumps, one after another, and see whether anything is alive at them.", "finding": { "name": "Three rings of great stumps, and nothing alive at any", "means": "If the great stumps were sending up the thin stems, this is where the stems would be." }, "for": ["seedlings"], "against": ["stumps"] },
+        { "id": "dots", "act": "look", "tool": "loupe", "ids": ["blight_canker"], "near": 6, "text": "Put the hand lens to the bark of a stem that is dying from the top.", "finding": { "name": "Orange dots the size of pinheads", "means": "The blight. Above it the stem is dead, and below it the shoots are new. It kills the stem, and the root outlives it." }, "for": ["seedlings"], "against": ["deer"] },
+        { "id": "girth", "act": "girth", "tool": "tape", "ids": ["american_chestnut"], "n": 4, "text": "Put the tape round four of the living chestnut stems, in different places.", "finding": { "name": "Four living stems, {a} to {b} cm through", "means": "Chestnut can be a great tree. These never get the time. Not one chestnut in the count at Harvard Forest, living or dead, was 25 cm through." }, "for": ["seedlings"], "against": [] }
+      ],
+      "key": ["clump", "rings", "dots", "girth"],
+      "surveySources": ["https://harvardforest.fas.harvard.edu/exist/apps/datasets/showData.html?id=HF253", "https://harvardforest1.fas.harvard.edu/publications/pdfs/Paillet_BulletinTorreyBotClub_1988.pdf", "https://research.fs.usda.gov/download/treesearch/55635.pdf"]
     },
     {
       "id": "closing_pond",

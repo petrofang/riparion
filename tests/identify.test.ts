@@ -208,6 +208,6 @@ describe('cases', () => {
       surveySite(e, land, c.id);
       expect(e.solve(c.id, c.hypotheses.find((h) => h.correct)!.id, c.clues).outcome, c.id).toBe('solved');
     }
-    expect(e.solvedCount).toBe(17);
+    expect(e.solvedCount).toBe(18);
   });
 });

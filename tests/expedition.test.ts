@@ -92,6 +92,9 @@ describe('expedition', () => {
     expect(f.tools.has('corer')).toBe(true);
     expect(f.revealed.has('farm')).toBe(true);
     expect(f.rank).toEqual(e.rank);
+    // Saved before one of its solved cases pointed to a place there is now.
+    f.load(JSON.stringify({ ...JSON.parse(e.serialize()), revealed: ['reach'] }));
+    expect(f.revealed.has('vernal')).toBe(true);
     expect(events).toEqual([]);
     for (const bad of [null, '', '{', '[]', '{"tools":7,"revealed":["nowhere"]}']) {
       const g = new Expedition(land);

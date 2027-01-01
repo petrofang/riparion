@@ -7,7 +7,7 @@ import { INK, light, mix, type P, type Pen } from './pen';
 import { BARK, LEAF, PINE, broadleaf, brook, conifer, crown, floor, hills, log, stone, trunk, water, woods } from './scene';
 
 /** Places whose defining sight already has a sketch of its own. */
-const LANDMARK: Record<string, EvidenceId> = { erratic: 'glacial_erratic', talus: 'talus_slope', beaver: 'beaver_dam', blowdown: 'aligned_deadfalls', summit: 'flag_trees', farm: 'cellar_hole' };
+const LANDMARK: Record<string, EvidenceId> = { erratic: 'glacial_erratic', talus: 'talus_slope', beaver: 'beaver_dam', blowdown: 'aligned_deadfalls', summit: 'flag_trees', farm: 'cellar_hole', chestnuts: 'chestnut_sprouts' };
 
 function falls(pen: Pen): void {
   for (const [x, h] of [[30, 150], [70, 172], [338, 168], [376, 146]] as Array<[number, number]>) conifer(pen, x, 188, h, 30);

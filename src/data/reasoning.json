@@ -108,6 +108,32 @@
       "sources": ["https://northernwoodlands.org/outside_story/article/how-often-does-fire-burn-the-northern-forest", "https://en.wikipedia.org/wiki/Fire_history"]
     },
     {
+      "case": "chestnut_ghosts",
+      "shape": "revise",
+      "lead": "Say what you think straight away. Then go and look for whatever would spoil it. If nothing does, you may keep it.",
+      "tempting": "stumps",
+      "objection": "Now suppose a forester stops beside you and says: “Sprouts come from stumps. There were great chestnuts on this slope, and there are the stumps. What more do you want?” A good many foresters would say the same. What have you found that he cannot explain?",
+      "pressed": "It is a sensible thing to think. Cut down a hardwood and the stump will often sprout, and there were great chestnuts here to be cut. But hold it up against everything on this slope. Which of your finds will it not explain?",
+      "pressedOther": "Hold it up against everything on this slope, and be hard on it. Which of your finds will it not explain?",
+      "answers": {
+        "stumps.survey:chestnut_ghosts.rings": "One ring after another, and not a living shoot at any. If the great stumps were sending them up, this is where they would be.",
+        "stumps.chestnut_sprouts": "These stand on a root of their own, fifteen metres and more from the nearest great stump. Whatever they came from, it was here and not there.",
+        "stumps.chestnut_stumps": "They did sprout once. That is how one stump became a ring of three or four. But that was after the axe, and the ring was cut in its turn. Is anything coming from them now? One ring will not tell you. Go and see the others.",
+        "deer.chestnut_sprouts": "The dead ones are whole, right to the top. No deer reaches that.",
+        "deer.blight_canker": "Dead above, alive below, and orange dots between. No mouth did that.",
+        "deer.survey:chestnut_ghosts.dots": "Teeth leave tooth marks. They do not leave orange dots.",
+        "nuts.chestnut_sprouts": "Dead stems and living ones, on one root. Whatever this is, it has been here for some time.",
+        "nuts.blight_canker": "The new shoots start from below a dying stem. They had a root before they had a leaf.",
+        "chestnut_stumps": "They say what stood here once. They do not say what this is.",
+        "blight_canker": "That is what kills them. It does not say where they came from.",
+        "survey:chestnut_ghosts.dots": "That is what kills them. It does not say where they came from.",
+        "survey:chestnut_ghosts.girth": "It says that none of them gets far. It does not say where they began."
+      },
+      "need": 2,
+      "then": "So where did they come from?",
+      "sources": ["https://harvardforest1.fas.harvard.edu/publications/pdfs/Paillet_BulletinTorreyBotClub_1988.pdf", "https://doi.org/10.1046/j.1365-2699.2002.00767.x", "https://research.fs.usda.gov/download/treesearch/55635.pdf"]
+    },
+    {
       "case": "never_cut",
       "shape": "doubt",
       "lead": "This is a claim about something that did not happen, and no single find can prove it. So turn it round, and ask what would sink it.",
@@ -177,6 +203,7 @@
         "rockfall": "Stones falling in the woods, a few each winter. They have never reached the water.",
         "spring_garden": "What washes into that hollow stays there. That is the whole point of it.",
         "beech_climber": "She was only after the nuts.",
+        "chestnut_ghosts": "One kind of tree went from that slope, and others closed over its place. The ground was never laid bare.",
         "leaning_trees": "That is a matter between the wind and the trees."
       },
       "otherwise": "True, and worth knowing. But the brook never felt it.",

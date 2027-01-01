@@ -17,7 +17,7 @@ export class TitleScreen {
         <div class="title-actions boards">
           ${hasSave ? '<button data-choice="continue" class="primary"><span class="cut">Continue</span></button>' : ''}
           <button data-choice="naturalist" class="${hasSave ? '' : 'primary'}"><span class="cut">Begin the field book</span>
-            <small>Explore, identify and solve the valley's seventeen mysteries. No deadlines.</small></button>
+            <small>Explore, identify and solve the valley's eighteen mysteries. No deadlines.</small></button>
           <button data-choice="expedition"><span class="cut">Restoration challenge</span>
             <small>Heal the stream against the clock: storms, invasives, beavers, seven deadlines.</small></button>
           <button data-choice="sandbox"><span class="cut">Sandbox</span>

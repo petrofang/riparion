@@ -66,6 +66,7 @@ export const TREES = {
   beech: broad('american_beech', bark('american_beech'), 'oval', '#5c7f38', 0.25, 0.85, 0.6),
   birch: broad('paper_birch', bark('paper_birch'), 'oval', '#648542', 0, 0.8, 0.9),
   yellowBirch: broad('yellow_birch', bark('yellow_birch'), 'oval', '#5b7d38', 0.05, 0.85, 0.7),
+  chestnut: broad('american_chestnut', bark('american_chestnut'), 'hooked', '#86a648', 0.1, 0.7, 0.7),
   striped: broad('striped', '#6d7050', 'maple', '#66913c', 0.05, 0.62, 0.8),
   apple: broad('scaly', '#7a7268', 'oval', '#5d7a41', 0.15, 0.5, 0.6),
   lilac: broad('scaly', '#7d776c', 'heart', '#4f7136', 0.1, 0.4, 1),

@@ -29,7 +29,7 @@ const THIS_YEAR = 2025;
 const SOFT = 0.7;
 
 const LEAST_LIGHT: Record<string, number> = { 'very tolerant': 0.05, tolerant: 0.12, intermediate: 0.35, intolerant: 0.6 };
-const SITE_TREES: insight.SiteTree[] = treesData.trees.map((t) => ({ name: t.name, soilPh: t.soilPh, moistureRange: t.moistureRange, light: LEAST_LIGHT[t.shadeTolerance] ?? 0.3 }));
+const SITE_TREES: Array<insight.SiteTree & { id: string }> = treesData.trees.map((t) => ({ id: t.id, name: t.name, soilPh: t.soilPh, moistureRange: t.moistureRange, light: LEAST_LIGHT[t.shadeTolerance] ?? 0.3 }));
 
 /** What a glance adds to the label of whatever is being looked at. */
 export interface Glance {
@@ -202,7 +202,7 @@ export class Insights {
       });
       if (plants.length > 1) lines.push(insight.soilByPlants(plants));
     }
-    if (this.has('ground_for_trees')) lines.push(insight.treesForGround(at.wild ? land.soilAt(at.point.x, at.point.z) : at.tile!.soil, SITE_TREES));
+    if (this.has('ground_for_trees')) lines.push(insight.treesForGround(at.wild ? land.soilAt(at.point.x, at.point.z) : at.tile!.soil, SITE_TREES.filter((t) => this.expedition.carriesSeedling(t.id))));
     return lines;
   }
 

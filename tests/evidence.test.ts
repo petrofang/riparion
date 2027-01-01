@@ -6,7 +6,7 @@ import { buildEvidence } from '../src/world/evidence/EvidenceModels';
 const slope = (x: number, z: number) => 0.16 * x - 0.11 * z + 0.05 * Math.sin(x * 0.7 + z * 0.4);
 
 /** Stumps and patches of floor; everything else is a tree, a group or a structure. */
-const SMALL = new Set<EvidenceId>(['smooth_forest_floor', 'pillow_and_cradle', 'cut_stump', 'decayed_stump', 'beaver_stump', 'logging_road', 'snapped_trunk']);
+const SMALL = new Set<EvidenceId>(['smooth_forest_floor', 'pillow_and_cradle', 'cut_stump', 'decayed_stump', 'beaver_stump', 'logging_road', 'snapped_trunk', 'chestnut_stumps']);
 /** Long pieces that must follow the ground all along their length (X). */
 const DRAPED: Partial<Record<EvidenceId, number>> = { stone_wall_large: 6, stone_wall_small: 6, nurse_log: 3, beaver_dam: 6.5, logging_road: 3 };
 

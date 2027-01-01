@@ -288,6 +288,8 @@ const HEART: Outline = (t) => 0.42 * Math.pow(1 - t, 0.75) * (t < 0.16 ? 0.6 + t
 const LOBED: Outline = (t) => 0.34 * Math.sin(Math.PI * Math.pow(t, 0.7)) * (0.62 + 0.38 * Math.cos(t * TAU * 3.4));
 const MAPLE: Outline = (t) => (t < 0.12 ? 0.12 : 0.5 * Math.pow(1 - t, 0.7)) * (0.7 + 0.3 * Math.abs(Math.cos(t * Math.PI * 2.5)));
 const NEEDLE: Outline = () => 0.075;
+/** Long and narrow, with teeth hooked toward the tip. */
+const HOOKED: Outline = (t) => 0.17 * Math.pow(Math.sin(Math.PI * Math.pow(t, 0.85)), 0.75) * (0.72 + 0.42 * ((t * 9) % 1));
 
 const surfaces = new Map<SurfaceId, THREE.DataTexture>();
 
@@ -313,7 +315,7 @@ export function surfaceTexture(id: SurfaceId): THREE.DataTexture {
 }
 
 /** Cells of the foliage atlas. */
-export const SPRAYS = ['oval', 'heart', 'lobed', 'maple', 'spruce', 'pine', 'fern', 'panicle', 'fallen', 'sedge'] as const;
+export const SPRAYS = ['oval', 'heart', 'lobed', 'maple', 'spruce', 'pine', 'fern', 'panicle', 'fallen', 'sedge', 'hooked'] as const;
 export const ATLAS_COLS = 4;
 export const ATLAS_ROWS = 3;
 export type SprayId = (typeof SPRAYS)[number];
@@ -383,8 +385,8 @@ function atlasTexels(): Uint8Array<ArrayBuffer> {
         put(0.5 + (rand() * 2 - 1) * r, 0.05 + t * 0.88, rand() * TAU, 0.032, () => 0.4, 100 + rand() * 80);
       }
     } else {
-      const shape = { oval: OVAL, heart: HEART, lobed: LOBED, maple: MAPLE }[id];
-      const scale = { oval: 0.135, heart: 0.125, lobed: 0.17, maple: 0.15 }[id];
+      const shape = { oval: OVAL, heart: HEART, lobed: LOBED, maple: MAPLE, hooked: HOOKED }[id];
+      const scale = { oval: 0.135, heart: 0.125, lobed: 0.17, maple: 0.15, hooked: 0.27 }[id];
       const twigs: Array<[number, number, number, number]> = [[0.5, 0, 0.5, 0.84]];
       for (let i = 0; i < 6; i++) {
         const s = i % 2 ? 1 : -1;
@@ -395,7 +397,7 @@ function atlasTexels(): Uint8Array<ArrayBuffer> {
         twig(x0, y0, x1, y1);
         const a = Math.atan2(y1 - y0, x1 - x0);
         const l = Math.hypot(x1 - x0, y1 - y0);
-        const n = Math.max(4, Math.round(l * 13));
+        const n = Math.max(4, Math.round(l * (id === 'hooked' ? 8 : 13)));
         for (let i = 0; i <= n; i++) {
           const t = 0.22 + (0.78 * i) / n;
           const s = i % 2 ? 1 : -1;

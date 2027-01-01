@@ -11,7 +11,7 @@ import { ALWAYS, carriedByKey, carriedItem, isAlways, loopKey, type AlwaysId } f
 import { Tact, offerFor, type Offer, type Sight } from './offers';
 import { picture } from './pictures';
 import { Roll, rollEm, type Layout } from './Roll';
-import { KIT_OPTIONS, TRAY, fit, purpose, worth } from './tray';
+import { KIT_OPTIONS, TRAY, fit, purpose, trayFor, worth } from './tray';
 
 /** Loops sewn into the canvas, one for each tool there is to earn. */
 const LOOPS = 10;
@@ -226,7 +226,7 @@ export class Pack {
   private trayHtml(): string {
     const size = Math.round(rollEm() * 4.2);
     let n = 0;
-    const groups = TRAY.map((g) => {
+    const groups = trayFor((id) => this.hooks.expedition.carriesSeedling(id)).map((g) => {
       const cells = g.options.map((o) => {
         const how = this.fit(o.id)?.fit ?? '';
         const digit = n < 10 ? key(loopKey(n)) : '';

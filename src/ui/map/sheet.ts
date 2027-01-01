@@ -142,6 +142,7 @@ const NAMES: Record<PlaceId, NameSpec> = {
   talus: { dx: -30, dz: -2, tilt: 2, align: 'right', note: 'cold air. why?' },
   spruce: { dx: 16, dz: 88, tilt: -4, align: 'center', note: 'quietest place I know' },
   summit: { dx: -66, dz: 74, tilt: -3, align: 'center', note: 'see it all at once' },
+  chestnuts: { dx: 30, dz: 22, tilt: -3, align: 'left', note: 'dead again. up again' },
 };
 
 /** Something she meant to go back to. Near enough to make one look, too far off to give it away. */

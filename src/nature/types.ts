@@ -89,7 +89,7 @@ export const EVIDENCE_IDS = [
   'snapped_trunk', 'cut_stump', 'decayed_stump', 'coppiced_trunks', 'skid_scars', 'logging_road', 'sugarhouse_ruin',
   'fire_scar', 'charcoal_soil', 'beech_bark_disease', 'bear_claw_marks', 'moose_browse', 'deer_browse_line', 'beaver_stump',
   'beaver_dam', 'drowned_snags', 'ice_storm_crown', 'frost_crack', 'nurse_log', 'stilt_rooted_birch', 'glacial_erratic',
-  'glacial_striations', 'talus_slope', 'flag_trees',
+  'glacial_striations', 'talus_slope', 'flag_trees', 'chestnut_stumps', 'chestnut_sprouts', 'blight_canker',
 ] as const;
 export type EvidenceId = (typeof EVIDENCE_IDS)[number];
 
@@ -164,6 +164,8 @@ export interface Observable {
   awareness?: number;
   /** Unit direction it faces, so the marks on view can be worked out. */
   facing?: { x: number; z: number };
+  /** Trunk diameter (cm) of a standing forest tree. */
+  dbhCm?: number;
 }
 
 /** How an observation was made. */
@@ -188,6 +190,8 @@ export interface Observation {
   /** The animal never knew it was watched. */
   unaware?: boolean;
   individual?: number;
+  /** Trunk diameter (cm), when it was a standing forest tree. */
+  dbhCm?: number;
 }
 
 /** The weather at this moment, valley-wide. Systems read it; only the weather system decides it. */

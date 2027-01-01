@@ -54,9 +54,13 @@ export class ProgressNotes {
       this.toast('Maren left you something to do. It is in your field book, under Skills: {}.', 'event', { join: `<b>${e.trip.title}</b>`, leads: `trip:${e.trip.id}` });
     } else if (e.type === 'trip_done') {
       this.card('Field trip finished', e.trip.title, 'Maren’s own note on it is among her pages now.', '', `letters:${e.trip.id}`);
+    } else if (e.type === 'survivor') {
+      const kit = !e.seedlings ? '' : this.expedition.tools.has('kit') ? ' There are chestnut seedlings in your planting kit now. Most of them would catch the blight in their turn.' : ' When you carry a planting kit, there will be chestnut seedlings in it. Most of them would catch the blight in their turn.';
+      this.toast(`<b>A grown chestnut, alive and sound.</b> There are very few. This one has been lucky, not immune: the blight may simply never have reached it.${kit}`, 'goal', { leads: 'entry:flora:american_chestnut' });
     } else if (e.type === 'trip_step') this.render(e.step.text);
     if (e.type === 'trip_step' || e.type === 'trip_done') this.scene.cues?.pencil();
     if (e.type === 'craft') this.scene.cues?.newPage();
+    if (e.type === 'survivor') this.scene.cues?.discovery();
   }
 
   /** The quiet moment when a tool joins the bar: what it is, what it shows, and which question it may answer. */

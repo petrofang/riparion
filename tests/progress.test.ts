@@ -108,7 +108,8 @@ class Walker {
             const x = e.logbook.entry(id)!;
             if (EVIDENCE.has(id) && !pieces.some((q) => q.id === id)) continue;
             if (!EVIDENCE.has(id) && !x.seasons.includes(this.season)) continue;
-            this.see(x, pieces.find((q) => q.id === id) ?? p, task.far ? task.far + 3 : 2, task.means);
+            const all = pieces.filter((q) => q.id === id);
+            for (const q of all.length ? all : [p]) this.see(x, q, task.far ? task.far + 3 : 2, task.means);
           }
         } else if (task.act === 'ruler' || task.act === 'height') {
           for (const q of pieces) this.use(task.act, 8, q, q.id);

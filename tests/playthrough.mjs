@@ -358,8 +358,8 @@ async function main() {
       if (task.act === 'riffle') await js(`canopy.hud.toolbar.choose('cobble:')`);
       if (task.act === 'plant') await js(`canopy.hud.toolbar.choose('seed:${task.ids[0]}')`);
       for (let i = 0; i < 44 && !(await state()).done; i++) {
-        const ready = await js(`(() => { const s = canopy.scene, land = s.terrain.land, act = '${task.act}', i = ${i}, r = Math.sqrt((i + 0.5) / 44) * (${centre.radius} + ${task.margin ?? 0}), x = ${centre.x} + Math.cos(i * 2.4) * r, z = ${centre.z} + Math.sin(i * 2.4) * r; play.aim = null;
-          if (act === 'bore' || act === 'girth') { const q = s.landscape.trees.near(x, z, 14).filter((q) => q.dbhCm > 18)[0]; if (!q) return false; s.player.teleport(q.x + 1.6, q.z); s.player.lookAt(q.x, q.y + 1.6, q.z); }
+        const ready = await js(`(() => { const s = canopy.scene, land = s.terrain.land, act = '${task.act}', ids = ${ids}, i = ${i}, r = Math.sqrt((i + 0.5) / 44) * (${centre.radius} + ${task.margin ?? 0}), x = ${centre.x} + Math.cos(i * 2.4) * r, z = ${centre.z} + Math.sin(i * 2.4) * r; play.aim = null;
+          if (act === 'bore' || act === 'girth') { const q = s.landscape.trees.near(x, z, 14).filter((q) => ids.length ? ids.includes(q.id) : q.dbhCm > 18)[0]; if (!q) return false; s.player.teleport(q.x + 1.6, q.z); s.player.lookAt(q.x, q.y + Math.min(1.6, 8 * q.scale), q.z); }
           else if (act === 'riffle' || act === 'plant' || (act === 'net' && '${task.at ?? c.place}' === 'reach')) { const t = canopy.sim.streamPath[3 + i % 12], [cx, cz] = s.water.nearestChannelPoint((t.x + 0.5) * 12 - 96, (t.z + 0.5) * 12 - 96), side = i % 2 ? 1 : -1, off = act === 'plant' ? 4.4 : 0.2; s.player.teleport(cx + side * (act === 'plant' ? 7 : 3.6), cz); const ax = cx + side * off; s.player.lookAt(ax, act === 'plant' ? land.height(ax, cz) : s.terrain.waterLevelAt(cz), cz); }
           else if (act === 'net') { let ok = false, px = 0, pz = 0; for (let k = 0; k < 260 && !ok; k++) { const b = k * 2.4 + i, d = Math.sqrt(k / 260) * ${centre.radius}; px = ${centre.x} + Math.cos(b) * d; pz = ${centre.z} + Math.sin(b) * d; ok = land.waterAt(px, pz) !== null && land.waterAt(px + 2.4, pz) === null; } if (!ok) return false; s.player.teleport(px + 2.4, pz); s.player.lookAt(px, land.waterAt(px, pz), pz); }
           else { if (land.waterAt(x, z) !== null) return false; const h = ${JSON.stringify(task.habitats ?? null)}; if (h && !h.includes(land.habitatAt(x, z))) return false; s.player.teleport(x, z); s.player.lookAt(x - 1.6, land.height(x - 1.6, z), z); }
@@ -500,10 +500,11 @@ async function main() {
     } else if (s.shape === 'revise') {
       await shoot(`${tag}-z0-first`);
       await step(c, 'first', s.tempting);
-      check('a find that settles nothing is said to settle nothing', (await step(c, 'answer', 'coppiced_trunks')) === s.answers[`${s.tempting}.coppiced_trunks`]);
-      await step(c, 'answer', 'fire_scar');
+      const [idle, ...telling] = { ridge_fire: ['coppiced_trunks', 'fire_scar', 'charcoal_soil'], chestnut_ghosts: ['chestnut_stumps', 'chestnut_sprouts', 'survey:chestnut_ghosts.rings'] }[c.id];
+      check('a find that settles nothing is said to settle nothing', (await step(c, 'answer', idle)) === s.answers[`${s.tempting}.${idle}`]);
+      await step(c, 'answer', telling[0]);
       await shoot(`${tag}-z2-pressed`);
-      await step(c, 'answer', 'charcoal_soil');
+      await step(c, 'answer', telling[1]);
       await step(c, 'now', c.hypotheses.find((h) => h.correct).id);
     } else if (s.shape === 'doubt') {
       const over = s.sayings.find((x) => !x.sound);

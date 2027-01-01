@@ -3,7 +3,9 @@ import { WatershedSim, plantSuitability, getFlora } from '../src/sim/WatershedSi
 import { carriedByKey, carriedItem } from '../src/ui/pack/carried';
 import { Tact, offerFor, type OfferContext, type Sight } from '../src/ui/pack/offers';
 import { HoldToPick, following, nearest, neighbour } from '../src/ui/pack/pointing';
-import { KIT_OPTIONS, TRAY, fit } from '../src/ui/pack/tray';
+import { KIT_OPTIONS, TRAY, fit, trayFor } from '../src/ui/pack/tray';
+import { Expedition, type ExpeditionEvent } from '../src/nature/Expedition';
+import { Land } from '../src/nature/Land';
 
 describe('pointing at things in the pack', () => {
   // Three in a pocket, two of them below, and a longer row beside it, as in the pack.
@@ -132,5 +134,49 @@ describe('the seedling tray', () => {
     expect(says('cobble:').fit).toBe('no');
     expect(says('seed:speckled_alder', bank, true).fit).toBe('no');
     expect(fit('seed:speckled_alder', null)).toBeNull();
+  });
+});
+
+describe('chestnut seedlings', () => {
+  const land = new Land(() => 0, (x) => Math.abs(x));
+  const game = (saved: string | null = null, mode: 'naturalist' | 'expedition' | 'sandbox' = 'naturalist', planted = new Set<string>()) => {
+    const e = new Expedition(land);
+    e.load(saved, mode, planted);
+    return e;
+  };
+  const offered = (e: Expedition) => trayFor((id) => e.carriesSeedling(id)).flatMap((g) => g.options).some((o) => o.id === 'seed:american_chestnut');
+  const study = (e: Expedition, dbhCm: number, day = 3) => e.observe({ kind: 'flora', id: 'american_chestnut', day, season: 'summer', hour: 10, habitat: 'hardwood', elevationM: 400, x: 180, z: 573, dbhCm });
+
+  it('are in the tray only once a healthy grown tree has been found, which is told once and kept', () => {
+    expect([offered(game()), offered(game(null, 'expedition')), offered(game(null, 'sandbox'))]).toEqual([false, false, true]);
+    const e = game();
+    expect(trayFor((id) => e.carriesSeedling(id)).flatMap((g) => g.options)).toHaveLength(KIT_OPTIONS.length - 1);
+    const told: ExpeditionEvent[] = [];
+    e.onEvent = (ev) => ev.type === 'survivor' && told.push(ev);
+    expect(study(e, 6)?.isNew, 'a sprout is written down like anything else').toBe(true);
+    expect([offered(e), offered(game(e.serialize()))]).toEqual([false, false]);
+    // Studied in the same hour as the sprout: nothing new for the logbook, and still a discovery.
+    study(e, 57);
+    study(e, 57, 9);
+    expect(told).toEqual([{ type: 'survivor', seedlings: true }]);
+    const again = game(e.serialize());
+    again.onEvent = (ev) => ev.type === 'survivor' && told.push(ev);
+    study(again, 57, 20);
+    expect([offered(again), told.length]).toEqual([true, 1]);
+  });
+
+  it('stay with whoever had them before they had to be found', () => {
+    const old = (tools: string[]) => JSON.stringify({ ...JSON.parse(game().serialize()), tools, chestnut: undefined });
+    expect(offered(game(old(['binoculars', 'net'])))).toBe(false);
+    const kept = game(old(['binoculars', 'net', 'kit']));
+    expect(offered(kept)).toBe(true);
+    expect(offered(game(kept.serialize())), 'and after the next save').toBe(true);
+    expect(offered(game(old(['binoculars', 'net']), 'naturalist', new Set(['american_chestnut'])))).toBe(true);
+    const told: ExpeditionEvent[] = [];
+    kept.onEvent = (ev) => ev.type === 'survivor' && told.push(ev);
+    study(kept, 57);
+    expect(told).toEqual([{ type: 'survivor', seedlings: false }]);
+    // A game begun since, with a kit earned since, has them still to find.
+    expect(offered(game(JSON.stringify({ ...JSON.parse(game().serialize()), tools: ['net', 'kit'] })))).toBe(false);
   });
 });

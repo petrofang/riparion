@@ -78,7 +78,7 @@ describe('clues a walker can read unaided', () => {
   it('keeps tall growth off the pieces it would hide', () => {
     const plan = planEvidence(land, (z) => (land as unknown as { axisX(z: number): number }).axisX(z));
     const open = evidenceOpenings(plan);
-    for (const id of ['moose_browse', 'ice_storm_crown', 'decayed_stump'] as const) {
+    for (const id of ['moose_browse', 'ice_storm_crown', 'decayed_stump', 'chestnut_stumps', 'chestnut_sprouts', 'blight_canker'] as const) {
       for (const e of plan.filter((p) => p.id === id)) expect(open.some((o) => o.x === e.x && o.z === e.z && o.tallest <= 60 && o.radius >= 3), id).toBe(true);
     }
     const summit = land.place('summit');

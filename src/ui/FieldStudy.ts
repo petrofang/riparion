@@ -149,7 +149,7 @@ export class FieldStudy {
     const p = this.scene.player.position;
     const at = subject.kind === 'sky' ? this.moment(p.x, p.z) : this.moment(subject.x, subject.z);
     const means = SIGN_STATES.has(subject.state ?? '') ? 'sign' : how.means;
-    return this.expedition.observe({ ...at, ...how, means, kind: subject.kind, id: subject.id, state: subject.state });
+    return this.expedition.observe({ ...at, ...how, means, kind: subject.kind, id: subject.id, state: subject.state, dbhCm: subject.dbhCm });
   }
 
   /** @param wall seconds by the clock on the wall, for things that are read */

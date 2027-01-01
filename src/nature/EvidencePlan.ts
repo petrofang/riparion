@@ -29,6 +29,7 @@ const CLEAR: Partial<Record<EvidenceId, number>> = {
   weeviled_pine: 5, smooth_forest_floor: 2.6, even_aged_canopy: 4, pillow_and_cradle: 5, aligned_deadfalls: 8, snapped_trunk: 4,
   coppiced_trunks: 5, skid_scars: 5, logging_road: 7, sugarhouse_ruin: 8, charcoal_soil: 3, nurse_log: 5, stilt_rooted_birch: 4,
   glacial_erratic: 9, glacial_striations: 5, talus_slope: 8, ice_storm_crown: 9.5, deer_browse_line: 6, moose_browse: 5, fire_scar: 3.5, decayed_stump: 3,
+  chestnut_stumps: 4, chestnut_sprouts: 2.5, blight_canker: 2.2,
 };
 
 /** How far around a piece no fern, shrub or tall flower may hide it (m), and how tall (cm) one may still grow there. */
@@ -36,6 +37,7 @@ const OPEN: Partial<Record<EvidenceId, [radius: number, tallest: number]>> = {
   moose_browse: [7, 40], ice_storm_crown: [8, 60], decayed_stump: [3, 25], fire_scar: [4, 45], frost_crack: [4, 60], skid_scars: [4.5, 45], charcoal_soil: [4, 30],
   cellar_hole: [6.5, 45], smooth_forest_floor: [6, 25], cut_stump: [2, 40], pillow_and_cradle: [3.5, 35], beaver_dam: [8, 60], beaver_stump: [2.2, 35], logging_road: [4, 40],
   glacial_striations: [4, 25], talus_slope: [7, 45], nurse_log: [3.5, 40], stilt_rooted_birch: [2.5, 35], bear_claw_marks: [4, 60], dooryard_lilac: [4, 60],
+  chestnut_stumps: [5, 25], chestnut_sprouts: [3.5, 40], blight_canker: [3.5, 40],
 };
 
 /** Living things that are part of a piece, and can be looked at on it. */
@@ -212,6 +214,12 @@ export function planEvidence(land: Land, axisX: (z: number) => number): PlacedEv
   }
   add('summit', 'glacial_striations', m.x + 10, m.z + 6, ICE_FLOW);
   add('summit', 'glacial_striations', m.x - 34, m.z + 30, ICE_FLOW);
+
+  // The chestnut slope. The great stumps stand where the grown forest has no living chestnut near, and the sprouts well away from them.
+  const c = at('chestnuts');
+  for (const [dx, dz] of [[27, -15], [-13, 4], [6, 24]]) add('chestnuts', 'chestnut_stumps', c.x + dx, c.z + dz);
+  for (const [dx, dz] of [[-28, -13], [-20, 31], [2, -22]]) add('chestnuts', 'chestnut_sprouts', c.x + dx, c.z + dz);
+  for (const [dx, dz] of [[-32, 17], [2, -2]]) add('chestnuts', 'blight_canker', c.x + dx, c.z + dz);
   return out;
 }
 

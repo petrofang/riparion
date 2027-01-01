@@ -52,7 +52,8 @@ export class Toolbar {
   private readonly label: HTMLElement;
   private readonly strip: HTMLElement;
   private readonly registry = new Map<FieldTool, Tool>();
-  private readonly at = new Map<FieldTool, number>();
+  /** The option each tool was left at, by id: what a tool offers can grow. */
+  private readonly at = new Map<FieldTool, string>();
   private current: FieldTool | null = null;
   private shown = '';
   /** Earned, and not yet seen going into its place. */
@@ -95,7 +96,12 @@ export class Toolbar {
 
   get option(): ToolOption | null {
     const options = this.tool?.options;
-    return options?.[this.at.get(this.current!) ?? 0] ?? null;
+    return options?.[this.indexIn(options)] ?? null;
+  }
+
+  /** Where the chosen option stands among those on offer; the first, if it is no longer there. */
+  private indexIn(options: readonly ToolOption[]): number {
+    return Math.max(0, options.findIndex((o) => o.id === this.at.get(this.current!)));
   }
 
   /** The key that takes a tool up, or null if it is not carried. */
@@ -150,10 +156,10 @@ export class Toolbar {
   cycle(dir: number, byGroup = false): boolean {
     const options = this.tool?.options;
     if (!dir || !options || !this.current) return false;
-    const from = this.at.get(this.current) ?? 0;
+    const from = this.indexIn(options);
     let to = (from + dir + options.length) % options.length;
     if (byGroup) while (to !== from && (options[to].group === options[from].group || options[(to + options.length - 1) % options.length].group === options[to].group)) to = (to + dir + options.length) % options.length;
-    this.at.set(this.current, to);
+    this.at.set(this.current, options[to].id);
     this.render();
     this.reveal('strip');
     this.onChange?.();
@@ -161,9 +167,8 @@ export class Toolbar {
   }
 
   choose(option: string): void {
-    const i = this.tool?.options?.findIndex((o) => o.id === option) ?? -1;
-    if (i < 0) return;
-    this.at.set(this.current!, i);
+    if (!this.tool?.options?.some((o) => o.id === option)) return;
+    this.at.set(this.current!, option);
     this.render();
     this.reveal('strip');
     this.onChange?.();
@@ -217,7 +222,7 @@ export class Toolbar {
       this.strip.innerHTML = '';
       return;
     }
-    const at = this.at.get(this.current!) ?? 0;
+    const at = this.indexIn(options);
     const cell = (by: number) => {
       const o = options[(at + by + options.length) % options.length];
       return `<span class="choice" data-by="${by}">${picture(o.id, { size: by ? 40 : 58 })}</span>`;

@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { settling } from '../src/nature/Coring';
 import { Expedition, FLORA_RECORDS, type StoryCase } from '../src/nature/Expedition';
+import { planEvidence } from '../src/nature/EvidencePlan';
 import { coreOf } from '../src/nature/FieldCore';
 import { loadForest, type GrownTree } from '../src/nature/Forest';
 import { TreeIndex } from '../src/nature/ForestPlan';
 import type { PlaceId } from '../src/nature/Land';
-import { SHAPES, type Order, type Predict, type Wait } from '../src/nature/Reasoning';
+import { SHAPES, type Order, type Predict, type Revise, type Wait } from '../src/nature/Reasoning';
 import { SOUGHT, limbsLivedUnder, remarkOn, type Surroundings } from '../src/nature/Seeking';
 import { createValley } from '../src/nature/StreamLine';
 import { outwardSigns } from '../src/nature/TreeSigns';
@@ -106,7 +107,7 @@ describe('choosing a tree to core', () => {
 describe('questions with a shape of their own', () => {
   it('are few, and speak only of clues, ideas and tasks that exist', () => {
     const e = new Expedition(land);
-    expect(SHAPES.map((s) => s.shape).sort()).toEqual(['doubt', 'join', 'order', 'predict', 'revise', 'wait']);
+    expect(SHAPES.map((s) => s.shape).sort()).toEqual(['doubt', 'join', 'order', 'predict', 'revise', 'revise', 'wait']);
     for (const s of SHAPES) {
       const c = e.cases.get(s.case) as StoryCase;
       const ideas = c.hypotheses.map((h) => h.id);
@@ -204,6 +205,35 @@ describe('questions with a shape of their own', () => {
     expect(e.conclude(c.id)).toBeNull();
   });
 
+  it('revise: the great stumps are given up only after going from ring to ring, and the same ring twice is one ring', () => {
+    const { e, c } = before('chestnut_ghosts');
+    const r = e.reasoning;
+    const rings = planEvidence(land, () => 0).filter((p) => p.id === 'chestnut_stumps');
+    const look = (p: { x: number; z: number }, id = 'chestnut_stumps') => e.observe({ ...at('chestnuts', p), kind: 'evidence', id, distanceM: 2 });
+    look(rings[0]);
+    r.act(c.id, 'first', 'stumps');
+    r.act(c.id, 'answer', 'chestnut_stumps');
+    expect(r.answered(r.shape(c.id) as Revise), 'one ring proves nothing').toEqual([]);
+    look({ x: rings[0].x + 0.5, z: rings[0].z });
+    look(rings[1]);
+    expect(e.surveys.has('survey:chestnut_ghosts.rings')).toBe(false);
+    look(rings[2]);
+    expect(e.surveys.name('survey:chestnut_ghosts.rings')).toMatch(/nothing alive/);
+    find(e, c, 'chestnut_sprouts', 'blight_canker');
+    for (const k of ['survey:chestnut_ghosts.rings', 'blight_canker']) r.act(c.id, 'answer', k);
+    r.act(c.id, 'now', 'seedlings');
+    expect(r.thought(c.id).picks.now, 'what kills them does not say where they began').toBeUndefined();
+    r.act(c.id, 'answer', 'chestnut_sprouts');
+    r.act(c.id, 'now', 'stumps');
+    expect(r.thought(c.id).said).toContain('why it cannot be that');
+    r.act(c.id, 'now', 'seedlings');
+    expect(e.conclude(c.id), 'the tape has still to go round some').toBeNull();
+    for (const [i, cm] of [3, 2, 6, 4].entries()) e.measure({ ...at('chestnuts', { x: at('chestnuts').x + i * 5 }), act: 'girth', value: cm, id: 'american_chestnut' });
+    expect(e.surveys.name('survey:chestnut_ghosts.girth')).toBe('Four living stems, 2 to 6 cm through');
+    expect(e.conclude(c.id)?.outcome).toBe('solved');
+    expect(e.cases.state(c.id).refuted).toEqual(['stumps']);
+  });
+
   it('doubt: searching counts only when one knows what for, in different places, and claims no more than was done', () => {
     const { e, c } = before('never_cut');
     find(e, c, 'nurse_log', 'stilt_rooted_birch', 'pillow_and_cradle');
@@ -260,6 +290,27 @@ describe('questions with a shape of their own', () => {
     expect(f.reasoning.thought(c.id)).toEqual(e.reasoning.thought(c.id));
     f.load(JSON.stringify({ version: 2, reasoning: { ridge_fire: { picks: { first: 7 }, line: 'x' }, nowhere: {}, pine_wood: 3 }, cores: { many_trunks: [[1, 2], 'x'], ridge_fire: 4 } }));
     expect(f.reasoning.thought(c.id)).toEqual({ picks: {}, line: [], said: null });
+  });
+});
+
+describe('the chestnut slope', () => {
+  const plan = planEvidence(land, () => 0).filter((p) => p.place === 'chestnuts');
+  const rings = plan.filter((p) => p.id === 'chestnut_stumps');
+  const apart = (a: { x: number; z: number }, b: { x: number; z: number }) => Math.hypot(a.x - b.x, a.z - b.z);
+
+  it('has nothing of chestnut alive within ten metres of any ring of stumps, in the forest or among the clues', () => {
+    expect(rings.length).toBeGreaterThanOrEqual(3);
+    for (const r of rings) {
+      expect(index.near(r.x, r.z, 10).filter((t) => t.id === 'american_chestnut')).toEqual([]);
+      for (const p of plan) if (p.id !== 'chestnut_stumps') expect(apart(p, r), p.id).toBeGreaterThan(15);
+    }
+  });
+
+  it('has living stems enough for the tape, all of them thin, and no grown chestnut to have dropped a nut', () => {
+    const p = land.place('chestnuts');
+    const living = index.near(p.x, p.z, p.radius + 40).filter((t) => t.id === 'american_chestnut');
+    expect(living.length).toBeGreaterThan(20);
+    expect(Math.max(...living.map((t) => t.dbhCm))).toBeLessThan(16);
   });
 });
 
