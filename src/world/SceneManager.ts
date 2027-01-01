@@ -76,9 +76,9 @@ const SHADOW_INTERVAL = 2;
 const PAUSED_MS = 250;
 
 const QUALITY: Record<Quality, { pixelRatio: number; shadow: number; grass: number; herbs: number; trees: number; lod: number }> = {
-  low: { pixelRatio: 0.75, shadow: 1024, grass: 24, herbs: 12, trees: 30, lod: 85 },
-  medium: { pixelRatio: 1, shadow: 2048, grass: 34, herbs: 20, trees: 45, lod: 130 },
-  high: { pixelRatio: 1.5, shadow: 2048, grass: 44, herbs: 30, trees: 75, lod: 200 },
+  low: { pixelRatio: 0.75, shadow: 1024, grass: 24, herbs: 12, trees: 27, lod: 85 },
+  medium: { pixelRatio: 1, shadow: 2048, grass: 34, herbs: 20, trees: 40, lod: 130 },
+  high: { pixelRatio: 1.5, shadow: 2048, grass: 44, herbs: 30, trees: 68, lod: 200 },
 };
 
 export interface GroundTarget {

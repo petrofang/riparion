@@ -67,7 +67,7 @@ export class FieldStudy {
   private progress = 0;
   private pickTimer = 0;
   private slowTimer = 0;
-  private doneId: string | null = null;
+  private done: Observable | null = null;
   private leadTimer = 0;
   private leadKey = '';
   readonly insights: Insights;
@@ -173,7 +173,7 @@ export class FieldStudy {
     this.lead.classList.toggle('slim', this.hushed || this.leadTimer <= 0);
 
     const t = this.target;
-    this.insights.update(dt, this.looking, t, !!t && t.subject.id === this.doneId);
+    this.insights.update(dt, this.looking, t, !!t && this.finished(t.subject));
     const tiny = t?.obstacle !== 'too_far' && !!t && t.distance < 2.2 && t.subject.radius < 0.12;
     const stars = t?.subject.kind === 'sky' && t.subject.id !== 'moon';
     const { binoculars } = this.scene;
@@ -186,9 +186,9 @@ export class FieldStudy {
 
     const watched = this.hooks.watch?.update(dt, t, this.looking) ?? null;
     if (watched !== null) this.progress = watched;
-    else if (!this.looking || !t || t.obstacle || t.subject.id === this.doneId) {
+    else if (!this.looking || !t || t.obstacle || this.finished(t.subject)) {
       this.progress = Math.max(0, this.progress - dt * 3);
-      if (!this.looking) this.doneId = null;
+      if (!this.looking) this.done = null;
     } else {
       if (this.held?.id !== t.subject.id) this.progress = 0;
       this.held = t.subject;
@@ -198,6 +198,12 @@ export class FieldStudy {
     }
     this.ring.style.setProperty('--p', String(Math.min(1, this.progress)));
     this.ring.classList.toggle('on', this.looking || this.progress > 0.02);
+  }
+
+  /** Whether this look has already taken it in. A second ring of stumps is another thing to look at, though it is the same kind. */
+  private finished(s: Observable): boolean {
+    const d = this.done;
+    return d?.id === s.id && (s.kind !== 'evidence' || Math.hypot(d.x - s.x, d.z - s.z) < 2);
   }
 
   private isNewSky(t: FocusTarget | null): boolean {
@@ -274,7 +280,7 @@ export class FieldStudy {
 
   private finish(t: FocusTarget): void {
     this.progress = 0;
-    this.doneId = t.subject.id;
+    this.done = t.subject;
     if (this.hooks.sign?.study(t.subject)) return;
     const state = t.byEar ? 'heard' : t.subject.state;
     const result = this.note({ ...t.subject, state }, this.how(t));
