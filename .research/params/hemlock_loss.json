@@ -1,0 +1,505 @@
+{
+ "parameter_set": "hemlock_loss",
+ "version": 1,
+ "generated_at": "2027-01-01T19:03:56+00:00",
+ "generator": "derive_params.py@77313ce",
+ "sources": [
+  {
+   "hf_id": "HF443",
+   "file": "hf443-04-tree-comp.csv",
+   "sha256": "f15ba559a79ee61d0bb51de866fcca638f84d683b49184af67edd086733d7922"
+  }
+ ],
+ "method": "Stems per hectare, averaged over the two plots of each treatment. A species not listed for a plot and year counts as none.",
+ "caveats": [
+  "Two plots per treatment. Seedlings were counted on only 0.001 ha per plot.",
+  "Yellow and black birch are counted together in the source.",
+  "Girdling imitates the adelgid but lacks its very long decline. The adelgid itself was seen in the plots in 2009."
+ ],
+ "values": {
+  "sapling": {
+   "girdled": {
+    "2004": {
+     "hemlock": 272,
+     "yellow_and_black_birch": 6,
+     "red_maple": 0
+    },
+    "2009": {
+     "hemlock": 0,
+     "yellow_and_black_birch": 1200,
+     "red_maple": 0
+    },
+    "2011": {
+     "hemlock": 94,
+     "yellow_and_black_birch": 10134,
+     "red_maple": 44
+    },
+    "2013": {
+     "hemlock": 511,
+     "yellow_and_black_birch": 14161,
+     "red_maple": 188
+    },
+    "2015": {
+     "hemlock": 878,
+     "yellow_and_black_birch": 17483,
+     "red_maple": 306
+    },
+    "2017": {
+     "hemlock": 1112,
+     "yellow_and_black_birch": 16366,
+     "red_maple": 328
+    },
+    "2019": {
+     "hemlock": 1311,
+     "yellow_and_black_birch": 17139,
+     "red_maple": 400
+    }
+   },
+   "hemlock": {
+    "2004": {
+     "hemlock": 44,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2007": {
+     "hemlock": 44,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2009": {
+     "hemlock": 56,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2011": {
+     "hemlock": 50,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2013": {
+     "hemlock": 44,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2015": {
+     "hemlock": 28,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2017": {
+     "hemlock": 34,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2019": {
+     "hemlock": 22,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    }
+   },
+   "logged": {
+    "2004": {
+     "hemlock": 166,
+     "yellow_and_black_birch": 0,
+     "red_maple": 0
+    },
+    "2007": {
+     "hemlock": 56,
+     "yellow_and_black_birch": 100,
+     "red_maple": 222
+    },
+    "2009": {
+     "hemlock": 44,
+     "yellow_and_black_birch": 4406,
+     "red_maple": 334
+    },
+    "2011": {
+     "hemlock": 44,
+     "yellow_and_black_birch": 8416,
+     "red_maple": 644
+    },
+    "2013": {
+     "hemlock": 61,
+     "yellow_and_black_birch": 8988,
+     "red_maple": 978
+    },
+    "2015": {
+     "hemlock": 88,
+     "yellow_and_black_birch": 9028,
+     "red_maple": 1078
+    },
+    "2017": {
+     "hemlock": 100,
+     "yellow_and_black_birch": 8966,
+     "red_maple": 1094
+    },
+    "2019": {
+     "hemlock": 106,
+     "yellow_and_black_birch": 8366,
+     "red_maple": 1144
+    }
+   }
+  },
+  "seedling": {
+   "girdled": {
+    "2003": {
+     "hemlock": 9500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 4000
+    },
+    "2004": {
+     "hemlock": 17500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 7000
+    },
+    "2005": {
+     "hemlock": 7000,
+     "yellow_and_black_birch": 0,
+     "red_maple": 10500
+    },
+    "2006": {
+     "hemlock": 5500,
+     "yellow_and_black_birch": 6000,
+     "red_maple": 14000
+    },
+    "2007": {
+     "hemlock": 6500,
+     "yellow_and_black_birch": 36500,
+     "red_maple": 20000
+    },
+    "2008": {
+     "hemlock": 9000,
+     "yellow_and_black_birch": 252500,
+     "red_maple": 22500
+    },
+    "2009": {
+     "hemlock": 8500,
+     "yellow_and_black_birch": 255500,
+     "red_maple": 44500
+    },
+    "2010": {
+     "hemlock": 10000,
+     "yellow_and_black_birch": 223500,
+     "red_maple": 72000
+    },
+    "2011": {
+     "hemlock": 8500,
+     "yellow_and_black_birch": 162500,
+     "red_maple": 85000
+    },
+    "2012": {
+     "hemlock": 8500,
+     "yellow_and_black_birch": 124000,
+     "red_maple": 49500
+    },
+    "2013": {
+     "hemlock": 6500,
+     "yellow_and_black_birch": 85500,
+     "red_maple": 42000
+    },
+    "2014": {
+     "hemlock": 8500,
+     "yellow_and_black_birch": 76000,
+     "red_maple": 38000
+    },
+    "2015": {
+     "hemlock": 7500,
+     "yellow_and_black_birch": 76500,
+     "red_maple": 38000
+    },
+    "2016": {
+     "hemlock": 4500,
+     "yellow_and_black_birch": 73000,
+     "red_maple": 22500
+    },
+    "2017": {
+     "hemlock": 7000,
+     "yellow_and_black_birch": 55000,
+     "red_maple": 25000
+    },
+    "2018": {
+     "hemlock": 5000,
+     "yellow_and_black_birch": 43000,
+     "red_maple": 39000
+    },
+    "2019": {
+     "hemlock": 5500,
+     "yellow_and_black_birch": 31000,
+     "red_maple": 27000
+    },
+    "2020": {
+     "hemlock": 4500,
+     "yellow_and_black_birch": 30000,
+     "red_maple": 21000
+    },
+    "2021": {
+     "hemlock": 4500,
+     "yellow_and_black_birch": 26000,
+     "red_maple": 13500
+    }
+   },
+   "hemlock": {
+    "2003": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 19500
+    },
+    "2004": {
+     "hemlock": 11000,
+     "yellow_and_black_birch": 500,
+     "red_maple": 65000
+    },
+    "2005": {
+     "hemlock": 4000,
+     "yellow_and_black_birch": 0,
+     "red_maple": 11000
+    },
+    "2006": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 0,
+     "red_maple": 31500
+    },
+    "2007": {
+     "hemlock": 87000,
+     "yellow_and_black_birch": 0,
+     "red_maple": 38500
+    },
+    "2008": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 18000
+    },
+    "2009": {
+     "hemlock": 500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 43000
+    },
+    "2010": {
+     "hemlock": 18000,
+     "yellow_and_black_birch": 0,
+     "red_maple": 52500
+    },
+    "2011": {
+     "hemlock": 0,
+     "yellow_and_black_birch": 1500,
+     "red_maple": 99500
+    },
+    "2012": {
+     "hemlock": 7500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 30000
+    },
+    "2013": {
+     "hemlock": 500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 28500
+    },
+    "2014": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 51500
+    },
+    "2015": {
+     "hemlock": 2000,
+     "yellow_and_black_birch": 1500,
+     "red_maple": 39500
+    },
+    "2016": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 1000,
+     "red_maple": 301000
+    },
+    "2017": {
+     "hemlock": 500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 253000
+    },
+    "2018": {
+     "hemlock": 3000,
+     "yellow_and_black_birch": 9000,
+     "red_maple": 351000
+    },
+    "2019": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 17000,
+     "red_maple": 271000
+    },
+    "2020": {
+     "hemlock": 4000,
+     "yellow_and_black_birch": 14000,
+     "red_maple": 233000
+    },
+    "2021": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 12000,
+     "red_maple": 181000
+    }
+   },
+   "logged": {
+    "2003": {
+     "hemlock": 2000,
+     "yellow_and_black_birch": 0,
+     "red_maple": 5500
+    },
+    "2004": {
+     "hemlock": 108500,
+     "yellow_and_black_birch": 0,
+     "red_maple": 12000
+    },
+    "2005": {
+     "hemlock": 0,
+     "yellow_and_black_birch": 21500,
+     "red_maple": 5000
+    },
+    "2006": {
+     "hemlock": 500,
+     "yellow_and_black_birch": 16000,
+     "red_maple": 12000
+    },
+    "2007": {
+     "hemlock": 0,
+     "yellow_and_black_birch": 29500,
+     "red_maple": 6500
+    },
+    "2008": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 29500,
+     "red_maple": 5500
+    },
+    "2009": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 26500,
+     "red_maple": 11000
+    },
+    "2010": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 20000,
+     "red_maple": 10000
+    },
+    "2011": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 14000,
+     "red_maple": 10500
+    },
+    "2012": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 7000,
+     "red_maple": 9500
+    },
+    "2013": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 8500,
+     "red_maple": 11500
+    },
+    "2014": {
+     "hemlock": 3000,
+     "yellow_and_black_birch": 18000,
+     "red_maple": 12000
+    },
+    "2015": {
+     "hemlock": 3000,
+     "yellow_and_black_birch": 13000,
+     "red_maple": 12000
+    },
+    "2016": {
+     "hemlock": 3000,
+     "yellow_and_black_birch": 10000,
+     "red_maple": 13500
+    },
+    "2017": {
+     "hemlock": 2500,
+     "yellow_and_black_birch": 3000,
+     "red_maple": 11500
+    },
+    "2018": {
+     "hemlock": 2500,
+     "yellow_and_black_birch": 4500,
+     "red_maple": 14000
+    },
+    "2019": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 7000,
+     "red_maple": 18000
+    },
+    "2020": {
+     "hemlock": 1000,
+     "yellow_and_black_birch": 3000,
+     "red_maple": 13000
+    },
+    "2021": {
+     "hemlock": 1500,
+     "yellow_and_black_birch": 2500,
+     "red_maple": 8500
+    }
+   }
+  },
+  "tree": {
+   "girdled": {
+    "2004": {
+     "hemlock": 799,
+     "yellow_and_black_birch": 145,
+     "red_maple": 118
+    },
+    "2009": {
+     "hemlock": 8,
+     "yellow_and_black_birch": 140,
+     "red_maple": 107
+    },
+    "2014": {
+     "hemlock": 7,
+     "yellow_and_black_birch": 138,
+     "red_maple": 104
+    },
+    "2019": {
+     "hemlock": 13,
+     "yellow_and_black_birch": 230,
+     "red_maple": 98
+    }
+   },
+   "hemlock": {
+    "2004": {
+     "hemlock": 502,
+     "yellow_and_black_birch": 91,
+     "red_maple": 82
+    },
+    "2009": {
+     "hemlock": 462,
+     "yellow_and_black_birch": 88,
+     "red_maple": 78
+    },
+    "2014": {
+     "hemlock": 438,
+     "yellow_and_black_birch": 88,
+     "red_maple": 74
+    },
+    "2019": {
+     "hemlock": 386,
+     "yellow_and_black_birch": 79,
+     "red_maple": 66
+    }
+   },
+   "logged": {
+    "2004": {
+     "hemlock": 711,
+     "yellow_and_black_birch": 117,
+     "red_maple": 106
+    },
+    "2009": {
+     "hemlock": 254,
+     "yellow_and_black_birch": 40,
+     "red_maple": 35
+    },
+    "2014": {
+     "hemlock": 275,
+     "yellow_and_black_birch": 67,
+     "red_maple": 62
+    },
+    "2019": {
+     "hemlock": 282,
+     "yellow_and_black_birch": 510,
+     "red_maple": 114
+    }
+   }
+  }
+ }
+}

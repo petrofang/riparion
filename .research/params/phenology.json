@@ -1,0 +1,824 @@
+{
+ "parameter_set": "phenology",
+ "version": 1,
+ "generated_at": "2027-01-01T19:03:56+00:00",
+ "generator": "derive_params.py@77313ce",
+ "sources": [
+  {
+   "hf_id": "HF003",
+   "file": "hf003-01-plant.csv",
+   "sha256": "fb5187f3b01e2caef03be5e874334299e9f7c6431041c1e87b4b6a36bf244824"
+  },
+  {
+   "hf_id": "HF003",
+   "file": "hf003-06-spring-mean-spp.csv",
+   "sha256": "accd4c0f879bc74cae7ed18eb0bf2f3d68b12ee3a4c825143d15af44f0c7ee19"
+  },
+  {
+   "hf_id": "HF003",
+   "file": "hf003-08-fall-mean-spp.csv",
+   "sha256": "b2d45a739e8c79c2bfb53c51f44dca216f1ae025def991d5ff98bb449dca1182"
+  }
+ ],
+ "method": "Mean and standard deviation across years of the yearly species means. Measures with under 5 years are left out.",
+ "caveats": [
+  "Harvard Forest, Massachusetts, 335-365 m. Northern New Hampshire and Vermont run later in spring and earlier in autumn.",
+  "The sd is between years, not between trees.",
+  "Definitions of bud break, 75% leaf size, leaf colour and leaf fall are in the HF003 dataset page and R scripts."
+ ],
+ "values": {
+  "ACPE": {
+   "latin": "Acer pensylvanicum",
+   "common": "striped maple",
+   "bud_break": {
+    "mean_doy": 126.2,
+    "sd_days": 5.6,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 147.6,
+    "sd_days": 5.2,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 280.6,
+    "sd_days": 4.0,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 290.7,
+    "sd_days": 3.6,
+    "n_years": 33
+   }
+  },
+  "ACRU": {
+   "latin": "Acer rubrum",
+   "common": "red maple",
+   "bud_break": {
+    "mean_doy": 126.7,
+    "sd_days": 5.4,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 148.0,
+    "sd_days": 5.6,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 271.9,
+    "sd_days": 3.3,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 282.2,
+    "sd_days": 3.2,
+    "n_years": 33
+   }
+  },
+  "ACSA": {
+   "latin": "Acer saccharum",
+   "common": "sugar maple",
+   "bud_break": {
+    "mean_doy": 121.5,
+    "sd_days": 5.9,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 139.9,
+    "sd_days": 6.3,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 280.9,
+    "sd_days": 4.7,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 293.0,
+    "sd_days": 4.5,
+    "n_years": 33
+   }
+  },
+  "AMSP": {
+   "latin": "Amelanchier sp",
+   "common": "shadbush",
+   "bud_break": {
+    "mean_doy": 121.2,
+    "sd_days": 6.0,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 143.3,
+    "sd_days": 7.1,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 275.7,
+    "sd_days": 4.6,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 284.4,
+    "sd_days": 4.7,
+    "n_years": 33
+   }
+  },
+  "ARSP": {
+   "latin": "Aronia sp",
+   "common": "chokeberry",
+   "bud_break": {
+    "mean_doy": 119.0,
+    "sd_days": 5.7,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 144.9,
+    "sd_days": 7.9,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 280.7,
+    "sd_days": 4.2,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 290.4,
+    "sd_days": 6.8,
+    "n_years": 11
+   }
+  },
+  "BEAL": {
+   "latin": "Betula alleghaniensis",
+   "common": "yellow birch",
+   "bud_break": {
+    "mean_doy": 127.9,
+    "sd_days": 5.7,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 145.1,
+    "sd_days": 5.5,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 274.2,
+    "sd_days": 3.8,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 283.3,
+    "sd_days": 3.8,
+    "n_years": 33
+   }
+  },
+  "BELE": {
+   "latin": "Betula lenta",
+   "common": "black birch",
+   "bud_break": {
+    "mean_doy": 130.1,
+    "sd_days": 5.6,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 144.8,
+    "sd_days": 4.8,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 278.9,
+    "sd_days": 3.1,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 288.2,
+    "sd_days": 3.3,
+    "n_years": 33
+   }
+  },
+  "BEPA": {
+   "latin": "Betula papyrifera",
+   "common": "paper birch",
+   "bud_break": {
+    "mean_doy": 124.1,
+    "sd_days": 5.9,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 142.4,
+    "sd_days": 8.4,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 276.8,
+    "sd_days": 5.4,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 285.1,
+    "sd_days": 6.7,
+    "n_years": 33
+   }
+  },
+  "BEPO": {
+   "latin": "Betula populifolia",
+   "common": "grey birch",
+   "bud_break": {
+    "mean_doy": 125.8,
+    "sd_days": 6.1,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 144.9,
+    "sd_days": 6.5,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 276.1,
+    "sd_days": 2.8,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 283.5,
+    "sd_days": 2.3,
+    "n_years": 11
+   }
+  },
+  "CADE": {
+   "latin": "Castanea dentata",
+   "common": "chestnut",
+   "bud_break": {
+    "mean_doy": 128.0,
+    "sd_days": 4.5,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 156.6,
+    "sd_days": 6.3,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 284.5,
+    "sd_days": 2.5,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 295.9,
+    "sd_days": 3.7,
+    "n_years": 11
+   }
+  },
+  "COAL": {
+   "latin": "Cornus alterniflora",
+   "common": "alternate-leaved dogwood",
+   "bud_break": {
+    "mean_doy": 117.8,
+    "sd_days": 6.8,
+    "n_years": 33
+   },
+   "leaves_75pct": {
+    "mean_doy": 144.0,
+    "sd_days": 7.3,
+    "n_years": 11
+   },
+   "leaf_colour": {
+    "mean_doy": 280.0,
+    "sd_days": 9.5,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 288.0,
+    "sd_days": 6.0,
+    "n_years": 11
+   }
+  },
+  "CRSP": {
+   "latin": "Crataegus sp",
+   "common": "hawthorne",
+   "bud_break": {
+    "mean_doy": 122.3,
+    "sd_days": 5.6,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 145.8,
+    "sd_days": 8.5,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 274.7,
+    "sd_days": 7.3,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 281.8,
+    "sd_days": 7.7,
+    "n_years": 11
+   }
+  },
+  "FAGR": {
+   "latin": "Fagus grandifolia",
+   "common": "beech",
+   "bud_break": {
+    "mean_doy": 127.7,
+    "sd_days": 4.4,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 143.2,
+    "sd_days": 4.2,
+    "n_years": 30
+   },
+   "leaf_colour": {
+    "mean_doy": 291.5,
+    "sd_days": 6.7,
+    "n_years": 32
+   },
+   "leaf_fall": {
+    "mean_doy": 304.2,
+    "sd_days": 7.0,
+    "n_years": 33
+   }
+  },
+  "FRAM": {
+   "latin": "Fraxinus americana",
+   "common": "white ash",
+   "bud_break": {
+    "mean_doy": 131.6,
+    "sd_days": 5.1,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 153.2,
+    "sd_days": 5.6,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 273.2,
+    "sd_days": 4.4,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 283.5,
+    "sd_days": 5.1,
+    "n_years": 33
+   }
+  },
+  "HAVI": {
+   "latin": "Hamamelis virginia",
+   "common": "witch hazel",
+   "bud_break": {
+    "mean_doy": 122.6,
+    "sd_days": 6.6,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 146.3,
+    "sd_days": 5.5,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 276.2,
+    "sd_days": 3.3,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 287.5,
+    "sd_days": 1.9,
+    "n_years": 11
+   }
+  },
+  "ILVE": {
+   "latin": "Ilex verticillata",
+   "common": "winterberry",
+   "bud_break": {
+    "mean_doy": 127.8,
+    "sd_days": 5.7,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 153.8,
+    "sd_days": 7.4,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 295.7,
+    "sd_days": 2.9,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 303.9,
+    "sd_days": 3.3,
+    "n_years": 11
+   }
+  },
+  "KAAN": {
+   "latin": "Kalmia angustifolia",
+   "common": "sheep laurel",
+   "bud_break": {
+    "mean_doy": 144.8,
+    "sd_days": 4.0,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 165.9,
+    "sd_days": 7.0,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 280.9,
+    "sd_days": 4.7,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 296.3,
+    "sd_days": 4.2,
+    "n_years": 11
+   }
+  },
+  "KALA": {
+   "latin": "Kalmia latifolia",
+   "common": "mountain laurel",
+   "bud_break": {
+    "mean_doy": 141.3,
+    "sd_days": 4.7,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 166.5,
+    "sd_days": 8.6,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 267.9,
+    "sd_days": 13.0,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 268.5,
+    "sd_days": 13.2,
+    "n_years": 11
+   }
+  },
+  "LYLI": {
+   "latin": "Lyonia ligustina",
+   "common": "maleberry",
+   "bud_break": {
+    "mean_doy": 130.3,
+    "sd_days": 5.9,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 152.2,
+    "sd_days": 8.2,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 275.0,
+    "sd_days": 6.3,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 290.5,
+    "sd_days": 7.2,
+    "n_years": 11
+   }
+  },
+  "NEMU": {
+   "latin": "Nemopanthus mucronata",
+   "common": "mountain holly",
+   "bud_break": {
+    "mean_doy": 121.8,
+    "sd_days": 6.4,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 148.2,
+    "sd_days": 7.8,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 277.4,
+    "sd_days": 7.4,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 282.8,
+    "sd_days": 9.4,
+    "n_years": 11
+   }
+  },
+  "NYSY": {
+   "latin": "Nyssa sylvatica",
+   "common": "black gum",
+   "bud_break": {
+    "mean_doy": 137.6,
+    "sd_days": 5.4,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 159.7,
+    "sd_days": 7.3,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 273.7,
+    "sd_days": 4.4,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 283.6,
+    "sd_days": 4.1,
+    "n_years": 33
+   }
+  },
+  "PIST": {
+   "latin": "Pinus strobus",
+   "common": "white pine",
+   "bud_break": {
+    "mean_doy": 157.1,
+    "sd_days": 6.0,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 183.4,
+    "sd_days": 17.0,
+    "n_years": 9
+   },
+   "leaf_colour": {
+    "mean_doy": 274.7,
+    "sd_days": 8.2,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 284.7,
+    "sd_days": 3.8,
+    "n_years": 10
+   }
+  },
+  "POTR": {
+   "latin": "Populus tremuloides",
+   "common": "trembling aspen",
+   "bud_break": {
+    "mean_doy": 120.6,
+    "sd_days": 8.5,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 135.8,
+    "sd_days": 5.4,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 291.1,
+    "sd_days": 3.5,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 300.3,
+    "sd_days": 3.8,
+    "n_years": 11
+   }
+  },
+  "PRSE": {
+   "latin": "Prunus serotina",
+   "common": "black cherry",
+   "bud_break": {
+    "mean_doy": 111.5,
+    "sd_days": 6.6,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 142.2,
+    "sd_days": 7.4,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 284.5,
+    "sd_days": 3.8,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 291.5,
+    "sd_days": 5.0,
+    "n_years": 33
+   }
+  },
+  "QUAL": {
+   "latin": "Quercus alba",
+   "common": "white oak",
+   "bud_break": {
+    "mean_doy": 133.9,
+    "sd_days": 5.7,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 153.6,
+    "sd_days": 4.9,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 281.3,
+    "sd_days": 4.3,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 294.2,
+    "sd_days": 4.6,
+    "n_years": 33
+   }
+  },
+  "QURU": {
+   "latin": "Quercus rubra",
+   "common": "red oak",
+   "bud_break": {
+    "mean_doy": 127.6,
+    "sd_days": 5.8,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 149.4,
+    "sd_days": 5.4,
+    "n_years": 34
+   },
+   "leaf_colour": {
+    "mean_doy": 290.6,
+    "sd_days": 4.7,
+    "n_years": 32
+   },
+   "leaf_fall": {
+    "mean_doy": 304.4,
+    "sd_days": 5.9,
+    "n_years": 33
+   }
+  },
+  "QUVE": {
+   "latin": "Quercus velutina",
+   "common": "black oak",
+   "bud_break": {
+    "mean_doy": 131.6,
+    "sd_days": 5.4,
+    "n_years": 34
+   },
+   "leaves_75pct": {
+    "mean_doy": 153.3,
+    "sd_days": 6.7,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 283.7,
+    "sd_days": 4.5,
+    "n_years": 33
+   },
+   "leaf_fall": {
+    "mean_doy": 294.2,
+    "sd_days": 5.1,
+    "n_years": 33
+   }
+  },
+  "RHSP": {
+   "latin": "Rhododendron sp",
+   "common": "rhododendron",
+   "bud_break": {
+    "mean_doy": 132.5,
+    "sd_days": 5.2,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 152.1,
+    "sd_days": 9.3,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 270.6,
+    "sd_days": 6.5,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 277.6,
+    "sd_days": 6.1,
+    "n_years": 11
+   }
+  },
+  "SAPU": {
+   "latin": "Sambucus pubens",
+   "common": "red elderberry",
+   "bud_break": {
+    "mean_doy": 106.7,
+    "sd_days": 7.2,
+    "n_years": 14
+   },
+   "leaves_75pct": {
+    "mean_doy": 147.5,
+    "sd_days": 9.3,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 288.6,
+    "sd_days": 7.4,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 298.4,
+    "sd_days": 5.6,
+    "n_years": 11
+   }
+  },
+  "TSCA": {
+   "latin": "Tsuga canadensis",
+   "common": "hemlock",
+   "bud_break": {
+    "mean_doy": 144.6,
+    "sd_days": 4.5,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 163.6,
+    "sd_days": 4.8,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 275.2,
+    "sd_days": 11.5,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 281.9,
+    "sd_days": 9.9,
+    "n_years": 11
+   }
+  },
+  "VAC0": {},
+  "VACO": {
+   "latin": "Vaccinium corymbosum",
+   "common": "highbush blueberry",
+   "bud_break": {
+    "mean_doy": 119.1,
+    "sd_days": 7.0,
+    "n_years": 12
+   },
+   "leaves_75pct": {
+    "mean_doy": 146.6,
+    "sd_days": 6.4,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 285.0,
+    "sd_days": 3.1,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 294.9,
+    "sd_days": 3.8,
+    "n_years": 11
+   }
+  },
+  "VIAL": {
+   "latin": "Viburnum alnifolium",
+   "common": "hobblebush",
+   "bud_break": {
+    "mean_doy": 116.5,
+    "sd_days": 4.3,
+    "n_years": 13
+   },
+   "leaves_75pct": {
+    "mean_doy": 141.0,
+    "sd_days": 6.8,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 277.7,
+    "sd_days": 5.3,
+    "n_years": 11
+   },
+   "leaf_fall": {
+    "mean_doy": 288.1,
+    "sd_days": 4.9,
+    "n_years": 11
+   }
+  },
+  "VICA": {
+   "latin": "Viburnum cassinoides",
+   "common": "witherod",
+   "bud_break": {
+    "mean_doy": 112.1,
+    "sd_days": 7.0,
+    "n_years": 14
+   },
+   "leaves_75pct": {
+    "mean_doy": 143.8,
+    "sd_days": 6.0,
+    "n_years": 12
+   },
+   "leaf_colour": {
+    "mean_doy": 286.2,
+    "sd_days": 5.3,
+    "n_years": 10
+   },
+   "leaf_fall": {
+    "mean_doy": 298.0,
+    "sd_days": 6.3,
+    "n_years": 11
+   }
+  }
+ }
+}

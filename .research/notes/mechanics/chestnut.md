@@ -14,8 +14,9 @@
 | **Most living sprouts began as small seedlings in the shade, not from big killed trees** | None | Paillet 1988 and 2002; mainly CT and MA | Measured |
 | Around Vernon, Vermont, 80% of the salvaged blighted chestnut was cut in 1915 | Wessels, line 35, from town tax records | **One source** | Observed |
 
-**Our own number, from HF253.** The 2014 census of 35 ha at Harvard Forest lists 782 chestnuts. The median trunk is
-3.0 cm across and the largest 16.7 cm. Not one reaches 10 inches (25 cm).
+**Our own number, from HF253.** The 2014 census of 35 ha at Harvard Forest lists 732 living
+chestnuts and 50 dead. The median living trunk is 2.7 cm across and the largest 15.9 cm. Not one, living or dead,
+reaches 10 inches (25 cm).
 
 **The disagreement.** The Forest Service assessment says sprouts come "mostly" from old stumps and root systems.
 Paillet, who examined the root crowns, found most began as seedlings. We follow Paillet and say so.

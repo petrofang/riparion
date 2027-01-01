@@ -1,0 +1,795 @@
+{
+ "parameter_set": "stand_mix",
+ "version": 1,
+ "generated_at": "2027-01-01T19:03:56+00:00",
+ "generator": "derive_params.py@77313ce",
+ "sources": [
+  {
+   "hf_id": "HF253",
+   "file": "hf253-02-species-codes.csv",
+   "sha256": "cd18a6a72e6434cfa70830d6fdbc70549307a3b54119a96475e3cf4a12a3fa5e"
+  },
+  {
+   "hf_id": "HF253",
+   "file": "hf253-04-trees-2014.csv",
+   "sha256": "ebe5932c1d41b12377a08b849b00d04f7b65581c1cb27f4d00a8519648a12bc7"
+  }
+ ],
+ "method": "Living trees in the 2014 census. Shares are of trees at least 10 cm across; basal area from the recorded trunk of each tree.",
+ "caveats": [
+  "One 35 ha plot in Massachusetts, partly swamp and partly old conifer plantation. Not a target for a northern hardwood forest.",
+  "Trees with several trunks are represented by the one trunk given in this file."
+ ],
+ "values": {
+  "tsugca": {
+   "name": "Tsuga canadensis Tsuga",
+   "trees_1cm_up": 22880,
+   "trees_10cm_up": 7806,
+   "share_of_trees_10cm_up": 0.3266,
+   "share_of_basal_area_10cm_up": 0.3432,
+   "dbh_cm": {
+    "n": 22880,
+    "p10": 1.4,
+    "median": 5.4,
+    "p90": 29.3
+   },
+   "dbh_cm_max": 93.5
+  },
+  "querru": {
+   "name": "Quercus rubra Quercus",
+   "trees_1cm_up": 3896,
+   "trees_10cm_up": 3484,
+   "share_of_trees_10cm_up": 0.1458,
+   "share_of_basal_area_10cm_up": 0.2314,
+   "dbh_cm": {
+    "n": 3896,
+    "p10": 9.0,
+    "median": 29.2,
+    "p90": 45.4
+   },
+   "dbh_cm_max": 79.0
+  },
+  "acerru": {
+   "name": "Acer rubrum Acer",
+   "trees_1cm_up": 9723,
+   "trees_10cm_up": 6044,
+   "share_of_trees_10cm_up": 0.2529,
+   "share_of_basal_area_10cm_up": 0.1527,
+   "dbh_cm": {
+    "n": 9723,
+    "p10": 3.5,
+    "median": 12.7,
+    "p90": 26.6
+   },
+   "dbh_cm_max": 70.5
+  },
+  "pinust": {
+   "name": "Pinus strobus Pinus",
+   "trees_1cm_up": 2126,
+   "trees_10cm_up": 1505,
+   "share_of_trees_10cm_up": 0.063,
+   "share_of_basal_area_10cm_up": 0.1171,
+   "dbh_cm": {
+    "n": 2126,
+    "p10": 2.3,
+    "median": 22.2,
+    "p90": 50.7
+   },
+   "dbh_cm_max": 80.9
+  },
+  "pinure": {
+   "name": "Pinus resinosa Pinus",
+   "trees_1cm_up": 790,
+   "trees_10cm_up": 783,
+   "share_of_trees_10cm_up": 0.0328,
+   "share_of_basal_area_10cm_up": 0.051,
+   "dbh_cm": {
+    "n": 790,
+    "p10": 21.98,
+    "median": 32.8,
+    "p90": 40.6
+   },
+   "dbh_cm_max": 67.2
+  },
+  "betual": {
+   "name": "Betula alleghaniensis Betula",
+   "trees_1cm_up": 4059,
+   "trees_10cm_up": 1211,
+   "share_of_trees_10cm_up": 0.0507,
+   "share_of_basal_area_10cm_up": 0.0214,
+   "dbh_cm": {
+    "n": 4059,
+    "p10": 1.6,
+    "median": 6.5,
+    "p90": 17.1
+   },
+   "dbh_cm_max": 48.0
+  },
+  "piceab": {
+   "name": "Picea abies Picea",
+   "trees_1cm_up": 900,
+   "trees_10cm_up": 799,
+   "share_of_trees_10cm_up": 0.0334,
+   "share_of_basal_area_10cm_up": 0.0181,
+   "dbh_cm": {
+    "n": 900,
+    "p10": 9.69,
+    "median": 16.55,
+    "p90": 25.31
+   },
+   "dbh_cm_max": 54.6
+  },
+  "betule": {
+   "name": "Betula lenta Betula",
+   "trees_1cm_up": 1430,
+   "trees_10cm_up": 649,
+   "share_of_trees_10cm_up": 0.0272,
+   "share_of_basal_area_10cm_up": 0.014,
+   "dbh_cm": {
+    "n": 1430,
+    "p10": 1.8,
+    "median": 8.7,
+    "p90": 22.1
+   },
+   "dbh_cm_max": 47.9
+  },
+  "fagugr": {
+   "name": "Fagus grandifolia Fagus",
+   "trees_1cm_up": 3802,
+   "trees_10cm_up": 434,
+   "share_of_trees_10cm_up": 0.0182,
+   "share_of_basal_area_10cm_up": 0.0119,
+   "dbh_cm": {
+    "n": 3802,
+    "p10": 1.3,
+    "median": 3.2,
+    "p90": 10.9
+   },
+   "dbh_cm_max": 62.2
+  },
+  "querve": {
+   "name": "Quercus velutina Quercus",
+   "trees_1cm_up": 206,
+   "trees_10cm_up": 186,
+   "share_of_trees_10cm_up": 0.0078,
+   "share_of_basal_area_10cm_up": 0.0139,
+   "dbh_cm": {
+    "n": 206,
+    "p10": 12.0,
+    "median": 31.2,
+    "p90": 48.4
+   },
+   "dbh_cm_max": 63.5
+  },
+  "betupa": {
+   "name": "Betula papyrifera Betula",
+   "trees_1cm_up": 537,
+   "trees_10cm_up": 394,
+   "share_of_trees_10cm_up": 0.0165,
+   "share_of_basal_area_10cm_up": 0.0102,
+   "dbh_cm": {
+    "n": 537,
+    "p10": 5.8,
+    "median": 16.4,
+    "p90": 27.4
+   },
+   "dbh_cm_max": 39.8
+  },
+  "prunse": {
+   "name": "Prunus serotina Prunus",
+   "trees_1cm_up": 250,
+   "trees_10cm_up": 145,
+   "share_of_trees_10cm_up": 0.0061,
+   "share_of_basal_area_10cm_up": 0.0039,
+   "dbh_cm": {
+    "n": 250,
+    "p10": 1.4,
+    "median": 13.7,
+    "p90": 25.43
+   },
+   "dbh_cm_max": 51.2
+  },
+  "piceru": {
+   "name": "Picea rubens Picea",
+   "trees_1cm_up": 101,
+   "trees_10cm_up": 73,
+   "share_of_trees_10cm_up": 0.0031,
+   "share_of_basal_area_10cm_up": 0.0027,
+   "dbh_cm": {
+    "n": 101,
+    "p10": 1.9,
+    "median": 18.9,
+    "p90": 31.9
+   },
+   "dbh_cm_max": 46.4
+  },
+  "fraxam": {
+   "name": "Fraxinus americana Fraxinus",
+   "trees_1cm_up": 186,
+   "trees_10cm_up": 93,
+   "share_of_trees_10cm_up": 0.0039,
+   "share_of_basal_area_10cm_up": 0.0025,
+   "dbh_cm": {
+    "n": 186,
+    "p10": 1.85,
+    "median": 9.95,
+    "p90": 24.35
+   },
+   "dbh_cm_max": 46.3
+  },
+  "kalmla": {
+   "name": "Kalmia latifolia Kalmia",
+   "trees_1cm_up": 3914,
+   "trees_10cm_up": 1,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 3914,
+    "p10": 1.2,
+    "median": 2.4,
+    "p90": 4.5
+   },
+   "dbh_cm_max": 17.6
+  },
+  "nysssy": {
+   "name": "Nyssa sylvatica Nyssa",
+   "trees_1cm_up": 180,
+   "trees_10cm_up": 99,
+   "share_of_trees_10cm_up": 0.0041,
+   "share_of_basal_area_10cm_up": 0.0017,
+   "dbh_cm": {
+    "n": 180,
+    "p10": 2.78,
+    "median": 10.8,
+    "p90": 21.12
+   },
+   "dbh_cm_max": 30.2
+  },
+  "ilexve": {
+   "name": "Ilex verticillata Ilex",
+   "trees_1cm_up": 9874,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 9874,
+    "p10": 1.1,
+    "median": 1.5,
+    "p90": 2.4
+   },
+   "dbh_cm_max": 6.5
+  },
+  "hamavi": {
+   "name": "Hamamelis virginiana Hamamelis",
+   "trees_1cm_up": 1931,
+   "trees_10cm_up": 5,
+   "share_of_trees_10cm_up": 0.0002,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1931,
+    "p10": 1.3,
+    "median": 2.9,
+    "p90": 5.5
+   },
+   "dbh_cm_max": 12.2
+  },
+  "queral": {
+   "name": "Quercus alba Quercus",
+   "trees_1cm_up": 38,
+   "trees_10cm_up": 32,
+   "share_of_trees_10cm_up": 0.0013,
+   "share_of_basal_area_10cm_up": 0.0014,
+   "dbh_cm": {
+    "n": 38,
+    "p10": 2.79,
+    "median": 22.3,
+    "p90": 33.9
+   },
+   "dbh_cm_max": 46.6
+  },
+  "betupo": {
+   "name": "Betula populifolia Betula",
+   "trees_1cm_up": 108,
+   "trees_10cm_up": 51,
+   "share_of_trees_10cm_up": 0.0021,
+   "share_of_basal_area_10cm_up": 0.0008,
+   "dbh_cm": {
+    "n": 108,
+    "p10": 6.24,
+    "median": 9.8,
+    "p90": 19.14
+   },
+   "dbh_cm_max": 32.0
+  },
+  "vaccco": {
+   "name": "Vaccinium corymbosum Vaccinium",
+   "trees_1cm_up": 3531,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 3531,
+    "p10": 1.1,
+    "median": 1.7,
+    "p90": 3.0
+   },
+   "dbh_cm_max": 6.9
+  },
+  "castde": {
+   "name": "Castanea dentata Castanea",
+   "trees_1cm_up": 732,
+   "trees_10cm_up": 15,
+   "share_of_trees_10cm_up": 0.0006,
+   "share_of_basal_area_10cm_up": 0.0001,
+   "dbh_cm": {
+    "n": 732,
+    "p10": 1.2,
+    "median": 2.7,
+    "p90": 6.89
+   },
+   "dbh_cm_max": 15.9
+  },
+  "querxx": {
+   "name": "Quercus unknown Quercus",
+   "trees_1cm_up": 11,
+   "trees_10cm_up": 8,
+   "share_of_trees_10cm_up": 0.0003,
+   "share_of_basal_area_10cm_up": 0.0004,
+   "dbh_cm": {
+    "n": 11,
+    "p10": 7.6,
+    "median": 26.9,
+    "p90": 36.3
+   },
+   "dbh_cm_max": 42.0
+  },
+  "acerpe": {
+   "name": "Acer pennsylvanicum Acer",
+   "trees_1cm_up": 339,
+   "trees_10cm_up": 20,
+   "share_of_trees_10cm_up": 0.0008,
+   "share_of_basal_area_10cm_up": 0.0002,
+   "dbh_cm": {
+    "n": 339,
+    "p10": 1.1,
+    "median": 2.2,
+    "p90": 7.62
+   },
+   "dbh_cm_max": 15.8
+  },
+  "uniden": {
+   "name": "Unidentified unknown Unidentified",
+   "trees_1cm_up": 20,
+   "trees_10cm_up": 11,
+   "share_of_trees_10cm_up": 0.0005,
+   "share_of_basal_area_10cm_up": 0.0003,
+   "dbh_cm": {
+    "n": 20,
+    "p10": 4.72,
+    "median": 10.35,
+    "p90": 16.56
+   },
+   "dbh_cm_max": 55.5
+  },
+  "picexx": {
+   "name": "Picea unknown Picea",
+   "trees_1cm_up": 37,
+   "trees_10cm_up": 18,
+   "share_of_trees_10cm_up": 0.0008,
+   "share_of_basal_area_10cm_up": 0.0003,
+   "dbh_cm": {
+    "n": 37,
+    "p10": 1.8,
+    "median": 9.6,
+    "p90": 17.84
+   },
+   "dbh_cm_max": 25.3
+  },
+  "amella": {
+   "name": "Amelanchier laevis Amelanchier",
+   "trees_1cm_up": 572,
+   "trees_10cm_up": 6,
+   "share_of_trees_10cm_up": 0.0003,
+   "share_of_basal_area_10cm_up": 0.0001,
+   "dbh_cm": {
+    "n": 572,
+    "p10": 1.0,
+    "median": 1.4,
+    "p90": 3.39
+   },
+   "dbh_cm_max": 16.8
+  },
+  "vibuca": {
+   "name": "Viburnum cassinoides Viburnum",
+   "trees_1cm_up": 1182,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1182,
+    "p10": 1.0,
+    "median": 1.5,
+    "p90": 2.4
+   },
+   "dbh_cm_max": 5.2
+  },
+  "alnuin": {
+   "name": "Alnus incana Alnus",
+   "trees_1cm_up": 479,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 479,
+    "p10": 1.1,
+    "median": 2.1,
+    "p90": 4.0
+   },
+   "dbh_cm_max": 6.7
+  },
+  "lyonli": {
+   "name": "Lyonia ligustrina Lyonia",
+   "trees_1cm_up": 1178,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1178,
+    "p10": 1.1,
+    "median": 1.5,
+    "p90": 2.3
+   },
+   "dbh_cm_max": 4.1
+  },
+  "nemomu": {
+   "name": "Nemopanthus mucronatus Nemopanthus",
+   "trees_1cm_up": 598,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 598,
+    "p10": 1.1,
+    "median": 1.8,
+    "p90": 3.5
+   },
+   "dbh_cm_max": 6.1
+  },
+  "sorbam": {
+   "name": "Sorbus americana Sorbus",
+   "trees_1cm_up": 66,
+   "trees_10cm_up": 9,
+   "share_of_trees_10cm_up": 0.0004,
+   "share_of_basal_area_10cm_up": 0.0001,
+   "dbh_cm": {
+    "n": 66,
+    "p10": 1.25,
+    "median": 4.15,
+    "p90": 10.2
+   },
+   "dbh_cm_max": 16.6
+  },
+  "fraxni": {
+   "name": "Fraxinus nigra Fraxinus",
+   "trees_1cm_up": 34,
+   "trees_10cm_up": 6,
+   "share_of_trees_10cm_up": 0.0003,
+   "share_of_basal_area_10cm_up": 0.0001,
+   "dbh_cm": {
+    "n": 34,
+    "p10": 2.46,
+    "median": 6.45,
+    "p90": 12.89
+   },
+   "dbh_cm_max": 18.8
+  },
+  "toxive": {
+   "name": "Toxicodendron vernix Toxicodendron",
+   "trees_1cm_up": 521,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 521,
+    "p10": 1.1,
+    "median": 1.6,
+    "p90": 3.0
+   },
+   "dbh_cm_max": 6.5
+  },
+  "betuxx": {
+   "name": "Betula unknown Betula",
+   "trees_1cm_up": 24,
+   "trees_10cm_up": 4,
+   "share_of_trees_10cm_up": 0.0002,
+   "share_of_basal_area_10cm_up": 0.0001,
+   "dbh_cm": {
+    "n": 24,
+    "p10": 1.0,
+    "median": 1.4,
+    "p90": 14.59
+   },
+   "dbh_cm_max": 24.8
+  },
+  "cratsp": {
+   "name": "Crataegus spp. Crataegus",
+   "trees_1cm_up": 180,
+   "trees_10cm_up": 1,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 180,
+    "p10": 1.0,
+    "median": 1.6,
+    "p90": 2.9
+   },
+   "dbh_cm_max": 20.0
+  },
+  "pinuxx": {
+   "name": "Pinus unknown Pinus",
+   "trees_1cm_up": 5,
+   "trees_10cm_up": 2,
+   "share_of_trees_10cm_up": 0.0001,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 5,
+    "p10": 7.54,
+    "median": 9.0,
+    "p90": 20.3
+   },
+   "dbh_cm_max": 25.3
+  },
+  "ostrvi": {
+   "name": "Ostrya virginiana Ostrya",
+   "trees_1cm_up": 24,
+   "trees_10cm_up": 2,
+   "share_of_trees_10cm_up": 0.0001,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 24,
+    "p10": 2.46,
+    "median": 4.45,
+    "p90": 8.3
+   },
+   "dbh_cm_max": 12.0
+  },
+  "aronme": {
+   "name": "Aronia melanocarpa Aronia",
+   "trees_1cm_up": 413,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 413,
+    "p10": 1.0,
+    "median": 1.2,
+    "p90": 1.6
+   },
+   "dbh_cm_max": 2.3
+  },
+  "vibude": {
+   "name": "Viburnum dentatum Viburnum",
+   "trees_1cm_up": 325,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 325,
+    "p10": 1.0,
+    "median": 1.3,
+    "p90": 1.9
+   },
+   "dbh_cm_max": 3.3
+  },
+  "prunpe": {
+   "name": "Prunus pennsylvanicum Prunus",
+   "trees_1cm_up": 11,
+   "trees_10cm_up": 2,
+   "share_of_trees_10cm_up": 0.0001,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 11,
+    "p10": 5.4,
+    "median": 7.0,
+    "p90": 10.0
+   },
+   "dbh_cm_max": 10.1
+  },
+  "popugr": {
+   "name": "Populus grandidentata Populus",
+   "trees_1cm_up": 2,
+   "trees_10cm_up": 2,
+   "share_of_trees_10cm_up": 0.0001,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 2,
+    "p10": 13.36,
+    "median": 14.8,
+    "p90": 16.24
+   },
+   "dbh_cm_max": 16.6
+  },
+  "rhodpr": {
+   "name": "Rhododendron prinophyllum Rhododendron",
+   "trees_1cm_up": 127,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 127,
+    "p10": 1.06,
+    "median": 1.6,
+    "p90": 2.5
+   },
+   "dbh_cm_max": 3.7
+  },
+  "lindbe": {
+   "name": "Lindera benzoin Lindera",
+   "trees_1cm_up": 66,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 66,
+    "p10": 1.1,
+    "median": 1.5,
+    "p90": 2.6
+   },
+   "dbh_cm_max": 3.4
+  },
+  "poputr": {
+   "name": "Populus tremuloides Populus",
+   "trees_1cm_up": 1,
+   "trees_10cm_up": 1,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1,
+    "p10": 12.6,
+    "median": 12.6,
+    "p90": 12.6
+   },
+   "dbh_cm_max": 12.6
+  },
+  "vibual": {
+   "name": "Viburnum alnifolium Viburnum",
+   "trees_1cm_up": 75,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 75,
+    "p10": 1.0,
+    "median": 1.2,
+    "p90": 1.9
+   },
+   "dbh_cm_max": 2.2
+  },
+  "vibuac": {
+   "name": "Viburnum acerfolium Viburnum",
+   "trees_1cm_up": 39,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 39,
+    "p10": 1.0,
+    "median": 1.3,
+    "p90": 1.82
+   },
+   "dbh_cm_max": 2.2
+  },
+  "acersa": {
+   "name": "Acer saccharum Acer",
+   "trees_1cm_up": 1,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1,
+    "p10": 6.3,
+    "median": 6.3,
+    "p90": 6.3
+   },
+   "dbh_cm_max": 6.3
+  },
+  "salisp": {
+   "name": "Salix species Salix",
+   "trees_1cm_up": 2,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 2,
+    "p10": 1.86,
+    "median": 2.9,
+    "p90": 3.94
+   },
+   "dbh_cm_max": 4.2
+  },
+  "ilexla": {
+   "name": "Ilex laevigata Ilex",
+   "trees_1cm_up": 2,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 2,
+    "p10": 1.9,
+    "median": 2.3,
+    "p90": 2.7
+   },
+   "dbh_cm_max": 2.8
+  },
+  "franal": {
+   "name": "Frangula alnus Frangula",
+   "trees_1cm_up": 3,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 3,
+    "p10": 1.18,
+    "median": 1.9,
+    "p90": 2.14
+   },
+   "dbh_cm_max": 2.2
+  },
+  "junico": {
+   "name": "Juniperus communis Juniperus",
+   "trees_1cm_up": 1,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1,
+    "p10": 2.4,
+    "median": 2.4,
+    "p90": 2.4
+   },
+   "dbh_cm_max": 2.4
+  },
+  "sambra": {
+   "name": "Sambucus racemosa Sambucus",
+   "trees_1cm_up": 2,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 2,
+    "p10": 1.32,
+    "median": 1.4,
+    "p90": 1.48
+   },
+   "dbh_cm_max": 1.5
+  },
+  "ulmuam": {
+   "name": "Ulmus americana Ulmus",
+   "trees_1cm_up": 1,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1,
+    "p10": 1.9,
+    "median": 1.9,
+    "p90": 1.9
+   },
+   "dbh_cm_max": 1.9
+  },
+  "toxira": {
+   "name": "Toxicodendron radicans Toxicodendron",
+   "trees_1cm_up": 1,
+   "trees_10cm_up": 0,
+   "share_of_trees_10cm_up": 0.0,
+   "share_of_basal_area_10cm_up": 0.0,
+   "dbh_cm": {
+    "n": 1,
+    "p10": 1.2,
+    "median": 1.2,
+    "p90": 1.2
+   },
+   "dbh_cm_max": 1.2
+  }
+ }
+}

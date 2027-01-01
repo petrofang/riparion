@@ -1,0 +1,151 @@
+{
+ "parameter_set": "tipup_geometry",
+ "version": 1,
+ "generated_at": "2027-01-01T19:03:56+00:00",
+ "generator": "derive_params.py@77313ce",
+ "sources": [
+  {
+   "hf_id": "HF002",
+   "file": "hf002-05-pit-mound.csv",
+   "sha256": "2eadca7ee93069d5b000c18300cf8284398840069c1d7b99ec092e08daf6cc54"
+  }
+ ],
+ "method": "Sizes in metres from every mound measured in 1990, then change in those of the 100 followed mounds measured in all four surveys.",
+ "caveats": [
+  "Trees were pulled over by a winch in October 1990, on one oak and red maple site in Massachusetts.",
+  "Paired medians leave out mounds and pits that had vanished, so they understate the softening.",
+  "Four survey years only: 1990, 2005, 2015 and 2025. Sapling counts are too patchy to use."
+ ],
+ "values": {
+  "fresh_1990": {
+   "mound_ht": {
+    "n": 309,
+    "p10": 0.34,
+    "median": 1.0,
+    "p90": 1.58
+   },
+   "mound_wdth": {
+    "n": 309,
+    "p10": 0.82,
+    "median": 2.06,
+    "p90": 3.36
+   },
+   "mound_thck": {
+    "n": 309,
+    "p10": 0.3,
+    "median": 0.63,
+    "p90": 0.92
+   },
+   "pit_dpth": {
+    "n": 321,
+    "p10": 0.14,
+    "median": 0.43,
+    "p90": 0.73
+   },
+   "pit_wdth": {
+    "n": 321,
+    "p10": 0.3,
+    "median": 1.47,
+    "p90": 2.9
+   },
+   "pit_thck": {
+    "n": 321,
+    "p10": 0.22,
+    "median": 0.82,
+    "p90": 1.5
+   }
+  },
+  "change": {
+   "mound_ht": {
+    "n_paired": 84,
+    "median_m": {
+     "1990": 0.95,
+     "2005": 0.64,
+     "2015": 0.42,
+     "2025": 0.35
+    },
+    "no_value": {
+     "1990": 0,
+     "2005": 0,
+     "2015": 12,
+     "2025": 14
+    }
+   },
+   "mound_wdth": {
+    "n_paired": 84,
+    "median_m": {
+     "1990": 1.94,
+     "2005": 1.87,
+     "2015": 2.01,
+     "2025": 1.75
+    },
+    "no_value": {
+     "1990": 0,
+     "2005": 0,
+     "2015": 12,
+     "2025": 14
+    }
+   },
+   "mound_thck": {
+    "n_paired": 84,
+    "median_m": {
+     "1990": 0.61,
+     "2005": 0.82,
+     "2015": 0.76,
+     "2025": 0.8
+    },
+    "no_value": {
+     "1990": 0,
+     "2005": 0,
+     "2015": 12,
+     "2025": 14
+    }
+   },
+   "pit_dpth": {
+    "n_paired": 71,
+    "median_m": {
+     "1990": 0.44,
+     "2005": 0.24,
+     "2015": 0.14,
+     "2025": 0.15
+    },
+    "no_value": {
+     "1990": 0,
+     "2005": 0,
+     "2015": 25,
+     "2025": 24
+    }
+   },
+   "pit_wdth": {
+    "n_paired": 71,
+    "median_m": {
+     "1990": 1.68,
+     "2005": 1.82,
+     "2015": 1.55,
+     "2025": 1.5
+    },
+    "no_value": {
+     "1990": 0,
+     "2005": 0,
+     "2015": 25,
+     "2025": 24
+    }
+   },
+   "pit_thck": {
+    "n_paired": 71,
+    "median_m": {
+     "1990": 0.85,
+     "2005": 0.81,
+     "2015": 0.7,
+     "2025": 0.65
+    },
+    "no_value": {
+     "1990": 0,
+     "2005": 0,
+     "2015": 25,
+     "2025": 24
+    }
+   }
+  }
+ }
+}
