@@ -5,7 +5,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join, normalize } from 'node:path';
 import { cleanup, connect, launch, sleep, waitFor } from './browser.mjs';
 
-const FOLDER = '/project-canopy/';
+const FOLDER = '/riparion/';
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.woff2': 'font/woff2' };
 let failed = 0;
 const check = (name, ok, detail = '') => {

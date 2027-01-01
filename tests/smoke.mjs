@@ -12,7 +12,7 @@ function check(name, ok, detail = '') {
 async function main() {
   const { cdp, errors } = await launch();
 
-  console.log('Project Canopy smoke test');
+  console.log('Riparion smoke test');
   await waitFor(() => cdp.eval(`!!document.querySelector('[data-choice="expedition"]')`), 15000, 'title screen');
   check('title screen renders before the 3D chunk', true);
   await waitFor(() => cdp.eval(`/Renderer ready/.test(document.querySelector('.loading-note')?.textContent ?? '')`), 60000, '3D renderer');

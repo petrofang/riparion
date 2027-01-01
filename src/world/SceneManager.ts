@@ -27,6 +27,7 @@ import { Player } from './Player';
 import { Sight } from './Sight';
 import { Soundscape } from './Soundscape';
 import { TrailCams } from './TrailCams';
+import type { TitleStage } from './TitleStage';
 import { HALF_EXTENT, TerrainMesh, tileAt, tileCenterXZ } from './TerrainMesh';
 import { WaterSystem } from './WaterSystem';
 import { Waterfall } from './Waterfall';
@@ -150,6 +151,10 @@ export class SceneManager {
   /** Called when lightning strikes, with its distance in km. */
   onLightning: ((distance: number) => void) | null = null;
 
+  /** The trailhead behind the title screen, while it is up. */
+  stage: TitleStage | null = null;
+  private cleared: ReadonlyArray<{ x: number; z: number; radius: number }> = [];
+
   private readonly sim: WatershedSim;
   private readonly container: HTMLElement;
   private lastTime = performance.now();
@@ -179,7 +184,7 @@ export class SceneManager {
   private callSeed = 1;
   private canopyTimer = 0;
   private canopyTarget = 0;
-  private readonly view = new ViewDetail();
+  readonly view = new ViewDetail();
   private targetFov = BASE_FOV;
   /** The sharpness that belongs to the view not in use: through the glasses, or without them. */
   private otherSharpness = 1;
@@ -342,10 +347,23 @@ export class SceneManager {
 
   /** Keeps plants out of the camps and from in front of the trail cameras. */
   clearGround(): void {
-    const bare = [...this.camp.bareGround, ...this.trailcams.cleared];
+    const bare = [...this.camp.bareGround, ...this.trailcams.cleared, ...this.cleared];
     this.foliage.setBareGround(bare);
     this.understory.setBareGround(bare);
     groundWear.setCircles('camp', this.camp.bareGround);
+  }
+
+  /** Keeps plants off some other ground as well. */
+  keepClear(circles: ReadonlyArray<{ x: number; z: number; radius: number }>): void {
+    this.cleared = circles;
+    this.clearGround();
+  }
+
+  /** The naked eye's field of view (vertical degrees). */
+  readonly fullFov = BASE_FOV;
+
+  get watershed(): WatershedSim {
+    return this.sim;
   }
 
   /** Narrows the view to look closely (vertical degrees), or null to return to the naked eye. */
@@ -721,6 +739,15 @@ export class SceneManager {
     if (!this.binoculars.raised) this.renderer.setPixelRatio(this.maxPixelRatio * next);
   }
 
+  /** Animals, what they leave behind, and the moments of the year. */
+  private live(dt: number, around: FaunaContext): void {
+    this.fauna.update(dt, around);
+    this.passage.update(dt, around, this.weatherNow);
+    this.tracks?.update(dt, trackContext(this));
+    if (this.frameCount % 20 === 7) this.meetMaker();
+    if (this.sim.flags.seasons) this.wonders.update(dt, this.elapsed, this.healthCache);
+  }
+
   private frame(): void {
     const now = performance.now();
     if (this.paused && now - this.lastTime < PAUSED_MS) return;
@@ -759,6 +786,7 @@ export class SceneManager {
     this.held.root.visible = this.camera.fov > BASE_FOV - 6 && !this.binoculars.raised;
     this.flashlight.body.visible = this.held.root.visible && this.binoculars.busy < 0.6;
     this.player.update(dt);
+    this.stage?.frame(dt, this.elapsed);
     this.updateGlasses(dt);
     this.canopyTimer -= dt;
     if (this.canopyTimer <= 0) {
@@ -786,7 +814,10 @@ export class SceneManager {
     this.foliage.tick(dt, this.view, viewChanged);
     this.trees.tick();
     this.applyYear(dt);
-    if (viewChanged) this.landscape.updateLod(this.view);
+    if (viewChanged) {
+      this.landscape.updateLod(this.view);
+      this.stage?.detail();
+    }
     this.understory.update(this.view, viewChanged, this.season, dayOfSeason(this.sim.day));
     this.landscape.wild.update(this.camera.position, 5, this.view.glass ? this.view.centre : null);
     groundWear.update(this.camera.position.x, this.camera.position.z);
@@ -812,11 +843,8 @@ export class SceneManager {
       shade: this.atmosphere.canopy,
       glare: this.glare,
     };
-    this.fauna.update(dt, around);
-    this.passage.update(dt, around, this.weatherNow);
-    this.tracks?.update(dt, trackContext(this));
-    if (this.frameCount % 20 === 7) this.meetMaker();
-    if (this.sim.flags.seasons) this.wonders.update(dt, this.elapsed, this.healthCache);
+    // Behind the title screen nothing happens that the player's own valley would remember.
+    if (!this.stage) this.live(dt, around);
     this.fallenWood.update(dt, this.camera, { day: this.sim.day, season: this.season, night: this.atmosphere.night > 0.6 });
     this.camp.tick(dt, this.elapsed, this.atmosphere.night, this.player.position);
     this.held.tick(dt, Math.min(1, this.player.speed / 3.2), this.elapsed);

@@ -41,6 +41,7 @@ import { Notices, type Attention, type NoticeOptions, type Priority } from './No
 import { Orienteering } from './Orienteering';
 import { Wayfinding as MapDesk } from './map/Wayfinding';
 import { SaveStore } from './SaveStore';
+import { SIGN_HEAD } from './sign/sign';
 import { TrailCamera } from './TrailCamera';
 import { Tutorial } from './Tutorial';
 import { WonderNote } from './WonderNote';
@@ -356,19 +357,18 @@ export class HudController {
         <div class="hotbar"></div>
       </div>
       <div class="pause hidden">
-        <div class="pause-card">
-          <h1>Project Canopy</h1>
-          <p class="muted">Click anywhere to step back into the valley.</p>
-          <div class="pause-actions">
-            <button data-act="resume" class="primary">Resume</button>
-            <button data-act="book">Field book</button>
-            <button data-act="controls" aria-expanded="false">Keys</button>
-            <button data-act="save">Save</button>
-            <button data-act="load">Load last save</button>
-            <button data-act="skip" class="hidden">Skip the opening lessons</button>
-            <button data-act="naturalist">Begin a new field book</button>
-            <button data-act="expedition">New restoration challenge</button>
-            <button data-act="sandbox">New sandbox</button>
+        <div class="pause-card signpost">
+          ${SIGN_HEAD}
+          <div class="pause-actions boards">
+            <button data-act="resume" class="primary wide"><span class="cut">Resume</span><small>Or click anywhere to step back into the valley.</small></button>
+            <button data-act="book"><span class="cut">Field book</span></button>
+            <button data-act="controls" aria-expanded="false"><span class="cut">Keys</span></button>
+            <button data-act="save"><span class="cut">Save</span></button>
+            <button data-act="load"><span class="cut">Load last save</span></button>
+            <button data-act="naturalist"><span class="cut">New field book</span></button>
+            <button data-act="expedition"><span class="cut">New challenge</span></button>
+            <button data-act="sandbox"><span class="cut">New sandbox</span></button>
+            <button data-act="skip" class="hidden"><span class="cut">Skip the lessons</span></button>
           </div>
           <div class="settings">
             <label>Mouse sensitivity <input type="range" min="0.3" max="2.5" step="0.05" data-set="sensitivity"></label>

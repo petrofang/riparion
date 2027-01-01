@@ -28,7 +28,7 @@ const BOULDERS: Record<HabitatId, number> = {
   spruce_fir: 0.14, krummholz: 0.3, alpine: 0.42, bog: 0, beaver_pond: 0.01, vernal_pool: 0,
 };
 
-function boulderGeometry(seed: number): THREE.BufferGeometry {
+export function boulderGeometry(seed: number): THREE.BufferGeometry {
   let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(1, 2);
   g.deleteAttribute('uv');
   g.deleteAttribute('normal');

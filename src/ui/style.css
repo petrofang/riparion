@@ -103,17 +103,10 @@ kbd {
 /* ---------- pause / title / end ---------- */
 .pause, .title-screen, .end-modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at center, rgba(6, 8, 7, 0.25), rgba(6, 8, 7, 0.78)); z-index: 40; transition: opacity 0.45s; }
-.title-screen { background: radial-gradient(ellipse at 50% 60%, rgba(6, 8, 7, 0.35), rgba(6, 8, 7, 0.92)); }
 .title-screen.leaving { opacity: 0; pointer-events: none; }
-.pause-card, .title-card, .end-card { width: 460px; padding: 30px 32px; }
-.title-card h1, .pause-card h1 { margin: 0; font: 400 40px Georgia, 'Times New Roman', serif; letter-spacing: 0.06em; }
-.subtitle { margin: 4px 0 16px; color: var(--accent); letter-spacing: 0.18em; text-transform: uppercase; font-size: 11px; }
-.lede { line-height: 1.6; color: #cfccbd; font-size: 14px; }
-.title-actions, .pause-actions { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 12px; }
-.title-actions button, .pause-actions button { text-align: left; }
-.title-actions button:disabled { opacity: 0.35; cursor: default; }
-.title-card .needs-keys, .title-card .loading-note.failed { color: #f0cf8e; font-size: 14px; line-height: 1.5; }
-.title-actions button small { display: block; color: var(--muted); font-size: 11px; margin-top: 2px; }
+.end-card { width: 460px; padding: 30px 32px; }
+.end-card .pause-actions { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 12px; }
+.end-card .pause-actions button { text-align: left; }
 .settings { display: grid; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--muted); }
 .settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .settings input, .settings select { width: 200px; accent-color: var(--accent); }

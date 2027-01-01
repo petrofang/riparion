@@ -3,6 +3,8 @@ import { WatershedSim } from './sim/WatershedSim';
 import { fontsReady } from './ui/fonts/fonts';
 import { SaveStore } from './ui/SaveStore';
 import { TitleScreen } from './ui/TitleScreen';
+import type { SceneManager } from './world/SceneManager';
+import type { TitleStage } from './world/TitleStage';
 
 /** A page kept from before an update asks for files that are gone. Fetch the new page, but only once. */
 function renewIfStale(): void {
@@ -22,11 +24,27 @@ async function main(): Promise<void> {
   const title = new TitleScreen(app, SaveStore.hasSave());
   renewIfStale();
 
+  let chosen = false;
+  let stage: TitleStage | null = null;
+  /** Brings the picture behind the sign to life. The title screen does without if it cannot be built. */
+  const trailhead = async (scene: SceneManager) => {
+    try {
+      const { TitleStage } = await import('./world/TitleStage');
+      if (chosen) return;
+      stage = new TitleStage(scene);
+      if (await stage.open(title.boards(), title.zoom)) title.enliven(stage, () => scene.sound.start());
+    } catch (err) {
+      console.warn('No trailhead', err);
+      stage?.close();
+    }
+  };
+
   // Three.js and the HUD live in lazily loaded chunks so the title screen paints immediately.
   const worldReady = Promise.all([import('./world/SceneManager'), import('./ui/HudController')]).then(async ([world, hud]) => {
     await fontsReady();
     const scene = await world.SceneManager.create(app.querySelector('#viewport')!, sim);
     title.setLoaded(scene.backend);
+    if (!chosen) void trailhead(scene);
     return { scene, HudController: hud.HudController };
   });
   worldReady.catch((err) => {
@@ -35,6 +53,8 @@ async function main(): Promise<void> {
   });
 
   const choice = await title.choose();
+  chosen = true;
+  (stage as TitleStage | null)?.close();
   const save = choice === 'continue' ? SaveStore.read() : null;
   let restored = false;
   if (save) {
@@ -73,5 +93,5 @@ async function main(): Promise<void> {
 
 main().catch((err) => {
   console.error(err);
-  document.body.innerHTML = `<pre style="padding:24px;color:#600">Failed to start Project Canopy:\n${String(err?.stack ?? err)}</pre>`;
+  document.body.innerHTML = `<pre style="padding:24px;color:#600">Failed to start Riparion:\n${String(err?.stack ?? err)}</pre>`;
 });

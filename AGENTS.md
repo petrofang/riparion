@@ -1,6 +1,6 @@
 # Agent guide
 
-Riparion (package `project-canopy`): a first-person watershed game in TypeScript, Vite and Three.js. This file loads on every agent call, so keep it short; the README's *Layout* and *Ecology model* sections have more detail.
+Riparion (formerly Project Canopy; the `canopy.*` storage keys and `window.canopy` keep the old name so saves and tests work): a first-person watershed game in TypeScript, Vite and Three.js. This file loads on every agent call, so keep it short; the README's *Layout* and *Ecology model* sections have more detail.
 
 ## Where things live
 
