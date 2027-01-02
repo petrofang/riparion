@@ -386,7 +386,8 @@ export class Book {
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     const faint = !!canvas.dataset.faint;
-    const key = `${e.key}|${faint}|${canvas.width}x${canvas.height}`;
+    const below = !!canvas.dataset.below;
+    const key = `${e.key}|${faint}|${below}|${canvas.width}x${canvas.height}`;
     let art = this.sketches.get(key);
     if (art) this.sketches.delete(key);
     else {
@@ -396,7 +397,7 @@ export class Book {
       // Kept in ordinary memory, for the same reason as the scratch sheet in Sketches.ts.
       const g = art.getContext('2d', { willReadFrequently: true })!;
       g.scale(dpr, dpr);
-      drawSketch(g, e.subject.record, w, h, { silhouette: faint });
+      drawSketch(g, e.subject.record, w, h, { silhouette: faint, below });
     }
     this.sketches.set(key, art);
     if (this.sketches.size > SKETCH_CACHE) this.sketches.delete(this.sketches.keys().next().value!);

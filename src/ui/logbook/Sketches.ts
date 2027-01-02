@@ -14,6 +14,7 @@ import { drawPlant } from './sketch/plants';
 import { drawSky } from './sketch/sky';
 import { drawSmall, smallPlan, type SmallPlan } from './sketch/small';
 import { drawTree } from './sketch/trees';
+import { drawUnderside, hasUnderside } from './sketch/underside';
 
 export type SketchRecord = FloraRecord | FaunaRecord | EvidenceRecord | PlaceRecord | SkyRecord;
 export type BodyPlan = BirdPlan | MammalPlan | SmallPlan;
@@ -21,7 +22,12 @@ export type BodyPlan = BirdPlan | MammalPlan | SmallPlan;
 export interface SketchOptions {
   /** Draw only a faint pencil shape, as for something not yet recorded. */
   silhouette?: boolean;
+  /** A bird as it looks overhead, where there is such a drawing. */
+  below?: boolean;
 }
+
+/** Whether a bird is drawn from below, going by what it was doing when it was seen. */
+export const seenFromBelow = (id: string, state?: string): boolean => hasUnderside(id) && (state === 'in flight' || state === 'on passage');
 
 /** Which build an animal is drawn with. */
 export function bodyPlanOf(r: FaunaRecord): BodyPlan {
@@ -36,11 +42,12 @@ export function subjectOf(r: SketchRecord): SketchSubject {
   return { kind: 'place', record: r };
 }
 
-function draw(pen: Pen, r: SketchRecord): void {
+function draw(pen: Pen, r: SketchRecord, below = false): void {
   const s = subjectOf(r);
   if (s.kind === 'evidence') return drawEvidence(pen, s.record.id);
   if (s.kind === 'place') return drawPlace(pen, s.record);
   if (s.kind === 'sky') return;
+  if (s.kind === 'fauna' && below && hasUnderside(s.record.id)) return drawUnderside(pen, s.record);
   if (s.kind === 'fauna') return s.record.group === 'bird' ? drawBird(pen, s.record) : s.record.group === 'mammal' ? drawMammal(pen, s.record) : drawSmall(pen, s.record);
   const f = s.record;
   if (f.form === 'tree') return drawTree(pen, f);
@@ -72,7 +79,7 @@ export function drawSketch(ctx: CanvasRenderingContext2D, record: SketchRecord, 
   if (!options.silhouette && !scene) {
     ctx.save();
     place(ctx);
-    draw(new Pen(ctx, seed, scale * density), record);
+    draw(new Pen(ctx, seed, scale * density), record, options.below);
     ctx.restore();
     return;
   }
@@ -85,7 +92,7 @@ export function drawSketch(ctx: CanvasRenderingContext2D, record: SketchRecord, 
   g.scale(density, density);
   g.save();
   place(g);
-  draw(new Pen(g, seed, scale * density, !!options.silhouette && !('description' in record)), record);
+  draw(new Pen(g, seed, scale * density, !!options.silhouette && !('description' in record)), record, options.below);
   g.restore();
   if (scene) {
     // Landscapes have no edge of their own; the wash runs out before the paper does.

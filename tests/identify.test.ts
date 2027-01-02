@@ -65,6 +65,15 @@ describe('field marks', () => {
     expect(whenHolds('when wet and shiny', glance(), 'amphibian')).toBe(true);
   });
 
+  it('show a soaring bird from below, and never its back', () => {
+    for (const state of ['in flight', 'on passage']) for (const facing of [1, 0, -1]) {
+      const over = shown('broad_winged_hawk', glance({ state, facing, elevation: -0.9, distanceM: 50, seeing: { power: 6 } }));
+      expect(over).toEqual(expect.arrayContaining(['tail', 'wing']));
+      expect(over).not.toContain('back');
+    }
+    expect(shown('broad_winged_hawk', glance({ state: 'in flight', elevation: 0.5 }))).toContain('back');
+  });
+
   it('can always be seen well enough, some time, to rule out every other choice', () => {
     const states = ['perched', 'in flight', 'singing', 'foraging', 'walking', 'fleeing', 'swimming', 'resting', 'climbing', 'basking'];
     for (const e of FAUNA) {

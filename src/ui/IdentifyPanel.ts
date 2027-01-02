@@ -12,6 +12,7 @@ import type { FaunaRecord, Observable, Observation } from '../nature/types';
 import type { SceneManager } from '../world/SceneManager';
 import { Scroll } from './Scroll';
 import { drawPartial, drawVoice } from './logbook/PartialSketch';
+import { seenFromBelow } from './logbook/Sketches';
 import './identify.css';
 
 export interface WatchHooks {
@@ -409,6 +410,6 @@ export class IdentifyPanel {
       if (rest.length) this.page.append(el('p', 'idn-say', `To be sure, look at ${partWords(rest)}.`));
     }
     if (heardOnly && kind.call) drawVoice(sketch, kind.call, q.id);
-    else drawPartial(sketch, kind as FaunaRecord, marks.map((m) => guide.mark(q.id, m)!.part));
+    else drawPartial(sketch, kind as FaunaRecord, marks.map((m) => guide.mark(q.id, m)!.part), seenFromBelow(q.id, q.state));
   }
 }

@@ -4,6 +4,7 @@ import { TREE_RECORDS } from '../../sim/TreeSpecies';
 import { GROUPS, HABITAT_LABEL, type CatalogueEntry, type EntryLevel } from '../../nature/Logbook';
 import type { HabitatId } from '../../nature/types';
 import { elevationBar, hourDial, seasonWheel } from '../logbook/charts';
+import { hasUnderside } from '../logbook/sketch/underside';
 import type { Desk, Spread } from './Desk';
 import { esc, go, LEVEL_LABEL, meter, plural, sourcesLine, when } from './html';
 import { lessonRoute, lessonsAbout } from './lessons';
@@ -66,7 +67,7 @@ export function entryPage(desk: Desk, e: CatalogueEntry, crumbs: Trail, history:
   if (lessons.length) rows.push(['Lesson', lessons.map((l) => go(lessonRoute(l.key), esc(l.title), 'bk-link')).join(', ')]);
   return {
     crumbs,
-    left: `<canvas class="lb-plate" data-sketch="${esc(e.key)}"></canvas>
+    left: `${hasUnderside(e.id) ? `<div class="bk-pair"><canvas class="lb-plate" data-sketch="${esc(e.key)}"></canvas><canvas class="lb-plate" data-sketch="${esc(e.key)}" data-below="1" aria-label="From below"></canvas></div>` : `<canvas class="lb-plate" data-sketch="${esc(e.key)}"></canvas>`}
       <h2 class="lb-name" tabindex="-1">${esc(e.name)} ${e.latin ? `<i>${esc(e.latin)}</i>` : ''}</h2>${faces(e, 'entry')}
       <p>${desk.words.text(e.fieldMarks)}</p>${caution}${e.indicates ? `<h3>${means}</h3><p>${desk.words.text(e.indicates)}</p>` : ''}${prints}`,
     right: `<header class="lb-head"><ol class="lb-ladder">${ladder}</ol><span class="lb-quiet">${plural(d.count, 'record')}, ${plural(d.days, 'day')}</span></header>

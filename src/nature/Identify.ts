@@ -79,6 +79,8 @@ const SHAPE_LIGHT = 0.09;
 export const COLOUR_BLIND = 0.2;
 const COLOUR = /\b(red|reddish|rust\w*|orange|yellow\w*|green\w*|blue\w*|purple|pink\w*|brown\w*|tawny|cinnamon|chestnut|buff\w*|golden\w*|bronze|maroon|gr[ae]y\w*|cream\w*|slate\w*|tan|amber|silver\w*)\b/i;
 
+/** Parts that face the sky while a bird is flying. */
+const UPPERSIDE = new Set(['back', 'rump']);
 const VOICES = new Set(['singing', 'calling', 'drumming', 'heard']);
 const FLYERS = new Set(['bird', 'insect']);
 
@@ -101,7 +103,7 @@ export function viewsOf(look: Look, group?: string): Set<View> {
 
 type Test = (c: { state: string; flies: boolean; season: Season; hour: number; form: Form }) => boolean;
 const is = (...states: string[]): Test => (c) => states.includes(c.state);
-const IN_AIR: Test = (c) => c.state === 'in flight' || (c.state === 'fleeing' && c.flies);
+const IN_AIR: Test = (c) => c.state === 'in flight' || c.state === 'on passage' || (c.state === 'fleeing' && c.flies);
 const MOVING: Test = (c) => (c.state === 'fleeing' && !c.flies) || c.state === 'running';
 /** Words understood in a mark's `when`. Within a family any one will do; every family mentioned must agree. */
 const WHEN: ReadonlyArray<{ family: string; word: RegExp; test: Test }> = [
@@ -154,6 +156,9 @@ export function clarity(m: FieldMark, look: Look, kind: Pick<Kind, 'group' | 'id
     const seen = viewsOf(look, kind.group);
     if (!m.seenFrom.some((v) => seen.has(v))) return 0;
   }
+  // A bird going over shows nobody its back.
+  const over = look.elevation < -0.35 && (look.state === 'in flight' || look.state === 'on passage') && kind.group === 'bird';
+  if (over && UPPERSIDE.has(canonPart(m.part))) return 0;
   const plain = m.sizeCm / 100 / smallestMark(Math.max(0.3, look.distanceM), look.seeing);
   // Its own light shows best in the dark.
   if (canonPart(m.part) === 'light') return look.light < 0.6 ? Math.max(plain, 1.2) : 0;

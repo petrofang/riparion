@@ -79,6 +79,11 @@ const BODIES: Record<string, Body> = {
   spider: { abdomen: [200, 114, 50, 48], thorax: [200, 174, 28, 28], legs: [200, 150, 126, 126], coat: [200, 140, 60, 70] },
   mayfly: { wing: [188, 86, 60, 90], tail: [326, 104, 66, 72], legs: [150, 212, 66, 50], head: [114, 168, 34, 34], coat: [200, 176, 110, 34] },
 };
+/** A soaring bird from below. Its back is out of sight, so a mark there fills in nothing. */
+const BELOW: Body = {
+  head: [200, 84, 34, 34], bill: [200, 66, 18, 18], eye: [200, 80, 18, 16], throat: [200, 100, 22, 18], neck: [200, 98, 26, 22], breast: [200, 128, 30, 34], belly: [200, 172, 30, 36], side: [200, 150, 30, 56],
+  wing: [[96, 136, 92, 76], [304, 136, 92, 76]], tail: [200, 240, 54, 46], coat: [200, 146, 34, 70], back: [-400, -400, 1, 1], rump: [-400, -400, 1, 1], legs: [200, 196, 20, 16],
+};
 const ANYWHERE: Patch = [200, 150, 176, 124];
 /** Parts that fall back on a larger one where a drawing does not set them apart. */
 const WITHIN: Record<string, string> = { bill: 'head', eye: 'head', crown: 'head', face: 'head', ears: 'head', throat: 'neck', neck: 'head', breast: 'belly', rump: 'back', side: 'back', belly: 'coat', back: 'coat', thorax: 'coat', abdomen: 'coat', hindwing: 'wing', underwing: 'wing', 'wing edge': 'wing', 'wing spots': 'wing', fins: 'coat' };
@@ -113,15 +118,15 @@ export function prepare(canvas: HTMLCanvasElement): { g: CanvasRenderingContext2
   return { g, w, h, dpr };
 }
 
-/** Draws what the notes amount to. `parts` are the body parts whose marks were seen. */
-export function drawPartial(canvas: HTMLCanvasElement, record: FaunaRecord, parts: readonly string[]): void {
+/** Draws what the notes amount to. `parts` are the body parts whose marks were seen, and `below` is for a bird seen overhead. */
+export function drawPartial(canvas: HTMLCanvasElement, record: FaunaRecord, parts: readonly string[], below = false): void {
   const at = prepare(canvas);
   if (!at) return;
   const { g, w, h, dpr } = at;
   g.globalAlpha = 0.95;
-  drawSketch(g, record, w, h, { silhouette: true });
+  drawSketch(g, record, w, h, { silhouette: true, below });
   g.globalAlpha = 1;
-  const body = BODIES[bodyPlanOf(record)] ?? {};
+  const body = below ? BELOW : (BODIES[bodyPlanOf(record)] ?? {});
   const seen = [...new Set(parts.map(canonPart))].flatMap((p) => patches(body, p));
   if (!seen.length) return;
 
@@ -145,7 +150,7 @@ export function drawPartial(canvas: HTMLCanvasElement, record: FaunaRecord, part
   const f = full.getContext('2d')!;
   f.save();
   f.scale(dpr, dpr);
-  drawSketch(f, record, w, h);
+  drawSketch(f, record, w, h, { below });
   f.restore();
   f.globalCompositeOperation = 'destination-in';
   f.drawImage(mask, 0, 0);

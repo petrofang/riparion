@@ -8,7 +8,7 @@ import { HABITAT_LABEL, type CatalogueEntry } from '../../nature/Logbook';
 import type { FaunaRecord, Means } from '../../nature/types';
 import { UNKNOWN_ANIMAL, clock, partWords } from '../IdentifyPanel';
 import { drawPartial, drawVoice, prepare } from '../logbook/PartialSketch';
-import { drawSketch } from '../logbook/Sketches';
+import { drawSketch, seenFromBelow } from '../logbook/Sketches';
 import type { Desk, Outcome, Spread } from './Desk';
 import { blank, esc, go } from './html';
 
@@ -70,6 +70,11 @@ export class Sightings {
     return marks.length > 0 && marks.every(isVoice);
   }
 
+  /** Seen in the air, where only its underside shows. Those it might be are then laid beside it the same way up. */
+  private overhead(s: Sighting): boolean {
+    return s.seen.some((x) => seenFromBelow(s.id, x.state));
+  }
+
   private card(s: Sighting): string {
     const last = s.seen[s.seen.length - 1];
     const doubt = this.expedition.sightings.question(s.id);
@@ -116,7 +121,7 @@ export class Sightings {
         ${doubt ? `<p class="ids-doubt">${esc(doubt.text)}</p>` : ''}
         <table class="ids-table n${choices.length}"><thead><tr><td></td>
           <th class="mine" scope="col"><canvas data-partial="${esc(s.id)}"></canvas><b>What you ${heard ? 'heard' : 'saw'}</b></th>
-          ${choices.map((c) => `<th scope="col" class="${c === s.guess ? 'guess' : ''}"><canvas data-kind="${esc(c)}"${heard ? ' data-voice="1"' : ''}></canvas><b>${esc(guide.kind(c)!.name)}</b></th>`).join('')}</tr></thead>
+          ${choices.map((c) => `<th scope="col" class="${c === s.guess ? 'guess' : ''}"><canvas data-kind="${esc(c)}"${heard ? ' data-voice="1"' : ''}${this.overhead(s) ? ' data-below="1"' : ''}></canvas><b>${esc(guide.kind(c)!.name)}</b></th>`).join('')}</tr></thead>
           <tbody>${table}</tbody>
           <tfoot><tr><td></td><td class="mine"><button type="button" class="ids-leave" data-act="sight-name" data-arg="">${s.unsure ? 'Left open for now' : 'Not sure. Leave it open'}</button></td>
           ${choices.map((c) => `<td>${c === s.guess && !doubt ? '<span class="ids-pencil">in pencil</span>' : `<button type="button" class="ids-name" data-act="sight-name" data-arg="${esc(c)}">${c === s.guess ? 'Keep it in pencil' : 'This is it'}</button>`}</td>`).join('')}</tr></tfoot></table>
@@ -165,14 +170,14 @@ export class Sightings {
       const kind = s && guide.kind(s.id);
       if (!s || !kind) return;
       if (this.heardOnly(s) && kind.call) drawVoice(c, kind.call, s.id, lowest);
-      else drawPartial(c, kind as FaunaRecord, this.marks(s).map((m) => m.part));
+      else drawPartial(c, kind as FaunaRecord, this.marks(s).map((m) => m.part), this.overhead(s));
     });
     root.querySelectorAll<HTMLCanvasElement>('canvas[data-kind]').forEach((c) => {
       const kind = guide.kind(c.dataset.kind!);
       if (!kind) return;
       if (c.dataset.voice && kind.call) return drawVoice(c, kind.call, kind.id, lowest);
       const at = prepare(c);
-      if (at) drawSketch(at.g, kind as FaunaRecord, at.w, at.h);
+      if (at) drawSketch(at.g, kind as FaunaRecord, at.w, at.h, { below: !!c.dataset.below });
     });
   }
 }
