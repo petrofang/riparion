@@ -355,7 +355,9 @@ export class Atmosphere {
     this.hemi.intensity = (0.78 + 0.25 * moonlight + 1.1 * skylight + (0.16 + 0.75 * this.canopy) * this.daylight) * (1 + closed * Math.max(-0.05, 0.85 - 1.05 * gloom) * this.daylight) * (1 + 0.55 * this.snowLight * closed) * (1 + 0.45 * (1 - this.sunThrough) * (1 - closed) * this.daylight);
 
     this.fog.color.copy(this.dome.haze);
-    this.fog.density = this.fogDensity.value = 0.0006 + 0.0016 * look.haze + 0.0005 * (1 - this.daylight) + 0.0007 * this.golden * (1 - closed) + 0.0042 * look.rain ** 1.3 + 0.0125 * look.snowfall ** 1.2;
+    // Haze lies low. From the summits one looks out over most of it.
+    const above = 1 - 0.62 * smooth(90, 255, cameraPos.y);
+    this.fog.density = this.fogDensity.value = (0.0006 + 0.0016 * look.haze) * above + 0.0005 * (1 - this.daylight) + 0.0007 * this.golden * (1 - closed) + 0.0042 * look.rain ** 1.3 + 0.0125 * look.snowfall ** 1.2;
     this.placeTowers(look, dt);
     this.dome.mesh.position.copy(cameraPos);
     night.group.position.copy(cameraPos);

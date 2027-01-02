@@ -30,7 +30,7 @@ export class Ponds {
           st.setXY(i, 0.5 + (st.getX(i) - 0.5) * 0.9, 0.5 + (st.getY(i) - 0.5) * 0.9);
         }
       }
-      const mesh = new THREE.Mesh(geo, material(TINT[w.id]));
+      const mesh = new THREE.Mesh(geo, stillWater(TINT[w.id]));
       mesh.position.set(w.x, w.level, w.z);
       mesh.renderOrder = 2;
       mesh.receiveShadow = true;
@@ -47,7 +47,8 @@ export class Ponds {
   }
 }
 
-function material(color: number): THREE.MeshPhysicalNodeMaterial {
+/** A sheet of standing water: cat's-paws close by, a mirror far off, ice in the cold. */
+function stillWater(color: number): THREE.MeshPhysicalNodeMaterial {
   const mat = new THREE.MeshPhysicalNodeMaterial({ transparent: true, depthWrite: false });
   const p = positionWorld;
   // Two noise fields carried on the wind cross into irregular cat's-paws, and in still air die to a mirror; they calm with distance so the far

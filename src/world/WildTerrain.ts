@@ -1,8 +1,9 @@
 import * as THREE from 'three/webgpu';
 import { FINE_GROUND, LAND_HALF, type Land } from '../nature/Land';
-import { clamp01, fbm, lerp, smoothstep } from '../nature/noise';
+import { lerp } from '../nature/noise';
 import { gridGround, groundPoint, type GroundCover, type GroundPoint } from '../nature/GroundCover';
-import { GroundAttributes, distantMaterial, groundMaterial } from './GroundMaterial';
+import { FarCountry } from './FarCountry';
+import { GroundAttributes, groundMaterial } from './GroundMaterial';
 
 const CHUNK = 160;
 /** Vertex spacing (m) and reach (m) of each detail level. */
@@ -12,7 +13,6 @@ const LEVELS = [
   { step: 16, reach: Infinity },
 ];
 const SKIRT = 3;
-const BACKDROP_HALF = 2400;
 
 interface Chunk {
   x: number;
@@ -21,18 +21,6 @@ interface Chunk {
   levels: Array<THREE.BufferGeometry | null>;
   mesh: THREE.Mesh;
   level: number;
-}
-
-/** Height of the ridges drawn past the edge of the walkable land, running on from the ground inside it. */
-export function backdropHeight(land: Land, x: number, z: number): number {
-  const edge = LAND_HALF - 2;
-  const cx = Math.max(-edge, Math.min(edge, x));
-  const cz = Math.max(-edge, Math.min(edge, z));
-  const out = Math.hypot(x - cx, z - cz);
-  if (out === 0) return land.height(cx, cz);
-  const ridge = Math.abs(fbm(x * 0.0011 + 3, z * 0.0011 + 8) - 0.47) * 2;
-  const far = 20 + 190 * (1 - Math.min(1, ridge * 2.2)) + 60 * fbm(x * 0.004, z * 0.004);
-  return lerp(land.height(cx, cz) - 2, far, smoothstep(0, 520, out));
 }
 
 /** The walkable country around the reach: chunked, detailed near the player, coarse in the distance. */
@@ -60,7 +48,7 @@ export class WildTerrain {
         this.group.add(mesh);
       }
     }
-    this.group.add(this.backdrop());
+    this.group.add(new FarCountry(land).group);
   }
 
   /** Raises or lowers chunk detail around the viewer, building at most a little new ground per call. */
@@ -236,33 +224,5 @@ export class WildTerrain {
       return p;
     };
     return gridGround(corner, x / step, z / step, out);
-  }
-
-  /** Ridge beyond ridge to the horizon, seen from the summit and down the valley. */
-  private backdrop(): THREE.Mesh {
-    const cells = 96;
-    const geo = new THREE.PlaneGeometry(BACKDROP_HALF * 2, BACKDROP_HALF * 2, cells, cells).rotateX(-Math.PI / 2);
-    const pos = geo.attributes.position as THREE.BufferAttribute;
-    const edge = LAND_HALF - 2;
-    for (let i = 0; i < pos.count; i++) {
-      const x = pos.getX(i);
-      const z = pos.getZ(i);
-      // Inside the real land the sheet hides well below ground.
-      const inside = Math.abs(x) <= edge && Math.abs(z) <= edge;
-      pos.setY(i, backdropHeight(this.land, x, z) - (inside ? 40 : 0));
-    }
-    geo.computeVertexNormals();
-    const colors = new Float32Array(pos.count * 3);
-    const low = new THREE.Color(0x35482a);
-    const high = new THREE.Color(0x26362a);
-    const c = new THREE.Color();
-    for (let i = 0; i < pos.count; i++) {
-      c.copy(low).lerp(high, clamp01((pos.getY(i) - 60) / 120)).multiplyScalar(0.8 + 0.4 * fbm(pos.getX(i) * 0.02, pos.getZ(i) * 0.02));
-      colors.set([c.r, c.g, c.b], i * 3);
-    }
-    geo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
-    const mesh = new THREE.Mesh(geo, distantMaterial());
-    mesh.name = 'backdrop';
-    return mesh;
   }
 }

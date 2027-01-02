@@ -1,7 +1,6 @@
 import * as THREE from 'three/webgpu';
 import { Fn, attribute, cameraPosition, clamp, float, mix, positionGeometry, positionWorld, pow, smoothstep, texture, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import { skyNoise } from '../../sky/SkyDome';
-import { backdropHeight } from '../WildTerrain';
 import type { Act, Stage } from './Stage';
 
 const HALF = 2600;
@@ -94,7 +93,7 @@ export class FogSea implements Act {
   prepare(stage: Stage): void {
     const p = this.geometry.attributes.position;
     const ground = this.geometry.attributes.ground as THREE.BufferAttribute;
-    for (let i = 0; i < p.count; i++) ground.setX(i, backdropHeight(stage.land, p.getX(i), p.getZ(i)));
+    for (let i = 0; i < p.count; i++) ground.setX(i, stage.land.height(p.getX(i), p.getZ(i)));
     ground.needsUpdate = true;
   }
 

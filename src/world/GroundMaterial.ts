@@ -1,6 +1,6 @@
 import * as THREE from 'three/webgpu';
 import {
-  Fn, If, attribute, cameraViewMatrix, clamp, dFdx, dFdy, dot, float, fract, interleavedGradientNoise, mat3, mix, normalWorldGeometry, normalize, positionView,
+  Fn, If, attribute, cameraPosition, cameraViewMatrix, clamp, dFdx, dFdy, dot, float, fract, interleavedGradientNoise, mat3, mix, normalWorldGeometry, normalize, positionView,
   positionWorld, screenCoordinate, select, smoothstep, step, texture, uniform, uniformArray, vec2, vec3, vec4,
 } from 'three/tsl';
 import { COVERS, COVER_COUNT, GroundCover, groundPoint, type CoverId, type GroundPoint } from '../nature/GroundCover';
@@ -17,6 +17,9 @@ export const snowLineUniform = uniform(400);
 /** How much of the deciduous canopy is in leaf, on the valley floor and at the top of the hardwoods. */
 const leafEnds = uniform(new THREE.Vector2(1, 1));
 const leafShade = mix(leafEnds.x, leafEnds.y, smoothstep(LEAF_FLOOR, LEAF_TOP, positionWorld.y)).toVar();
+/** Share of those leaves that have turned, and that have dried brown, at the same two heights. */
+const turnedEnds = uniform(new THREE.Vector2(0, 0));
+const dryEnds = uniform(new THREE.Vector2(0, 0));
 /** This year's leaves lying loose over everything near a tree, 0 – 1. */
 const freshLeaves = uniform(0);
 /** Seasonal multiplier on living ground cover. */
@@ -56,8 +59,11 @@ export function easeCovers(season: Season, k: number): void {
 
 /** Matches the shade on the ground, and the leaves come down on it, to the leaf calendar. */
 export function settleLeaves(yearPhase: number): void {
-  const low = leavesAt(yearPhase, 0).amount;
-  leafEnds.value.set(low, leavesAt(yearPhase, 1).amount);
+  const [floor, top] = [leavesAt(yearPhase, 0), leavesAt(yearPhase, 1)];
+  const low = floor.amount;
+  leafEnds.value.set(low, top.amount);
+  turnedEnds.value.set(floor.turned, top.turned);
+  dryEnds.value.set(floor.dry, top.dry);
   freshLeaves.value = yearPhase > 0.5 && yearPhase < 0.95 ? 1 - low : 0;
 }
 
@@ -280,10 +286,33 @@ export function groundMaterial(frayed = false): MatteMaterial {
   return mat;
 }
 
-/** Hills too far to walk to: colour and season only. */
+/**
+ * Country too far to walk to, seen by the tops of its trees: colour and season, and crowns lit from above with shade between
+ * them. The `wood` attribute says how much of a place is under trees, and how much of that drops its leaves.
+ */
 export function distantMaterial(): MatteMaterial {
   const mat = new MatteMaterial();
-  mat.colorNode = mix(attribute('color', 'vec3').mul(coverTint), vec3(0.78, 0.82, 0.88), snowMask().mul(0.94));
+  const p = positionWorld;
+  const wood = attribute<'vec2'>('wood', 'vec2').x;
+  const leafy = attribute<'vec2'>('wood', 'vec2').y;
+  // Up a steep side the pattern runs on with the height, or it would smear into streaks.
+  const across = p.xz.add(vec2(p.y.mul(0.7), p.y.mul(-0.7)));
+  const crowns = texture(cloudTexture(), across.mul(1 / 46)).r.mul(0.62).add(texture(cloudTexture(), across.mul(1 / 17).add(0.37)).r.mul(0.38));
+  // Open ground is mottled too: turf, heath and bare ledge.
+  const near = mix(smoothstep(0.2, 0.8, crowns).mul(0.55).add(0.72), smoothstep(0.26, 0.74, crowns).mul(1.05).add(0.42), wood);
+  // A mile off, single crowns run together, and the picture would show its repeats.
+  const shade = mix(near, float(0.96), smoothstep(500, 1500, p.distance(cameraPosition)).mul(0.85));
+  // Of snow the woods show only what lies between and upon the crowns.
+  const white = snowMask().mul(mix(float(0.94), smoothstep(0.35, 0.8, crowns).mul(0.5).add(0.22), wood));
+  // Hardwoods turn, brown and stand bare by the same calendar as the trees near by; the evergreens among them stay.
+  const up = smoothstep(LEAF_FLOOR, LEAF_TOP, p.y);
+  const end = (e: typeof leafEnds) => mix(e.x, e.y, up);
+  const kind = texture(cloudTexture(), across.mul(1 / 71).add(0.61)).r;
+  const fall = mix(mix(vec3(0.42, 0.24, 0.06), vec3(0.36, 0.1, 0.035), smoothstep(0.38, 0.6, kind)), vec3(0.2, 0.12, 0.06), end(dryEnds).mul(0.7));
+  const green = attribute<'vec3'>('color', 'vec3').mul(mix(coverTint, vec3(0.9, 1.02, 0.78), wood));
+  const inLeaf = mix(green, fall, end(turnedEnds).mul(leafy));
+  const color = mix(inLeaf, vec3(0.17, 0.145, 0.12), float(1).sub(end(leafEnds)).mul(leafy).mul(0.92));
+  mat.colorNode = mix(color.mul(shade), vec3(0.78, 0.82, 0.88), white);
   return mat;
 }
 
