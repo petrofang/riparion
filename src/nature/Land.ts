@@ -9,6 +9,7 @@
 import type { Season } from '../sim/Types';
 import { bedBelow, type Brook, FALL_HEIGHT, FALL_Z, valleyGrade, WATER_BELOW_GRADE } from './Brook';
 import { countryHeight, liftAt } from './Country';
+import { EAST_LAND, VEIL, eastFork, eastGround } from './EastFork';
 import { clamp01, fbm, hash2, lerp, smoothstep } from './noise';
 import type { HabitatId } from './types';
 
@@ -16,6 +17,10 @@ import type { HabitatId } from './types';
 export const WORLD_HALF = 920;
 /** Half-width (m) of the ground that has terrain and trees. */
 export const LAND_HALF = 960;
+/** Every stretch of ground that has terrain and trees of its own. */
+export const GROUNDS: ReadonlyArray<{ x0: number; z0: number; x1: number; z1: number }> = [{ x0: -LAND_HALF, z0: -LAND_HALF, x1: LAND_HALF, z1: LAND_HALF }, EAST_LAND];
+/** Whether a point lies on such ground, at least `margin` metres inside it. */
+export const onLand = (x: number, z: number, margin = 0): boolean => (Math.abs(x) < LAND_HALF - margin && Math.abs(z) < LAND_HALF - margin) || (x > LAND_HALF - margin - 1 && x < EAST_LAND.x1 - margin && z > EAST_LAND.z0 + margin && z < EAST_LAND.z1 - margin);
 /** Half-width (m) of the country Maren walked and mapped. Beyond it lie no paths and no names. */
 export const MAP_HALF = 760;
 
@@ -371,8 +376,15 @@ export class Land {
     const ez = Math.max(-LAND_HALF, Math.min(LAND_HALF, z));
     if (ex === x && ez === z) return this.valleyHeight(x, z, d);
     // Past the edge the survey takes over, eased in from whatever the finer ground does there.
-    const seam = this.valleyHeight(ex, ez, this.streamDistance(ex, ez)) - countryHeight(ex, ez);
-    return countryHeight(x, z) + seam * (1 - smoothstep(0, 80, Math.hypot(x - ex, z - ez)));
+    const out = Math.hypot(x - ex, z - ez);
+    const own = smoothstep(0, 80, out);
+    const seam = own < 1 ? (this.valleyHeight(ex, ez, this.streamDistance(ex, ez)) - countryHeight(ex, ez)) * (1 - own) : 0;
+    return (x > LAND_HALF ? eastGround(x, z, own) : countryHeight(x, z)) + seam;
+  }
+
+  /** The general lie of the land, without banks, ponds or small relief. */
+  private lie(x: number, z: number): number {
+    return Math.abs(x) <= LAND_HALF && Math.abs(z) <= LAND_HALF ? this.hills(x, z) : countryHeight(x, z);
   }
 
   private valleyHeight(x: number, z: number, d: number): number {
@@ -410,6 +422,12 @@ export class Land {
 
   /** Water surface at a point, or null where it is dry. */
   waterAt(x: number, z: number, d = this.streamDistance(x, z)): number | null {
+    if (x > LAND_HALF) {
+      const s = eastFork.beside(x, z);
+      if (!s || s.distance > s.half + 1.2) return null;
+      const level = s.level + this.rise * 0.6;
+      return this.height(x, z) < level ? level : null;
+    }
     for (const w of this.waters) {
       const side = w.id === 'beaver_pond' ? this.sideOfDam(x, z) : 0;
       if (side < 0 || (side === 0 && this.shore(w, x, z) > 1.12)) continue;
@@ -462,7 +480,9 @@ export class Land {
     if (z > DAM_Z - 95 && z < DAM_Z + 50 && Math.abs(x - this.axisX(z)) + patch * 10 < 52) return 'beaver_pond';
     if (Math.abs(x) < 100 && Math.abs(z) < 100) return d < 14 ? 'alder_bank' : 'meadow';
 
-    const h = this.hills(x, z) + patch * 12;
+    const h = this.lie(x, z) + patch * 12;
+    // Spray and shade keep the walls of The Veil cold and wet.
+    if (x > LAND_HALF && h < SPRUCE_LINE && Math.hypot(x - VEIL.x, z - VEIL.z) + patch * 16 < 74) return 'hemlock_ravine';
     if (h > ALPINE_LINE) return 'alpine';
     if (h > KRUMMHOLZ_LINE) return 'krummholz';
     if (h > SPRUCE_LINE) return 'spruce_fir';
