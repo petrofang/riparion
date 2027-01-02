@@ -5,14 +5,17 @@ import type { Land } from './Land';
 export interface Heard {
   flow: number;
   depth: number;
-  /** Loudness: still pools hardly speak, and broken water does most of the talking. */
-  loud: number;
+  /** How broken the water is, 0–1: still pools hardly speak, and riffles do most of the talking. */
+  broken: number;
   /** Share of all that is heard, by nearness. The shares add up to 1. */
   share: number;
   /** Where it is from the listener (m). */
   dx: number;
   dz: number;
 }
+
+/** How full the brook is, 0–1, as the ear judges it: about 0.1 in August, half at its usual flow, 1 in a spate. */
+export const fullness = (flow: number): number => Math.min(1, Math.max(0.05, Math.log(flow / 0.03) / Math.log(FLOW.spate / 0.03)));
 
 /** Points along the brook that are listened to, each way, and how many points apart. */
 const EACH_WAY = 7;
@@ -21,7 +24,7 @@ const APART = 4;
 /** What is heard of the brook from a place: every stretch for some forty metres each way, from the numbers it is drawn by. */
 export function hear(brook: Brook, land: Land, x: number, z: number, built: ReadonlyArray<readonly [x: number, z: number]> = []): Heard[] {
   const middle = Math.round(brook.at(x, z).along / brook.step);
-  const flow = Math.min(1, Math.max(0.05, Math.log(land.flow / 0.03) / Math.log(FLOW.spate / 0.03)));
+  const flow = fullness(land.flow);
   const out: Heard[] = [];
   let total = 0;
   for (let k = -EACH_WAY; k <= EACH_WAY; k++) {
@@ -30,12 +33,13 @@ export function hear(brook: Brook, land: Land, x: number, z: number, built: Read
     const s = brook.at(p[0], p[1]);
     const m = brook.motion(s, land.flow, land.rise, land.stillness(p[1]));
     let broken = m.froude;
-    for (const [bx, bz] of built) broken = Math.max(broken, 0.7 * Math.exp(-((bx - p[0]) ** 2 + (bz - p[1]) ** 2) / 12));
+    for (const [bx, bz] of built) broken = Math.max(broken, 0.8 * Math.exp(-((bx - p[0]) ** 2 + (bz - p[1]) ** 2) / 12));
     const dx = p[0] - x;
     const dz = p[1] - z;
-    const share = 1 / (9 + dx * dx + dz * dz);
+    // Near water crowds out far, so that each riffle is heard coming, passed and left behind.
+    const share = 1 / (5 + dx * dx + dz * dz) ** 1.25;
     total += share;
-    out.push({ flow, depth: Math.min(1, m.depth / 1.15), loud: 0.3 + 0.7 * Math.min(1, broken / 0.6), share, dx, dz });
+    out.push({ flow, depth: Math.min(1, m.depth / 1.15), broken: Math.min(1, broken / 0.65), share, dx, dz });
   }
   for (const h of out) h.share /= total;
   return out;

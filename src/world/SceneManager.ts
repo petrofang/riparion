@@ -11,7 +11,7 @@ import { applyEvidenceSeason } from './evidence/EvidenceModels';
 import { FAUNA_RECORDS, FLORA_RECORDS } from '../nature/Expedition';
 import { dayPart } from '../nature/Land';
 import { leafageOf, type Leafage } from '../nature/Leafage';
-import { hear, type Heard } from '../nature/Reach';
+import { fullness, hear, type Heard } from '../nature/Reach';
 import { loadForest, nearestLeaner, type GrownTree } from '../nature/Forest';
 import { IRON_STRENGTH } from '../nature/Wayfinding';
 import { FaunaDirector, type FaunaContext } from './fauna/FaunaDirector';
@@ -188,6 +188,8 @@ export class SceneManager {
   private listenTimer = 0;
   private here: HabitatId = 'meadow';
   private pondDistance = Infinity;
+  /** True while the player is lying in a tent, with the rain on the canvas. */
+  asleep = false;
   private readonly flotsam: Flotsam;
   /** False until the brook has been brought to the flow of the day, which happens at once. */
   private flowSet = false;
@@ -880,9 +882,20 @@ export class SceneManager {
       streamDist,
       brook: this.heard,
       right: [-ahead.z, ahead.x],
+      full: fullness(this.terrain.land.flow),
       fallsDist: this.camera.position.distanceTo(this.falls) / this.weather.here.carry,
+      falls: [this.falls.x - px, this.falls.z - pz],
       campDist: this.camp.fireDistance(this.player.position.x, this.player.position.z),
       storm: this.weather.here.rain,
+      place: {
+        canopy: this.atmosphere.canopy,
+        leafage: this.leafage[0] ?? { broad: 0, clinging: 0 },
+        season: this.season,
+        waterDistance: Math.min(streamDist, this.pondDistance),
+        tentDistance: this.camp.tentDistance(px, pz),
+        inTent: this.asleep,
+        snow: this.weather.snowCover(this.player.position.y, this.yearPhase),
+      },
     });
     this.updateVoices(dt, streamDist);
 

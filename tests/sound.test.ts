@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest';
 import faunaData from '../src/data/fauna.json';
 import type { FaunaRecord } from '../src/nature/types';
 import { composeCue, CUES, type CueName } from '../src/sound/Cues';
-import { brookMix, LAYERS, type Layer } from '../src/sound/Brook';
+import { brookMix, LAYERS, stretchMix, type Layer } from '../src/sound/Brook';
+import { FALLS_LAYERS, fallsMix, fallsSamples } from '../src/sound/Falls';
 import { leafMix } from '../src/sound/Leaves';
+import { RAIN_SURFACES, rainLands, rainMix, rainSamples, type RainPlace } from '../src/sound/Rain';
 import { leafageOf } from '../src/nature/Leafage';
 import { createValley } from '../src/nature/StreamLine';
 import { hear } from '../src/nature/Reach';
@@ -207,11 +209,11 @@ describe('the brook', () => {
     land.flow = 0.25;
     land.rise = riseFor(land.flow);
     const at = (x: number, z: number, built: Array<[number, number]> = []) => hear(brook, land, x, z, built);
-    const loud = (h: ReturnType<typeof at>) => h.reduce((s, v) => s + v.share * v.loud, 0);
+    const loud = (h: ReturnType<typeof at>) => Math.sqrt(h.reduce((s, v) => s + v.share * Object.values(stretchMix(v.flow, v.depth, v.broken)).reduce((a, g) => a + g * g, 0), 0));
     const moving = brook.points.filter(([, z]) => Math.abs(z) < 100).map(([x, z]) => ({ x, z, loud: loud(at(x, z)) })).sort((a, b) => a.loud - b.loud);
     const [pool, riffle] = [moving[0], moving[moving.length - 1]];
-    expect(riffle.loud).toBeGreaterThan(pool.loud * 1.4);
-    expect(loud(at(pool.x, pool.z, [[pool.x, pool.z]]))).toBeGreaterThan(pool.loud * 1.1);
+    expect(riffle.loud).toBeGreaterThan(pool.loud * 3);
+    expect(loud(at(pool.x, pool.z, [[pool.x, pool.z]]))).toBeGreaterThan(pool.loud * 1.5);
     expect(at(pool.x + 20, pool.z).reduce((s, v) => s + v.share * v.dx, 0)).toBeLessThan(-5);
     expect(at(pool.x, pool.z).reduce((s, v) => s + v.share, 0)).toBeCloseTo(1);
   });
@@ -222,6 +224,60 @@ describe('the brook', () => {
       const jumps = d.slice(1).map((v, i) => Math.abs(v - d[i]));
       expect(Math.abs(d[0] - d[d.length - 1])).toBeLessThanOrEqual(jumps.reduce((m, v) => Math.max(m, v), 0));
     }
+  }, PATIENCE);
+});
+
+const power = (gains: readonly number[]) => gains.reduce((s, g) => s + g * g, 0);
+
+describe('the falls', () => {
+  it('grow with the brook, and lose their spray long before their roar', () => {
+    const total = (full: number, away: number) => power(Object.values(fallsMix(full, away)));
+    expect(total(1, 5)).toBeGreaterThan(total(0.12, 5) * 4);
+    const [near, far] = [fallsMix(0.5, 4), fallsMix(0.5, 90)];
+    expect(far.roar / near.roar).toBeGreaterThan((far.fizz / near.fizz) * 5);
+    expect(total(0.5, 380)).toBeLessThan(1e-4);
+  });
+
+  it.each(FALLS_LAYERS)('loop %s without a seam', (layer) => {
+    for (const d of fallsSamples(RATE, layer)) {
+      let most = 0;
+      for (let i = 1; i < d.length; i++) most = Math.max(most, Math.abs(d[i] - d[i - 1]));
+      expect(d.every((v) => Math.abs(v) < 1)).toBe(true);
+      expect(Math.abs(d[0] - d[d.length - 1])).toBeLessThanOrEqual(most);
+    }
+  }, PATIENCE);
+});
+
+describe('rain', () => {
+  const open: RainPlace = { canopy: 0, leafage: { broad: 0, clinging: 0 }, season: 'summer', waterDistance: 200, tentDistance: 200, inTent: false, snow: 0 };
+  const wood: Partial<RainPlace> = { canopy: 0.9, leafage: { broad: 1, clinging: 0.1 } };
+  const most = (change: Partial<RainPlace>) => Object.entries(rainLands({ ...open, ...change })).sort((a, b) => b[1] - a[1])[0][0];
+
+  it('sounds like what it lands on', () => {
+    expect(most({})).toBe('rainOnGround');
+    expect(most(wood)).toBe('rainOnLeaves');
+    expect(most({ ...wood, season: 'winter' })).toBe('rainOnGround');
+    expect(most({ waterDistance: 1 })).toBe('rainOnWater');
+    expect(most({ ...wood, tentDistance: 0.5 })).toBe('rainOnTent');
+    expect(rainLands({ ...open, ...wood, inTent: true }).rainOnTent).toBe(1);
+    for (const p of [open, { ...open, ...wood, waterDistance: 2, tentDistance: 1 }]) expect(Object.values(rainLands(p)).reduce((a, b) => a + b)).toBeCloseTo(1);
+  });
+
+  it('is single drops in a drizzle, drops run together in a downpour, and nothing when it is dry', () => {
+    const [few, many] = rainMix(0.08, open).on.rainOnGround;
+    expect(many).toBe(0);
+    expect(few).toBeGreaterThan(0.1);
+    const pour = rainMix(1, open);
+    expect(power(pour.on.rainOnGround)).toBeGreaterThan(power(rainMix(0.43, open).on.rainOnGround) * 3);
+    const dry = rainMix(0, open);
+    expect(power([dry.far, ...Object.values(dry.on).flat()])).toBe(0);
+  });
+
+  it('is pitched by what it strikes: low on canvas, high on water', () => {
+    const turns = (d: Float32Array) => d.reduce((n, v, i) => n + (i && v * d[i - 1] < 0 ? 1 : 0), 0) / d.length;
+    const pitchOf = Object.fromEntries(RAIN_SURFACES.map((s) => [s, turns(rainSamples(RATE, s)[1][0])]));
+    expect(pitchOf.rainOnTent).toBeLessThan(pitchOf.rainOnGround);
+    expect(pitchOf.rainOnGround).toBeLessThan(pitchOf.rainOnLeaves);
   }, PATIENCE);
 });
 

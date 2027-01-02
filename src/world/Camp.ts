@@ -169,6 +169,16 @@ export class Camp {
     return tent < home ? { at: 'tent', distance: tent } : { at: 'station', distance: home };
   }
 
+  /** Metres to the nearest canvas. */
+  tentDistance(x: number, z: number): number {
+    const home = Math.hypot(x - this.station.x + 3.1, z - this.station.z + 2.5) - 1.6;
+    if (!this.spot) return Math.max(0, home);
+    const c = Math.cos(this.spot.yaw);
+    const s = Math.sin(this.spot.yaw);
+    const own = Math.hypot(x - this.spot.x - TENT.x * c - TENT.z * s, z - this.spot.z + TENT.x * s - TENT.z * c) - 0.9;
+    return Math.max(0, Math.min(home, own));
+  }
+
   /** Metres to the nearest crackling fire. */
   fireDistance(x: number, z: number): number {
     const home = Math.hypot(x - this.station.x, z - this.station.z);

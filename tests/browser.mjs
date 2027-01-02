@@ -149,6 +149,8 @@ export async function launch() {
     browser,
     [
       '--headless=new',
+      // Headless browsers still play through the speakers. Sound can be measured inside the page all the same.
+      '--mute-audio',
       `--remote-debugging-port=${CDP_PORT}`,
       `--user-data-dir=${profileDir}`,
       '--no-first-run',

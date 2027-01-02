@@ -1,7 +1,9 @@
 import { LAYERS, layerSamples, type Layer } from './Brook';
+import { FALLS_LAYERS, fallsSamples, type FallsLayer } from './Falls';
 import { leafSamples, type LeafKind } from './Leaves';
+import { farRain, RAIN_SURFACES, rainSamples, type RainSurface } from './Rain';
 
-export type LoopId = Layer | LeafKind;
+export type LoopId = Layer | LeafKind | FallsLayer | RainSurface | 'farRain';
 /** Left and right samples of one loop. */
 export type Ears = [Float32Array<ArrayBuffer>, Float32Array<ArrayBuffer>];
 export interface LoopOrder {
@@ -13,9 +15,13 @@ export interface LoopMade {
   loops: Ears[];
 }
 
-/** One loop for a layer of the brook; a few leaves and a whole crown for a kind of leaf. */
+/** One loop for a layer of water; a few and a great many for leaves and for raindrops. */
 export function samplesOf(id: LoopId, rate: number): Ears[] {
-  return id in LAYERS ? [layerSamples(rate, id as Layer)] : leafSamples(rate, id as LeafKind);
+  if (id === 'farRain') return [farRain(rate)];
+  if (id in LAYERS) return [layerSamples(rate, id as Layer)];
+  if ((FALLS_LAYERS as string[]).includes(id)) return [fallsSamples(rate, id as FallsLayer)];
+  if ((RAIN_SURFACES as string[]).includes(id)) return rainSamples(rate, id as RainSurface);
+  return leafSamples(rate, id as LeafKind);
 }
 
 /** Makes loops on a thread of their own, as they take seconds and the game must go on being drawn. Offline they are made at once. */

@@ -1,5 +1,5 @@
 // Draws labelled spectrograms of every synthesised voice into contact sheets, to be checked by eye against
-// published sonograms. Usage: node tests/sound-sheet.mjs [--only=veery,moose] [--kinds=engine,birds,calls,cues,distance,ambience,brook]
+// published sonograms. Usage: node tests/sound-sheet.mjs [--only=veery,moose] [--kinds=engine,birds,calls,cues,distance,ambience,brook,falls,rain]
 // [--out=dir] [--no-build]. Sheets go to dist/sound-sheets unless told otherwise.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -8,7 +8,7 @@ import { cleanup, launch, waitFor } from './browser.mjs';
 
 const flag = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
 const only = flag('only', '').split(',').filter(Boolean);
-const kinds = flag('kinds', only.length ? 'calls' : 'engine,birds,calls,cues,distance,ambience,brook').split(',');
+const kinds = flag('kinds', only.length ? 'calls' : 'engine,birds,calls,cues,distance,ambience,brook,falls,rain').split(',');
 const out = resolve(flag('out', 'dist/sound-sheets'));
 const PER_SHEET = 6;
 

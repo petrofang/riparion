@@ -17,6 +17,8 @@
             : kind === 'cues' ? await render.cueClips()
             : kind === 'distance' ? await render.distanceClips()
             : kind === 'brook' ? await render.brookClips()
+            : kind === 'falls' ? await render.fallsClips()
+            : kind === 'rain' ? await render.rainClips()
             : await render.ambienceClips();
           const canvas = kind === 'calls' ? render.drawSheet(clips, 2, 720, 190)
             : kind === 'distance' ? render.drawSheet(clips, 2, 720, 260, true)

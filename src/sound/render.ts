@@ -7,7 +7,9 @@ import type { FaunaRecord, HabitatId } from '../nature/types';
 import { Ambience, type AmbienceState } from './Ambience';
 import { brookMix, LAYERS, type Layer } from './Brook';
 import { CallSynth } from './CallSynth';
-import { makeLoops } from './loops';
+import { FALLS_LAYERS, fallsAir, fallsMix } from './Falls';
+import { makeLoops, type LoopId } from './loops';
+import { RAIN_SURFACES, rainMix, type RainPlace } from './Rain';
 import { CUES, Cues, type CueName } from './Cues';
 import { compose, VOICES } from './voices';
 import { scoreDuration } from './Score';
@@ -84,6 +86,42 @@ export async function brookClips(): Promise<Clip[]> {
     });
     return { title: `brook, ${title}`, note: `flow ${flow}, depth ${depth}`, buffer: await ctx.startRendering(), top: 9000 };
   }));
+}
+
+/** Loops played together at set levels. */
+async function blend(levels: ReadonlyArray<readonly [id: LoopId, ...gains: number[]]>, air = 20000): Promise<AudioBuffer> {
+  const ctx = new OfflineAudioContext(2, 9 * RATE, RATE);
+  const dull = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: air, Q: 0 });
+  dull.connect(ctx.destination);
+  makeLoops(ctx, levels.map(([id]) => id), (id, buffers) => buffers.forEach((buffer, i) => {
+    const source = new AudioBufferSourceNode(ctx, { buffer, loop: true });
+    source.connect(new GainNode(ctx, { gain: levels.find((l) => l[0] === id)![i + 1] as number })).connect(dull);
+    source.start();
+  }));
+  return ctx.startRendering();
+}
+
+/** The falls near and far, at low water and high. */
+export async function fallsClips(): Promise<Clip[]> {
+  const places: Array<[string, number, number]> = [['August, 5 m', 0.12, 5], ['usual flow, 5 m', 0.49, 5], ['usual flow, 30 m', 0.49, 30], ['usual flow, 90 m', 0.49, 90], ['after heavy rain, 5 m', 1, 5], ['after heavy rain, 90 m', 1, 90]];
+  return Promise.all(places.map(async ([title, full, away]) => {
+    const mix = fallsMix(full, away);
+    return { title: `falls, ${title}`, note: '', top: 9000, buffer: await blend(FALLS_LAYERS.map((id) => [id, mix[id]] as const), fallsAir(away)) };
+  }));
+}
+
+/** Rain of three strengths on what it may land on. */
+export async function rainClips(): Promise<Clip[]> {
+  const open: RainPlace = { canopy: 0, leafage: { broad: 0, clinging: 0 }, season: 'summer', waterDistance: 99, tentDistance: 99, inTent: false, snow: 0 };
+  const places: Array<[string, Partial<RainPlace>]> = [['in the open', {}], ['under maples', { canopy: 0.9, leafage: { broad: 1, clinging: 0 } }], ['by the brook', { waterDistance: 1 }], ['in the tent', { inTent: true }]];
+  const clips: Clip[] = [];
+  for (const [title, change] of places) {
+    for (const [name, rain] of [['drizzle', 0.08], ['rain', 0.43], ['heavy rain', 1]] as const) {
+      const mix = rainMix(rain, { ...open, ...change });
+      clips.push({ title: `${name} ${title}`, note: '', top: 9000, buffer: await blend([...RAIN_SURFACES.map((id) => [id, ...mix.on[id]] as const), ['farRain', mix.far]]) });
+    }
+  }
+  return clips;
 }
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -187,7 +225,7 @@ export async function birdClearance(): Promise<Array<[title: string, usual: numb
     ['brown leaves, breeze', { season: 'autumn' }], ['brown leaves, windy', { season: 'autumn', wind: 1.8 }], ['winter beech, breeze', { season: 'winter' }],
     ['spruce, breeze', { habitat: 'spruce_fir', elevation: 0.6 }], ['spruce, windy', { habitat: 'spruce_fir', elevation: 0.6, wind: 1.8 }],
   ] as Array<[string, Partial<AmbienceState>]>) rows.push(await clear(title, await renderAmbience(14, { ...base, ...change }), 4));
-  for (const clip of await brookClips()) rows.push(await clear(clip.title, clip.buffer));
+  for (const clip of [...(await brookClips()), ...(await fallsClips()), ...(await rainClips())]) rows.push(await clear(clip.title, clip.buffer));
   return rows;
 }
 

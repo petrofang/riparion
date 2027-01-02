@@ -1,7 +1,7 @@
 import { Rng } from '../sim/Rng';
 import type { Ears } from './loops';
 
-type Roll = () => number;
+export type Roll = () => number;
 /** One octave of water: centre (Hz), level (dB), and how unevenly it splashes. */
 type Band = readonly [hz: number, db: number, busy: number];
 type Spot = readonly [pan: number, gain: number];
@@ -11,11 +11,11 @@ const TAU = Math.PI * 2;
 const STEP = 64;
 const GLIDE = 16;
 /** Loudness every layer is brought to, so that the mix alone sets the balance. */
-const LEVEL = 0.045;
+export const LEVEL = 0.045;
 /** Share of babble to splash in low water, chosen by ear. */
 const ROUNDNESS = 0.62;
 
-const roll = (seed: number): Roll => {
+export const roll = (seed: number): Roll => {
   const rng = new Rng(seed);
   return () => rng.next();
 };
@@ -39,7 +39,7 @@ function splashes(r: Roll, rate: number, steps: number, busy: number, quick: num
 }
 
 /** Broken water heard from a few spots along the bank. Each octave splashes partly on its own, which is what stops it being hiss. */
-function water(rate: number, seconds: number, seed: number, bands: readonly Band[], quick: number, spots: readonly Spot[]): Ears {
+export function water(rate: number, seconds: number, seed: number, bands: readonly Band[], quick: number, spots: readonly Spot[]): Ears {
   const r = roll(seed);
   const n = Math.floor(seconds * rate);
   const fade = Math.floor(rate * 0.8);
@@ -85,7 +85,7 @@ function water(rate: number, seconds: number, seed: number, bands: readonly Band
 }
 
 /** An air bubble closing in water: a ringing note that rises as it nears the surface. */
-function bubble(out: Ears, rate: number, at: number, hz: number, gain: number, pan: number, rise: number): void {
+export function bubble(out: Ears, rate: number, at: number, hz: number, gain: number, pan: number, rise: number): void {
   const n = out[0].length;
   const radius = 3 / hz;
   const damping = 0.13 / radius + 0.0072 * radius ** -1.5;
@@ -226,9 +226,10 @@ function pool(rate: number): Ears {
 export const LAYERS = { riffle, babble, run, pool } as const;
 export type Layer = keyof typeof LAYERS;
 
-/** One layer, brought to the common loudness. Deep notes count for less, as they do to the ear. */
-export function layerSamples(rate: number, layer: Layer): Ears {
-  const sound = LAYERS[layer](rate);
+export const layerSamples = (rate: number, layer: Layer): Ears => even(LAYERS[layer](rate), rate);
+
+/** Brings a sound to the common loudness. Deep notes count for less, as they do to the ear. */
+export function even(sound: Ears, rate: number): Ears {
   const k = 1 - Math.exp((-TAU * 500) / rate);
   let low = 0;
   let energy = 0;
@@ -254,5 +255,16 @@ export function brookMix(flow: number, depth: number): Record<Layer, number> {
     riffle: (1.7 * flow ** 1.25 + 0.6 * (1 - ROUNDNESS) * low * wet) * (0.1 + 0.9 * shallow ** 1.1),
     run: 1.9 * flow ** 1.6 * (0.3 + 0.7 * depth),
     pool: 0.55 * Math.sqrt(depth) * Math.max(0, 1 - flow) ** 0.8 * (0.4 + flow),
+  };
+}
+
+/** The mix for one stretch of water, given how broken it is (0–1): a riffle splashes and chatters, and a pool keeps its murmur to itself. */
+export function stretchMix(flow: number, depth: number, broken: number): Record<Layer, number> {
+  const mix = brookMix(flow, depth);
+  return {
+    babble: mix.babble * (0.22 + 0.95 * broken ** 0.7),
+    riffle: mix.riffle * (0.06 + 1.3 * broken ** 1.3),
+    run: mix.run * (0.35 + 0.65 * broken),
+    pool: mix.pool * (1 - 0.6 * broken),
   };
 }

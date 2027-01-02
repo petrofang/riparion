@@ -920,13 +920,14 @@ export class HudController {
       const quality = this.scene.sleep(nights);
       for (const line of this.tent.morning(quality)) this.toast(line, 'morning', { group: 'morning' });
       this.tutorial.notify('sleep');
-    });
+    }, false, true);
   }
 
   /** Fades out, lets time pass, and fades back in. */
-  private pass(change: () => void, brief = false): void {
+  private pass(change: () => void, brief = false, inBed = false): void {
     if (this.sleeping) return;
     this.sleeping = true;
+    this.scene.asleep = inBed;
     this.el.fade.classList.toggle('brief', brief);
     this.el.fade.classList.add('on');
     setTimeout(() => {
@@ -935,6 +936,7 @@ export class HudController {
       setTimeout(() => {
         this.el.fade.classList.remove('on');
         this.sleeping = false;
+        this.scene.asleep = false;
       }, brief ? 250 : 700);
     }, brief ? 480 : 1300);
   }

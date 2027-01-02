@@ -2,7 +2,7 @@ import { Rng } from '../sim/Rng';
 import type { Ears } from './loops';
 
 /** How one kind of leaf brushes its neighbours. */
-interface Brush {
+export interface Brush {
   /** How gently a brush begins, and how long it takes to fade (ms). */
   attack: number;
   decay: number;
@@ -26,7 +26,7 @@ const LEVEL = 0.034;
 const CROWD = 26;
 const STRIPS = 9;
 
-function brushes(rate: number, seconds: number, seed: number, o: Brush, perSecond: number): Ears {
+export function brushes(rate: number, seconds: number, seed: number, o: Omit<Brush, 'leaves'>, perSecond: number): Ears {
   const rng = new Rng(seed);
   const r = () => rng.next();
   const n = Math.floor(rate * seconds);

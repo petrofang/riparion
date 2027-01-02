@@ -1,6 +1,8 @@
-import { brookMix, LAYERS, type Layer } from '../sound/Brook';
+import { stretchMix, LAYERS, type Layer } from '../sound/Brook';
 import type { Heard } from '../nature/Reach';
-import { makeLoops } from '../sound/loops';
+import { FALLS_LAYERS, FALLS_RANGE, fallsAir, fallsMix, type FallsLayer } from '../sound/Falls';
+import { makeLoops, type LoopId } from '../sound/loops';
+import { RAIN_SURFACES, rainMix, type RainPlace, type RainSurface } from '../sound/Rain';
 
 /** Everything the soundscape needs to know about the listener's surroundings each frame. */
 export interface SoundParams {
@@ -11,12 +13,17 @@ export interface SoundParams {
   brook: readonly Heard[];
   /** Which way the listener's right hand lies (x, z). */
   right: readonly [number, number];
-  /** Metres to the headwater falls. */
+  /** How full the brook is, 0–1. */
+  full: number;
+  /** Metres to the headwater falls, and where they lie (m). */
   fallsDist: number;
+  falls: readonly [dx: number, dz: number];
   /** Metres to the campfire. */
   campDist: number;
   /** Rain, 0–1. */
   storm: number;
+  /** What the rain lands on round about. */
+  place: RainPlace;
 }
 
 /** Loudness of the brook against everything else. */
@@ -36,9 +43,14 @@ export class Soundscape {
   private readonly brook = {} as Record<Layer, GainNode>;
   private brookAir!: BiquadFilterNode;
   private brookSide!: StereoPannerNode;
-  private falls!: GainNode;
-  private rain!: GainNode;
-  private rainTone!: BiquadFilterNode;
+  private readonly falls = {} as Record<FallsLayer, GainNode>;
+  private fallsAir!: BiquadFilterNode;
+  private fallsSide!: StereoPannerNode;
+  /** Single drops, and drops that run together, on each surface. */
+  private readonly rain = {} as Record<RainSurface, [few: GainNode, many: GainNode]>;
+  private farRain!: GainNode;
+  /** Loops that have been asked for. Those of the falls and the rain wait until they are wanted. */
+  private readonly asked = new Set<LoopId>();
   private crackleTimer = 0;
   private volume = 0.8;
 
@@ -76,49 +88,48 @@ export class Soundscape {
       data[i] = (b0 + b1 + b2 + w * 0.1848) * 0.2;
     }
 
-    const bed = (filterType: BiquadFilterType, freq: number, q: number) => {
-      const src = ctx.createBufferSource();
-      src.buffer = this.noise;
-      src.loop = true;
-      src.playbackRate.value = 0.8 + Math.random() * 0.4;
-      const f = ctx.createBiquadFilter();
-      f.type = filterType;
-      f.frequency.value = freq;
-      f.Q.value = q;
+    const silent = (to: AudioNode) => {
       const g = ctx.createGain();
       g.gain.value = 0;
-      src.connect(f).connect(g).connect(this.master);
-      src.start(0, Math.random() * 3);
-      return { gain: g, filter: f };
+      g.connect(to);
+      return g;
     };
-    this.brookAir = ctx.createBiquadFilter();
-    this.brookAir.type = 'lowpass';
-    this.brookAir.Q.value = 0;
-    this.brookSide = ctx.createStereoPanner();
-    this.brookAir.connect(this.brookSide).connect(this.master);
+    /** Air that dulls a sound with distance, and the side it comes from. */
+    const placed = (): [BiquadFilterNode, StereoPannerNode] => {
+      const air = ctx.createBiquadFilter();
+      air.type = 'lowpass';
+      air.Q.value = 0;
+      const side = ctx.createStereoPanner();
+      air.connect(side).connect(this.master);
+      return [air, side];
+    };
+    [this.brookAir, this.brookSide] = placed();
+    [this.fallsAir, this.fallsSide] = placed();
     const layers = Object.keys(LAYERS) as Layer[];
-    for (const layer of layers) {
-      this.brook[layer] = ctx.createGain();
-      this.brook[layer].gain.value = 0;
-      this.brook[layer].connect(this.brookAir);
-    }
-    makeLoops(ctx, layers, (id, [buffer]) => {
-      const level = this.brook[id as Layer];
-      const source = ctx.createBufferSource();
-      source.buffer = buffer;
-      source.loop = true;
-      source.connect(level);
-      // The next update brings it up from silence.
-      level.gain.cancelScheduledValues(0);
-      level.gain.setValueAtTime(0, ctx.currentTime);
-      source.start(0, Math.random() * buffer.duration);
-    });
-    this.falls = bed('lowpass', 900, 0.3).gain;
-    const rain = bed('highpass', 1800, 0.3);
-    this.rain = rain.gain;
-    this.rainTone = rain.filter;
+    for (const layer of layers) this.brook[layer] = silent(this.brookAir);
+    for (const layer of FALLS_LAYERS) this.falls[layer] = silent(this.fallsAir);
+    for (const surface of RAIN_SURFACES) this.rain[surface] = [silent(this.master), silent(this.master)];
+    this.farRain = silent(this.master);
+    this.ask(layers, (id) => [this.brook[id]]);
 
     this.onStart?.(ctx, this.master);
+  }
+
+  /** Has loops made, once, and sets them going in silence. The next update brings them up. */
+  private ask<T extends LoopId>(ids: readonly T[], levels: (id: T) => readonly GainNode[]): void {
+    const wanted = ids.filter((id) => !this.asked.has(id));
+    if (!wanted.length) return;
+    const ctx = this.ctx!;
+    for (const id of wanted) this.asked.add(id);
+    makeLoops(ctx, wanted, (id, buffers) => levels(id as T).forEach((level, i) => {
+      const source = ctx.createBufferSource();
+      source.buffer = buffers[i];
+      source.loop = true;
+      source.connect(level);
+      level.gain.cancelScheduledValues(0);
+      level.gain.setValueAtTime(0, ctx.currentTime);
+      source.start(0, Math.random() * buffers[i].duration);
+    }));
   }
 
   setVolume(v: number): void {
@@ -142,19 +153,21 @@ export class Soundscape {
     let side = 0;
     let all = 0;
     for (const h of p.brook) {
-      const mix = brookMix(h.flow, h.depth);
-      for (const layer of Object.keys(mix) as Layer[]) power[layer] += h.share * (mix[layer] * h.loud) ** 2;
-      const said = h.share * h.loud ** 2;
+      const mix = stretchMix(h.flow, h.depth, h.broken);
+      let said = 0;
+      for (const layer of Object.keys(mix) as Layer[]) {
+        const p = h.share * mix[layer] ** 2;
+        power[layer] += p;
+        said += p;
+      }
       side += (said * (h.dx * p.right[0] + h.dz * p.right[1])) / Math.max(4, Math.hypot(h.dx, h.dz));
       all += said;
     }
     for (const layer of Object.keys(power) as Layer[]) this.ramp(this.brook[layer], BROOK_LEVEL * near * Math.sqrt(power[layer]));
     if (all) this.brookSide.pan.setTargetAtTime((0.75 * side) / all, ctx.currentTime, 0.15);
     this.brookAir.frequency.setTargetAtTime(2200 + 14000 * Math.exp(-Math.max(0, p.streamDist - 2) / 12), ctx.currentTime, 0.4);
-    this.ramp(this.falls, Math.exp(-p.fallsDist / 35) * 0.9, 0.6);
-    // Drizzle is a whisper; a downpour has weight under it.
-    this.ramp(this.rain, p.storm > 0.01 ? 0.03 + 0.42 * p.storm ** 1.2 : 0, 1.2);
-    this.rainTone.frequency.setTargetAtTime(2900 - 2100 * Math.min(1, p.storm), ctx.currentTime, 1.5);
+    this.hearFalls(p);
+    this.hearRain(p);
     if (p.campDist < 15) {
       this.crackleTimer -= p.dt * 9;
       if (this.crackleTimer <= 0) {
@@ -162,6 +175,30 @@ export class Soundscape {
         this.click(Math.exp(-p.campDist / 4) * 0.25);
       }
     }
+  }
+
+  private hearFalls(p: SoundParams): void {
+    const inEarshot = p.fallsDist < FALLS_RANGE;
+    if (inEarshot) this.ask(FALLS_LAYERS, (id) => [this.falls[id]]);
+    else if (!this.asked.has('roar')) return;
+    const mix = fallsMix(p.full, p.fallsDist);
+    for (const layer of FALLS_LAYERS) this.ramp(this.falls[layer], inEarshot ? mix[layer] : 0, 0.6);
+    const now = this.ctx!.currentTime;
+    this.fallsAir.frequency.setTargetAtTime(fallsAir(p.fallsDist), now, 0.4);
+    // Close to, they fill both ears.
+    const [dx, dz] = p.falls;
+    this.fallsSide.pan.setTargetAtTime((0.7 * (dx * p.right[0] + dz * p.right[1])) / Math.max(10, Math.hypot(dx, dz)), now, 0.15);
+  }
+
+  private hearRain(p: SoundParams): void {
+    const raining = p.storm > 0.01;
+    if (raining) {
+      // What is underfoot and overhead first, as that is what is heard.
+      this.ask(['rainOnLeaves', 'rainOnGround', 'farRain', 'rainOnWater', 'rainOnTent'], (id) => (id === 'farRain' ? [this.farRain] : this.rain[id]));
+    } else if (!this.asked.has('farRain')) return;
+    const mix = rainMix(raining ? p.storm : 0, p.place);
+    for (const surface of RAIN_SURFACES) this.rain[surface].forEach((level, i) => this.ramp(level, mix.on[surface][i], 0.5));
+    this.ramp(this.farRain, mix.far, 1.2);
   }
 
   private envelope(peak: number, attack: number, release: number, pan = 0): GainNode {
