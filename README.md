@@ -22,7 +22,7 @@ npm run dev        # http://localhost:5173 (headphones recommended)
 
 ### Publishing
 
-Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/pages.yml`. The build uses relative addresses, so `dist/` works from any folder on any web host. After a build, `node tests/hosted.mjs` checks it the way a host serves it, with and without WebGPU; give it an address to check a published copy. The same workflow unpacks the 0.1.0 release file into `/v1/`. Both copies share one save, because browsers keep saves by site, so a change to the save format must use new storage names. The typefaces that stand in for Georgia and the two handwritings, and the one on the signs, are open; their licences are in `public/THIRD-PARTY.txt`.
+Every push to `main` is tested, built and published to GitHub Pages by `.github/workflows/pages.yml`. The build uses relative addresses, so `dist/` works from any folder on any web host. After a build, `node tests/hosted.mjs` checks it the way a host serves it, with and without WebGPU; give it an address to check a published copy. The same workflow unpacks the 0.1.0 release file into `/v1/`. It also builds the `next` branch into `/next/`, a preview that keeps its saves under its own names. Both copies share one save, because browsers keep saves by site, so a change to the save format must use new storage names. The typefaces that stand in for Georgia and the two handwritings, and the one on the signs, are open; their licences are in `public/THIRD-PARTY.txt`.
 
 ## Playing
 
