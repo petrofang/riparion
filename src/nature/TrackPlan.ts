@@ -7,6 +7,7 @@ import { Rng } from '../sim/Rng';
 import { SEASON_LENGTH, YEAR_LENGTH, seasonOf } from '../sim/Seasons';
 import type { Season } from '../sim/Types';
 import { gaitOf, layPrints, type GaitId, type RoutePoint, type StampId } from './Gait';
+import { EAST_LAND } from './EastFork';
 import { WORLD_HALF, type Land } from './Land';
 import { clamp01, rnd } from './noise';
 import { footingAt, printDepth, snowDepthAt, wetAt, type Footing, type Substrate, type TrackMoment, type TrackWorld } from './TrackGround';
@@ -178,13 +179,15 @@ export class TrackPlanner {
     };
     const cell = 26;
     const n = Math.floor((WORLD_HALF - 20) / cell);
-    for (let j = -n; j <= n; j++) {
-      for (let i = -n; i <= n; i++) {
-        const s = add((i + (rnd(i * 3.3 + j * 7.7) - 0.5) * 0.8) * cell, (j + (rnd(i * 5.9 - j * 2.1) - 0.5) * 0.8) * cell);
-        if (!s || world.streamDistance(s.x, s.z) > cell) continue;
-        const b = streamside(world, s, cell * 1.5);
-        if (b && !wetAt(world, b.x, b.z)) this.banks.push(b);
-      }
+    // East of the valley the count goes on, so that nothing in the valley is told differently for it.
+    const grid: Array<[number, number]> = [];
+    for (let j = -n; j <= n; j++) for (let i = -n; i <= n; i++) grid.push([i, j]);
+    for (let j = Math.ceil((EAST_LAND.z0 + 60) / cell); j * cell < EAST_LAND.z1 - 60; j++) for (let i = Math.ceil((EAST_LAND.x0 + 20) / cell); i * cell < EAST_LAND.x1 - 60; i++) grid.push([i, j]);
+    for (const [i, j] of grid) {
+      const s = add((i + (rnd(i * 3.3 + j * 7.7) - 0.5) * 0.8) * cell, (j + (rnd(i * 5.9 - j * 2.1) - 0.5) * 0.8) * cell);
+      if (!s || world.streamDistance(s.x, s.z) > cell) continue;
+      const b = streamside(world, s, cell * 1.5);
+      if (b && !wetAt(world, b.x, b.z)) this.banks.push(b);
     }
     // The places players are drawn to should have a little more to read.
     for (const p of land.places) for (let i = 0; i < 3; i++) add(p.x + 9 - i * 12, p.z + 7 + i * 9);

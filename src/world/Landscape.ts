@@ -3,6 +3,7 @@ import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometr
 import { TreeIndex, planForest, type Clearing } from '../nature/ForestPlan';
 import { Tops } from '../nature/Scramble';
 import { edgeWoods } from '../nature/EdgeWoods';
+import { EAST_LAND } from '../nature/EastFork';
 import { Horizon } from '../nature/Horizon';
 import type { Forest, GrownTree } from '../nature/Forest';
 import type { TrailNetwork } from '../nature/Trails';
@@ -24,6 +25,9 @@ import type { ViewDetail } from './ViewDetail';
 /** Height (m) of a full-grown tree of each kind, as drawn. */
 export const SPECIES_HEIGHT = new Map(RENDER_TREES.map((r) => [r.id, r.form.height]));
 const ROCKS = 700;
+/** The same for the East Fork's ground, and how many sites are tried there. */
+const EAST_ROCKS = 320;
+const EAST_SITES = 9500;
 /** Chance that a boulder site is used, by habitat. */
 const BOULDERS: Record<HabitatId, number> = {
   stream: 0, alder_bank: 0.1, meadow: 0, old_field: 0.02, hardwood: 0.05, rich_cove: 0.03, hemlock_ravine: 0.22, oak_ridge: 0.2,
@@ -124,7 +128,7 @@ export class Landscape {
     this.trails = layTrails(new TreeIndex(plan), { x: cx, z: cz });
     const standing = plan.filter((t) => !this.trails.blocks(t.x, t.z, 0.34 * t.scale));
     this.trees = new TreeIndex(standing);
-    const cover = new GroundCover(terrain.land, new CanopyMap(standing, LAND_HALF));
+    const cover = new GroundCover(terrain.land, new CanopyMap(standing, { x0: -LAND_HALF, z0: EAST_LAND.z0, x1: EAST_LAND.x1, z1: LAND_HALF }));
     terrain.setCover(cover);
     this.wild = new WildTerrain(terrain.land, TERRAIN_HALF, cover);
     this.forest = new ForestRenderer(standing, edgeWoods(terrain.land));
@@ -156,9 +160,9 @@ export class Landscape {
 
   private buildRocks(): void {
     const land = this.terrain.land;
-    const meshes = [0, 1, 2].map((k) => makeInstanced(boulderGeometry(k * 4.7), boulderMaterial(), ROCKS));
+    const meshes = [0, 1, 2].map((k) => makeInstanced(boulderGeometry(k * 4.7), boulderMaterial(), ROCKS + EAST_ROCKS));
     const stones = meshes.map((mesh) => {
-      const stone = new THREE.InstancedBufferAttribute(new Float32Array(ROCKS * 2), 2);
+      const stone = new THREE.InstancedBufferAttribute(new Float32Array((ROCKS + EAST_ROCKS) * 2), 2);
       mesh.geometry.setAttribute('stone', stone);
       return stone;
     });
@@ -170,9 +174,10 @@ export class Landscape {
     const c = new THREE.Color();
     const up = new THREE.Vector3(0, 1, 0);
     const nrm = new THREE.Vector3();
-    for (let i = 0; i < 24000; i++) {
-      const wx = (rnd(i * 3.7) - 0.5) * LAND_HALF * 1.95;
-      const wz = (rnd(i * 5.3 + 2) - 0.5) * LAND_HALF * 1.95;
+    for (let i = 0; i < 24000 + EAST_SITES; i++) {
+      const east = i >= 24000;
+      const wx = east ? EAST_LAND.x0 + rnd(i * 3.7) * (EAST_LAND.x1 - EAST_LAND.x0) : (rnd(i * 3.7) - 0.5) * LAND_HALF * 1.95;
+      const wz = east ? EAST_LAND.z0 + rnd(i * 5.3 + 2) * (EAST_LAND.z1 - EAST_LAND.z0) : (rnd(i * 5.3 + 2) - 0.5) * LAND_HALF * 1.95;
       const habitat = land.habitatAt(wx, wz);
       const d = this.terrain.distanceToStream(wx, wz);
       const nearBank = d > 2 && d < 8;
@@ -181,7 +186,7 @@ export class Landscape {
       if (rnd(i + 1) > (nearBank ? 0.6 : stony)) continue;
       if (this.clearings.some((k) => (k.x - wx) ** 2 + (k.z - wz) ** 2 < k.radius * k.radius * 0.6)) continue;
       const k = i % 3;
-      if (counts[k] >= ROCKS) continue;
+      if (counts[k] >= (east ? ROCKS + EAST_ROCKS : ROCKS)) continue;
       const s = nearBank ? 0.35 + rnd(i + 2) ** 2 * 1.4 : 0.35 + rnd(i + 2) ** 4 * 3.2;
       if (this.trails.blocks(wx, wz, s * 0.6)) continue;
       // Seat each boulder into the slope: tilt toward the surface normal and bury its lower half.

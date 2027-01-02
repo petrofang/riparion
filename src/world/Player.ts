@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { WORLD_HALF } from '../nature/Land';
+import { walkable } from '../nature/Land';
 import { CLIMB, DROP, STAND, STEP, climbTime, climbing, type Tops } from '../nature/Scramble';
 import type { TerrainMesh } from './TerrainMesh';
 
@@ -213,8 +213,13 @@ export class Player {
 
     if (this.climb) this.climbOn(dt);
     else if (dt > 0 && this.velocity.lengthSq() > 1e-4) {
-      let nx = THREE.MathUtils.clamp(this.position.x + this.velocity.x * dt, -WORLD_HALF, WORLD_HALF);
-      let nz = THREE.MathUtils.clamp(this.position.z + this.velocity.y * dt, -WORLD_HALF, WORLD_HALF);
+      let nx = this.position.x + this.velocity.x * dt;
+      let nz = this.position.z + this.velocity.y * dt;
+      if (!walkable(nx, nz)) {
+        if (walkable(nx, this.position.z)) nz = this.position.z;
+        else if (walkable(this.position.x, nz)) nx = this.position.x;
+        else [nx, nz] = [this.position.x, this.position.z];
+      }
       for (const o of this.obstacles?.(nx, nz) ?? []) {
         const ox = nx - o.x;
         const oz = nz - o.z;

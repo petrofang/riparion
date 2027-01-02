@@ -2,7 +2,8 @@ import * as THREE from 'three/webgpu';
 import { GRID_SIZE, clamp, type WatershedSim } from '../sim/WatershedSim';
 import type { Season, Tile } from '../sim/Types';
 import type { Brook } from '../nature/Brook';
-import type { Land } from '../nature/Land';
+import { eastFork } from '../nature/EastFork';
+import { LAND_HALF, type Land } from '../nature/Land';
 import { createValley } from '../nature/StreamLine';
 import { fbm, smoothstep } from '../nature/noise';
 import { COVERS, COVER_COUNT, gridGround, groundPoint, mixGround, reachCover, streamEdge, type GroundCover, type GroundPoint } from '../nature/GroundCover';
@@ -152,6 +153,13 @@ export class TerrainMesh {
   /** Velocity of the brook (m/s) at a place standing in it. */
   currentAt(wx: number, wz: number): { x: number; z: number } {
     const { brook, land } = this;
+    if (wx > LAND_HALF) {
+      const s = eastFork.beside(wx, wz);
+      if (!s) return { x: 0, z: 0 };
+      // Quick over the steps, slow through the pools.
+      const v = (1.5 - 1.1 * s.pool) * Math.max(0, 1 - (s.distance / (s.half + 0.4)) ** 2) * (0.7 + land.rise);
+      return { x: s.dx * v, z: s.dz * v };
+    }
     const s = brook.at(wx, wz);
     const middle = Math.max(0, 1.4 - 1.2 * (s.across / (s.half + land.rise * 1.6)) ** 2);
     const v = brook.motion(s, land.flow, land.rise, land.stillness(wz)).speed * middle;

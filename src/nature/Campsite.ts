@@ -5,7 +5,7 @@
  */
 import campData from '../data/camp.json';
 import type { Season } from '../sim/Types';
-import { WORLD_HALF, type Land, type WaterBody } from './Land';
+import { walkable, type Land, type WaterBody } from './Land';
 import { clamp01, smoothstep } from './noise';
 import type { HabitatId } from './types';
 
@@ -262,6 +262,6 @@ export interface CampSpot {
 export function readCamp(saved: unknown): CampSpot | null {
   if (typeof saved !== 'object' || saved === null) return null;
   const { x, z, yaw } = saved as Record<string, unknown>;
-  if (typeof x !== 'number' || typeof z !== 'number' || !(Math.abs(x) <= WORLD_HALF) || !(Math.abs(z) <= WORLD_HALF)) return null;
+  if (typeof x !== 'number' || typeof z !== 'number' || !walkable(x, z)) return null;
   return { x, z, yaw: typeof yaw === 'number' && Number.isFinite(yaw) ? yaw : 0 };
 }

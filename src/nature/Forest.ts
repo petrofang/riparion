@@ -120,11 +120,13 @@ function deadChestnuts(land: Land): Snag[] {
   }));
 }
 
-export function loadForest(buffer: ArrayBuffer, land: Land): Forest {
+/** @param part 0 for the valley's own forest; others number their trees apart from it */
+export function loadForest(buffer: ArrayBuffer, land: Land, part = 0): Forest {
+  const own = part * 1_000_003;
   const { year, trees, snags, logs } = decodeForest(buffer);
   return {
     year,
-    trees: trees.map(({ species, x, z, ...rest }, i) => ({ id: STAND_SPECIES[species].id, x, y: land.height(x, z) - ROOT_DEPTH, z, seed: i * 7 + 3, ...rest }))
+    trees: trees.map(({ species, x, z, ...rest }, i) => ({ id: STAND_SPECIES[species].id, x, y: land.height(x, z) - ROOT_DEPTH, z, seed: own + i * 7 + 3, ...rest }))
       // The land may have been reshaped a little since the forest was grown.
       .filter((t) => {
         if (land.waterAt(t.x, t.z) !== null) return false;
@@ -133,8 +135,8 @@ export function loadForest(buffer: ArrayBuffer, land: Land): Forest {
       })
       .map((t) => ({ ...t, scar: scarOf(t, land) })),
     snags: [
-      ...snags.map(({ species, x, z, ...rest }, i) => ({ id: STAND_SPECIES[species].id, x, y: land.height(x, z) - ROOT_DEPTH, z, seed: i * 11 + 5, ...rest })),
-      ...deadChestnuts(land),
+      ...snags.map(({ species, x, z, ...rest }, i) => ({ id: STAND_SPECIES[species].id, x, y: land.height(x, z) - ROOT_DEPTH, z, seed: own + i * 11 + 5, ...rest })),
+      ...(part ? [] : deadChestnuts(land)),
     ],
     logs: logs.map(({ species, x, z, ...rest }) => ({
       id: STAND_SPECIES[species].id,
@@ -145,6 +147,12 @@ export function loadForest(buffer: ArrayBuffer, land: Land): Forest {
       ...rest,
     })),
   };
+}
+
+/** Two forests that grew apart, standing side by side. Clumps of sprouts keep to their own. */
+export function joinForests(a: Forest, b: Forest): Forest {
+  const last = a.trees.reduce((m, t) => Math.max(m, t.sprout), 0);
+  return { year: a.year, trees: [...a.trees, ...b.trees.map((t) => (t.sprout ? { ...t, sprout: t.sprout + last } : t))], snags: [...a.snags, ...b.snags], logs: [...a.logs, ...b.logs] };
 }
 
 export interface RingEvent {

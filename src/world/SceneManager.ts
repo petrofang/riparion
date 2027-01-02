@@ -9,10 +9,10 @@ import { tendStands } from '../nature/EvenStand';
 import { EvidenceField } from './evidence/EvidenceField';
 import { applyEvidenceSeason } from './evidence/EvidenceModels';
 import { FAUNA_RECORDS, FLORA_RECORDS } from '../nature/Expedition';
-import { dayPart } from '../nature/Land';
+import { LAND_HALF, dayPart, type Land } from '../nature/Land';
 import { leafageOf, type Leafage } from '../nature/Leafage';
 import { fullness, hear, type Heard } from '../nature/Reach';
-import { loadForest, nearestLeaner, type GrownTree } from '../nature/Forest';
+import { joinForests, loadForest, nearestLeaner, type Forest, type GrownTree } from '../nature/Forest';
 import { IRON_STRENGTH } from '../nature/Wayfinding';
 import { FaunaDirector, type FaunaContext } from './fauna/FaunaDirector';
 import { Passage } from './fauna/Passage';
@@ -99,14 +99,17 @@ export interface GroundTarget {
 }
 
 /** The forest grown offline by art/grow-forest, or null if it cannot be fetched. */
-async function fetchForest(): Promise<ArrayBuffer | null> {
+async function fetchForest(name = 'forest'): Promise<ArrayBuffer | null> {
   try {
-    const r = await fetch(`${import.meta.env.BASE_URL}data/forest.bin`);
+    const r = await fetch(`${import.meta.env.BASE_URL}data/${name}.bin`);
     return r.ok ? await r.arrayBuffer() : null;
   } catch {
     return null;
   }
 }
+
+/** The valley's forest, and the East Fork's beside it if it came. */
+const withEast = (valley: Forest, buffer: ArrayBuffer | null, land: Land): Forest => (buffer ? joinForests(valley, loadForest(buffer, land, 1)) : valley);
 
 export class SceneManager {
   readonly renderer: THREE.WebGPURenderer;
@@ -216,7 +219,7 @@ export class SceneManager {
   /** Share of the player's usual noise that animals hear; less once they have learned to walk quietly. */
   footfall = 1;
 
-  private constructor(container: HTMLElement, sim: WatershedSim, forest: ArrayBuffer | null) {
+  private constructor(container: HTMLElement, sim: WatershedSim, forest: ArrayBuffer | null, eastern: ArrayBuffer | null = null) {
     this.sim = sim;
     this.container = container;
     this.renderer = new THREE.WebGPURenderer({ antialias: true });
@@ -241,7 +244,7 @@ export class SceneManager {
     this.evidencePlan = evidence;
     this.evidence = new EvidenceField(this.terrain.land, evidence);
     this.evidence.coverAt = (x, z, out, corners) => this.terrain.coverAt(x, z, out) ?? this.landscape.wild.coverAt(x, z, out, corners);
-    this.landscape = new Landscape(this.terrain, evidenceClearings(evidence), forest && tendStands(loadForest(forest, this.terrain.land), this.terrain.land), (trees, station) => layTrails(this.terrain, evidence, trees, station));
+    this.landscape = new Landscape(this.terrain, evidenceClearings(evidence), forest && withEast(tendStands(loadForest(forest, this.terrain.land), this.terrain.land), eastern, this.terrain.land), (trees, station) => layTrails(this.terrain, evidence, trees, station));
     this.camp = new Camp(this.terrain, this.landscape.camp);
     this.camp.onChange = () => {
       this.camp.setConditions(this.siteConditions());
@@ -327,7 +330,8 @@ export class SceneManager {
   static async create(container: HTMLElement, sim: WatershedSim): Promise<SceneManager> {
     // Textures arrive while the world is being built.
     const textures = await beginTextures();
-    const sm = new SceneManager(container, sim, await fetchForest());
+    const [valley, east] = await Promise.all([fetchForest(), fetchForest('forest-east')]);
+    const sm = new SceneManager(container, sim, valley, east);
     await sm.renderer.init();
     const backend = sm.renderer.backend as unknown as { isWebGPUBackend?: boolean };
     sm.backend = backend.isWebGPUBackend ? 'WebGPU' : 'WebGL2';
@@ -883,7 +887,7 @@ export class SceneManager {
     this.hearTimer -= dt;
     if (this.hearTimer <= 0) {
       this.hearTimer = 0.2;
-      this.heard = streamDist < 60 ? hear(this.terrain.brook, this.terrain.land, px, pz, this.water.builtRiffles) : [];
+      this.heard = streamDist < 60 && px <= LAND_HALF ? hear(this.terrain.brook, this.terrain.land, px, pz, this.water.builtRiffles) : [];
     }
     this.sound.update({
       dt,

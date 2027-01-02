@@ -36,24 +36,29 @@ const CELL = 4;
 
 /** Leaf cover overhead, on a coarse grid: a tree drops its litter where its crown hangs. */
 export class CanopyMap {
-  private readonly half: number;
-  private readonly n: number;
+  private readonly x0: number;
+  private readonly z0: number;
+  private readonly w: number;
+  private readonly d: number;
   private readonly data: [Float32Array, Float32Array];
 
-  constructor(trees: Iterable<{ id: string; x: number; z: number; scale: number }>, half: number) {
-    this.half = half;
-    this.n = Math.ceil((half * 2) / CELL) + 1;
-    this.data = [new Float32Array(this.n * this.n), new Float32Array(this.n * this.n)];
+  /** @param over the ground it covers, or the half-width (m) of a square round the middle of the world */
+  constructor(trees: Iterable<{ id: string; x: number; z: number; scale: number }>, over: number | { x0: number; z0: number; x1: number; z1: number }) {
+    const b = typeof over === 'number' ? { x0: -over, z0: -over, x1: over, z1: over } : over;
+    [this.x0, this.z0] = [b.x0, b.z0];
+    this.w = Math.ceil((b.x1 - b.x0) / CELL) + 1;
+    this.d = Math.ceil((b.z1 - b.z0) / CELL) + 1;
+    this.data = [new Float32Array(this.w * this.d), new Float32Array(this.w * this.d)];
     for (const t of trees) {
       const grid = this.data[EVERGREENS.has(t.id) ? 0 : 1];
       const reach = 2.2 + 3.2 * t.scale;
-      const fx = (t.x + half) / CELL;
-      const fz = (t.z + half) / CELL;
+      const fx = (t.x - this.x0) / CELL;
+      const fz = (t.z - this.z0) / CELL;
       const r = reach / CELL;
-      for (let j = Math.max(0, Math.ceil(fz - r)); j <= Math.min(this.n - 1, fz + r); j++) {
-        for (let i = Math.max(0, Math.ceil(fx - r)); i <= Math.min(this.n - 1, fx + r); i++) {
+      for (let j = Math.max(0, Math.ceil(fz - r)); j <= Math.min(this.d - 1, fz + r); j++) {
+        for (let i = Math.max(0, Math.ceil(fx - r)); i <= Math.min(this.w - 1, fx + r); i++) {
           const d = Math.hypot(i - fx, j - fz) / r;
-          if (d < 1) grid[j * this.n + i] += (1 - d * d) * Math.min(1, 0.25 + t.scale);
+          if (d < 1) grid[j * this.w + i] += (1 - d * d) * Math.min(1, 0.25 + t.scale);
         }
       }
     }
@@ -61,12 +66,12 @@ export class CanopyMap {
 
   /** Evergreen and deciduous cover over a point, each 0 – 1. */
   at(x: number, z: number): [number, number] {
-    const fx = Math.min(this.n - 1.001, Math.max(0, (x + this.half) / CELL));
-    const fz = Math.min(this.n - 1.001, Math.max(0, (z + this.half) / CELL));
+    const fx = Math.min(this.w - 1.001, Math.max(0, (x - this.x0) / CELL));
+    const fz = Math.min(this.d - 1.001, Math.max(0, (z - this.z0) / CELL));
     const i = Math.floor(fx);
     const j = Math.floor(fz);
-    const k = j * this.n + i;
-    const read = (g: Float32Array) => clamp01(lerp(lerp(g[k], g[k + 1], fx - i), lerp(g[k + this.n], g[k + this.n + 1], fx - i), fz - j));
+    const k = j * this.w + i;
+    const read = (g: Float32Array) => clamp01(lerp(lerp(g[k], g[k + 1], fx - i), lerp(g[k + this.w], g[k + this.w + 1], fx - i), fz - j));
     return [read(this.data[0]), read(this.data[1])];
   }
 }

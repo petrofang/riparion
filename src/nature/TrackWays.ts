@@ -1,6 +1,6 @@
 /** The ways animals take across the ground: easy slopes, dry feet, along the bank, never quite straight. */
 import type { RoutePoint } from './Gait';
-import { WORLD_HALF } from './Land';
+import { walkable } from './Land';
 import { fbm } from './noise';
 import { wetAt, type TrackWorld } from './TrackGround';
 
@@ -73,7 +73,7 @@ export function followBank(world: TrackWorld, a: RoutePoint, length: number, dow
       x += g[0] * pull;
       z += g[1] * pull;
     }
-    if (Math.abs(x) > WORLD_HALF || Math.abs(z) > WORLD_HALF) break;
+    if (!walkable(x, z)) break;
     if (!wetAt(world, x, z)) out.push({ x, z });
     else if (out.length > 3) break;
     // Along the bank: whichever tangent runs down the valley (+z), or up.

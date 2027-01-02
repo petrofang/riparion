@@ -1,5 +1,5 @@
 import * as THREE from 'three/webgpu';
-import { FINE_GROUND, LAND_HALF, type Land } from '../nature/Land';
+import { FINE_GROUND, GROUNDS, type Land } from '../nature/Land';
 import { lerp } from '../nature/noise';
 import { gridGround, groundPoint, type GroundCover, type GroundPoint } from '../nature/GroundCover';
 import { FarCountry } from './FarCountry';
@@ -35,8 +35,8 @@ export class WildTerrain {
     this.land = land;
     this.cover = cover;
     const material = groundMaterial();
-    for (let z = -LAND_HALF; z < LAND_HALF; z += CHUNK) {
-      for (let x = -LAND_HALF; x < LAND_HALF; x += CHUNK) {
+    for (const ground of GROUNDS) for (let z = ground.z0; z < ground.z1; z += CHUNK) {
+      for (let x = ground.x0; x < ground.x1; x += CHUNK) {
         if (x >= -innerHalf && x < innerHalf && z >= -innerHalf && z < innerHalf) continue;
         const coarse = LEVELS.length - 1;
         const g = this.build(x, z, LEVELS[coarse].step);

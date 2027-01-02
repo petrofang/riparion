@@ -3,15 +3,18 @@
  * distance in every direction; anything whose top stays below that skyline cannot be seen and need not be
  * drawn. Always errs toward "visible". Pure logic.
  */
-import { LAND_HALF, type Land } from './Land';
+import { GROUNDS, type Land } from './Land';
 
 const CELL = 20;
 const AZIMUTHS = 120;
-const STEPS = Math.ceil((LAND_HALF * 2.9) / CELL);
+const X0 = Math.min(...GROUNDS.map((g) => g.x0));
+const Z0 = Math.min(...GROUNDS.map((g) => g.z0));
+const W = Math.floor((Math.max(...GROUNDS.map((g) => g.x1)) - X0) / CELL) + 1;
+const D = Math.floor((Math.max(...GROUNDS.map((g) => g.z1)) - Z0) / CELL) + 1;
+const STEPS = Math.ceil(Math.hypot(W, D));
 const TAU = Math.PI * 2;
 
 export class Horizon {
-  private readonly n = Math.floor((LAND_HALF * 2) / CELL) + 1;
   /** Lowest ground around each grid point, so the skyline is never overestimated. */
   private readonly floor: Float32Array;
   /** Steepest upward slope met so far, per azimuth and distance step. */
@@ -21,17 +24,16 @@ export class Horizon {
   private z = 0;
 
   constructor(land: Land) {
-    const { n } = this;
-    const raw = new Float32Array(n * n);
-    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) raw[j * n + i] = land.height(-LAND_HALF + i * CELL, -LAND_HALF + j * CELL);
-    this.floor = new Float32Array(n * n);
-    for (let j = 0; j < n; j++) {
-      for (let i = 0; i < n; i++) {
+    const raw = new Float32Array(W * D);
+    for (let j = 0; j < D; j++) for (let i = 0; i < W; i++) raw[j * W + i] = land.height(X0 + i * CELL, Z0 + j * CELL);
+    this.floor = new Float32Array(W * D);
+    for (let j = 0; j < D; j++) {
+      for (let i = 0; i < W; i++) {
         let low = Infinity;
         for (let dj = -1; dj <= 1; dj++) {
-          for (let di = -1; di <= 1; di++) low = Math.min(low, raw[Math.min(n - 1, Math.max(0, j + dj)) * n + Math.min(n - 1, Math.max(0, i + di))]);
+          for (let di = -1; di <= 1; di++) low = Math.min(low, raw[Math.min(D - 1, Math.max(0, j + dj)) * W + Math.min(W - 1, Math.max(0, i + di))]);
         }
-        this.floor[j * n + i] = low - 1;
+        this.floor[j * W + i] = low - 1;
       }
     }
   }
@@ -48,9 +50,9 @@ export class Horizon {
       let slope = -Infinity;
       for (let s = 0; s < STEPS; s++) {
         const d = (s + 1) * CELL;
-        const i = Math.round((x + dx * d + LAND_HALF) / CELL);
-        const j = Math.round((z + dz * d + LAND_HALF) / CELL);
-        if (i >= 0 && j >= 0 && i < this.n && j < this.n) slope = Math.max(slope, (this.floor[j * this.n + i] - y) / d);
+        const i = Math.round((x + dx * d - X0) / CELL);
+        const j = Math.round((z + dz * d - Z0) / CELL);
+        if (i >= 0 && j >= 0 && i < W && j < D) slope = Math.max(slope, (this.floor[j * W + i] - y) / d);
         this.slopes[a * STEPS + s] = slope;
       }
     }

@@ -7,7 +7,7 @@ import { fbm, lerp, smoothstep } from './noise';
 import { Stream } from './Stream';
 
 /** Ground east of the first valley that can be walked. */
-export const EAST_LAND = { x0: 960, z0: -1120, x1: 1600, z1: 960 } as const;
+export { EAST as EAST_LAND } from './Country';
 
 /** The fall: where its lip is, the height (m) of water over and under it, and the way it faces. */
 export const VEIL = { x: 1197, z: -284.5, top: 66.2, foot: 43.2, ux: 0.24, uz: 0.97 } as const;

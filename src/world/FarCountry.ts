@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { float, mix, positionWorld, smoothstep as between, uniform } from 'three/tsl';
 import { COUNTRY, FAR_PLACES, POND_LEVEL, canopyAt, canopyLeft, meadowAt, pondShore } from '../nature/Country';
-import { LAND_HALF, type Land } from '../nature/Land';
+import { onLand, type Land } from '../nature/Land';
 import { clamp01, fbm, hash2, smoothstep } from '../nature/noise';
 import { distantMaterial } from './GroundMaterial';
 import { iceLine } from './weather/WeatherNodes';
@@ -33,10 +33,9 @@ export class FarCountry {
     this.land = land;
     this.group.name = 'far country';
     const material = distantMaterial();
-    const edge = LAND_HALF;
     for (let z = COUNTRY.z0; z < COUNTRY.z1; z += PIECE) {
       for (let x = CLOSE.x0; x < CLOSE.x1; x += PIECE) {
-        const inside = (cx: number, cz: number) => Math.abs(cx) < edge && Math.abs(cz) < edge;
+        const inside = (cx: number, cz: number) => onLand(cx, cz);
         this.sheet(x, z, Math.min(PIECE, CLOSE.x1 - x), Math.min(PIECE, COUNTRY.z1 - z), CELL, material, inside);
       }
     }

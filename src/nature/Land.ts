@@ -21,6 +21,11 @@ export const LAND_HALF = 960;
 export const GROUNDS: ReadonlyArray<{ x0: number; z0: number; x1: number; z1: number }> = [{ x0: -LAND_HALF, z0: -LAND_HALF, x1: LAND_HALF, z1: LAND_HALF }, EAST_LAND];
 /** Whether a point lies on such ground, at least `margin` metres inside it. */
 export const onLand = (x: number, z: number, margin = 0): boolean => (Math.abs(x) < LAND_HALF - margin && Math.abs(z) < LAND_HALF - margin) || (x > LAND_HALF - margin - 1 && x < EAST_LAND.x1 - margin && z > EAST_LAND.z0 + margin && z < EAST_LAND.z1 - margin);
+/** How near (m) to the end of such ground anyone can go. */
+const SHORT = LAND_HALF - WORLD_HALF;
+/** Whether a walker may stand at a point: on ground of its own, and not so near its end as to see it stop. */
+export const walkable = (x: number, z: number): boolean => (Math.abs(x) <= WORLD_HALF && Math.abs(z) <= WORLD_HALF) || (x > WORLD_HALF && x <= EAST_LAND.x1 - SHORT && z >= EAST_LAND.z0 + SHORT && z <= EAST_LAND.z1 - SHORT && (x > LAND_HALF + SHORT || z >= -WORLD_HALF));
+
 /** Half-width (m) of the country Maren walked and mapped. Beyond it lie no paths and no names. */
 export const MAP_HALF = 760;
 
