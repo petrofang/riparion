@@ -28,5 +28,5 @@ export const isTool = (id: string): id is FieldTool => !!toolRecord(id);
 /** What the player sets out with. The sandbox keeps nothing back. */
 export function startingTools(mode: GameMode = 'naturalist'): FieldTool[] {
   const { start } = toolsData;
-  return (mode === 'naturalist' ? start.naturalist : mode === 'expedition' || mode === 'campaign' ? start.expedition : start.sandbox) as FieldTool[];
+  return (mode === 'naturalist' ? start.naturalist : start.sandbox) as FieldTool[];
 }

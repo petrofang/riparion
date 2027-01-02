@@ -3,42 +3,48 @@
     {
       "id": "cool_channel",
       "title": "Cool the Channel",
-      "description": "Shade the stream until even the hottest weeks of summer would leave its mean temperature at 20 °C or less.",
+      "description": "Shade enough that even the hottest weeks of summer leave it at 20 °C or less. Alder on the banks, close in to the water, is the quickest.",
+      "met": "There is shade on the brook. Even in July it should keep under 20 °C now.",
       "deadline": 20,
       "conditions": [{ "type": "meanTempMax", "value": 20 }]
     },
     {
       "id": "clear_water",
       "title": "Clear the Water",
-      "description": "Stabilize the banks until mean turbidity is 0.30 or less.",
+      "description": "Banks held by roots, so that bare soil stops washing in. Alder and iris both hold on.",
+      "met": "You can see the stones on the bottom. The banks are holding.",
       "deadline": 30,
       "conditions": [{ "type": "meanTurbidityMax", "value": 0.3 }]
     },
     {
       "id": "nymphs",
       "title": "Return of the Nymphs",
-      "description": "Bring Dragonfly Nymphs back to the stream bed.",
+      "description": "Clear water with air in it, for dragonfly nymphs to live in. Shade helps, and stones laid in the channel.",
+      "met": "Dragonfly nymphs are back among the stones.",
       "deadline": 35,
       "conditions": [{ "type": "faunaPresent", "id": "dragonfly_nymph" }]
     },
     {
       "id": "clubtails",
       "title": "Wings over the Riffles",
-      "description": "Let nymphs thrive long enough for adult Eastern Clubtails to emerge before winter.",
+      "description": "A few good days together, so that some of the nymphs can grow up and fly.",
+      "met": "Clubtails are on the wing over the riffles. They grew up in your brook.",
       "deadline": 44,
       "conditions": [{ "type": "faunaPresent", "id": "eastern_clubtail" }]
     },
     {
       "id": "monarchs",
       "title": "Monarch Waystation",
-      "description": "Host Monarch Butterflies on blooming milkweed (they only fly in spring and summer).",
+      "description": "Milkweed in flower on the sunny side of the grass, for monarchs in spring and summer.",
+      "met": "A monarch has found your milkweed.",
       "deadline": 90,
       "conditions": [{ "type": "faunaPresent", "id": "monarch_butterfly" }]
     },
     {
       "id": "trout",
       "title": "Trout Pools",
-      "description": "Support Brook Trout along at least 8 stream reaches for 5 consecutive days.",
+      "description": "Cold water along half the reach, and trout that stay in it five days together.",
+      "met": "Brook trout are holding along half the reach, and they have stayed.",
       "deadline": 100,
       "sustainDays": 5,
       "conditions": [{ "type": "faunaTilesMin", "id": "brook_trout", "value": 8 }]
@@ -46,7 +52,8 @@
     {
       "id": "pristine",
       "title": "Pristine Headwaters",
-      "description": "Final goal: keep Stonefly Larvae present and Watershed Health at 85+ for 10 consecutive days.",
+      "description": "Stoneflies under the stones, and the whole brook as good as it can be for ten days on end.",
+      "met": "Stoneflies under every stone, and water as cold and clear as the ravine. This morning you could hear the brook from the station. Write down the day.",
       "deadline": 120,
       "final": true,
       "sustainDays": 10,

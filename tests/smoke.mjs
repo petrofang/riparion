@@ -13,14 +13,15 @@ async function main() {
   const { cdp, errors } = await launch();
 
   console.log('Riparion smoke test');
-  await waitFor(() => cdp.eval(`!!document.querySelector('[data-choice="expedition"]')`), 15000, 'title screen');
+  await waitFor(() => cdp.eval(`!!document.querySelector('[data-choice="naturalist"]')`), 15000, 'title screen');
   check('title screen renders before the 3D chunk', true);
   await waitFor(() => cdp.eval(`/Renderer ready/.test(document.querySelector('.loading-note')?.textContent ?? '')`), 60000, '3D renderer');
   await cdp.screenshot('title');
-  await cdp.eval(`document.querySelector('[data-choice="expedition"]').click()`);
+  check('the title offers one game and a sandbox', (await cdp.eval(`[...document.querySelectorAll('[data-choice]')].map((b) => b.dataset.choice).join()`)) === 'naturalist,sandbox');
+  await cdp.eval(`document.querySelector('[data-choice="naturalist"]').click()`);
   await waitFor(() => cdp.eval(`!!window.canopy?.hud`), 20000, 'HUD');
   const backend = await cdp.eval(`canopy.scene.backend`);
-  check('expedition starts with objectives, no crew or budget limits', await cdp.eval(`canopy.sim.mode === 'expedition' && canopy.sim.objectives.length === 7 && !canopy.sim.flags.crew && !canopy.sim.flags.economy`), `renderer ${backend}`);
+  check('the brook has its needs, and nobody is timed', await cdp.eval(`canopy.sim.mode === 'naturalist' && canopy.sim.objectives.length === 7 && canopy.sim.flags.gentle`), `renderer ${backend}`);
   check('first-person tutorial opens', await cdp.eval(`!document.querySelector('.tutorial').classList.contains('hidden')`));
   await cdp.eval(`canopy.hud.hidePause()`);
   await sleep(1500);
@@ -80,6 +81,8 @@ async function main() {
   await cdp.screenshot('fp-microscope');
   await cdp.eval(`canopy.hud.closeMicroscope(); canopy.hud.hidePause()`);
 
+  // The first mystery gives these. tests/playthrough.mjs earns them.
+  await cdp.eval(`canopy.hud.expedition.tools.add('corer'); canopy.hud.expedition.tools.add('kit'); canopy.hud.toolbar.sync()`);
   await cdp.eval(standBeside(10, 1, 3.4));
   await cdp.press('KeyB');
   await sleep(300);
@@ -105,7 +108,7 @@ async function main() {
 
   await cdp.press('KeyJ');
   await sleep(400);
-  check('J opens the field book at the brook, with what it needs', await cdp.eval(`canopy.hud.logbook.isOpen && canopy.hud.logbook.route === 'brook' && document.querySelectorAll('.bk-goals li').length === 7`));
+  check('J opens the field book at the brook, with what it needs', await cdp.eval(`canopy.hud.logbook.isOpen && canopy.hud.logbook.route === 'brook' && document.querySelectorAll('.bk-goals li').length === 3`));
   await cdp.screenshot('fp-book-brook');
   // The brook's page carries a tracing over the one map, and leads to it and back.
   await cdp.eval(`document.querySelector('.bk-reach .bk-sheet button').click()`);

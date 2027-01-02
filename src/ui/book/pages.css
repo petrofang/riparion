@@ -22,17 +22,17 @@
 .bk-also { margin-top: auto !important; padding-top: 0.6em !important; font-size: 0.94em; }
 .bk-also .bk-new { margin: 0 0.5em 0 0; vertical-align: 0.1em; }
 
-/* what is asked for in the restoration challenge */
+.bk-brook { display: flex; justify-content: space-between; align-items: center; gap: 1em; }
+
+/* what the brook needs */
 .bk-goals { margin-bottom: 0.9em; }
 .bk-goals header { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid var(--lb-line); margin-bottom: 0.2em; }
 .bk-goals li { display: grid; grid-template-columns: 1fr auto; gap: 0 0.8em; padding: 0.3em 0 0.4em; border-bottom: 1px dotted var(--lb-line); }
 .bk-goals li b { font-size: 1.08em; }
 .bk-goals li span { font-size: 0.88em; color: var(--soft); align-self: center; }
-.bk-goals li span.soon { color: var(--red-pencil); }
 .bk-goals li p { grid-column: 1 / -1; font-size: 0.94em; line-height: 1.35; }
 .bk-goals .lb-meter { grid-column: 1 / -1; width: 100%; margin-top: 0.25em; }
 .bk-met { color: var(--green); padding-top: 0.3em !important; }
-.bk-missed { color: var(--soft); }
 
 /* ---------- mysteries ---------- */
 .lb-caselist { display: flex; flex-direction: column; gap: 0.45em; }
@@ -269,6 +269,7 @@
 .bk-profile .good { fill: rgba(111, 138, 90, 0.2); }
 .bk-profile .base { stroke: rgba(60, 50, 35, 0.3); fill: none; }
 .bk-profile .line { stroke: #7a4a2a; stroke-width: 1.9; fill: none; stroke-linejoin: round; }
+.bk-profile .whole { stroke: #2f6f8a; stroke-width: 1.6; stroke-dasharray: 5 4; fill: none; }
 .bk-profile g .plant { fill: none; stroke: #47703a; stroke-width: 1.4; }
 .bk-profile .bare { stroke: rgba(60, 50, 35, 0.35); }
 .bk-profile g .stone { fill: #8b8578; }

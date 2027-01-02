@@ -13,7 +13,6 @@
   ],
   "start": {
     "naturalist": ["binoculars", "net"],
-    "expedition": ["binoculars", "net", "corer", "kit"],
     "sandbox": ["binoculars", "net", "corer", "borer", "loupe", "tape", "ear", "tracks", "camera", "kit"]
   }
 }

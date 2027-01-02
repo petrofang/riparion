@@ -48,15 +48,15 @@ Animals see, hear and smell you, each in its own way (`src/nature/Senses.ts`, wi
 | `H` | Strap the trail camera to the trunk in front of you, or take it down (once you have earned it); anywhere else, open its album. `E` on a hanging camera looks through its card |
 | `K` | Preview the tent, then pitch it (hold `K` or press `Esc` to cancel); beside the tent, pack it up |
 | `Tab` | The field book, open where you left it, or at *Today* on a new day. While a find or a message is showing, or once a question can be answered, at that page |
-| `J` | The brook's page: its health from top to bottom, who lives in it, and in the restoration challenge what it needs |
+| `J` | The brook's page: its health from top to bottom, who lives in it, and once you can mend it, what it needs |
 | `F` | What is known about the ground you stand on |
 | `M` | Unfold the map, from the land or from the field book: mark, measure, plot bearings, pin where you think you are. Turn it with `Q` `E` or the right mouse button; `Space` lowers it. Point at a place you have been to for its page in the book. At the reach, `O` lays the brook's readings over it on tracing paper |
 | `O` | Cycle the survey lens (temperature, O₂, turbidity, pH or moisture painted on the land) |
 | `Ctrl+Z` | Undo your last action |
 | `Esc` | Pause, every key there is, and settings: mouse sensitivity, volume, quality (Low/Medium/High), hold a time of day, wayfinding (Orienteering, or Guided with directions on screen, and you and your tent on the map) |
 
-- **Expedition:** seasons, storms, invasive knotweed, beavers, and seven objectives with deadlines.
-- **Sandbox expedition:** seasons only. No deadlines or disturbances.
+- **Begin:** the whole game. Explore, work out what happened, and mend the brook. Nothing can be failed or be too late.
+- **Sandbox:** every tool from the start, and no troubles.
 
 Progress autosaves each dawn and every 45 seconds, including where you're standing and the time of day.
 
@@ -99,7 +99,7 @@ One leather notebook (`src/ui/book/`) holds everything the player knows. It has 
 
 | Section | What to look for there |
 | --- | --- |
-| **Today** | The date and weather, the question in hand and what is still missing, two or three things worth doing, animals waiting for a name, the last things written down, Maren's almanac. The restoration challenge puts its objectives first |
+| **Today** | The date and weather, the question in hand and what is still missing, two or three things worth doing, animals waiting for a name, the last things written down, Maren's almanac. Once you carry the planting kit, how the brook is and the next thing it needs |
 | **Mysteries** | Each question with its evidence board, which says what there is still to do and with which tool; each answer with the page of Maren's it earned |
 | **Nature** | Every kind of thing in eighteen groups, animals still to name, the trail camera's prints and hours, and the great moments of the year. A native tree has a second page, *How it lives* |
 | **Places** | Every place with what was found, answered and is happening there; the ground underfoot; the brook |
@@ -137,9 +137,10 @@ One leather notebook (`src/ui/book/`) holds everything the player knows. It has 
 - **The hands on the map** (`src/ui/map/grip.ts`, `src/ui/map/hands.ts`): the first decides which hand holds the sheet, where, and when it takes a fresh grip as the paper turns, without drawing anything; the second paints the gloves once, in jointed pieces. `node tests/map-hands.mjs` lays every movement out as contact sheets, and `--video` films them.
 - **Native trees** (`src/data/trees.json`): each species has its researched soil pH and moisture range, shade tolerance (which sets the light a seedling needs), growth time, and litter chemistry. Litter slowly drifts the soil pH: hemlock and spruce acidify it, while sugar maple and elm sweeten it. The field guide gives a *site reading* of the ground you stand on and the trees it suits. A tree's second page in the field book shows its leaf, form, bark, what it indicates, succession and history. Facts come from the USDA Forest Service Fire Effects Information System (FEIS), and from Wikipedia and The American Chestnut Foundation for chestnut, which has no FEIS review. Each record lists its sources and which fields were checked against them.
 - **Seasons** (15 days each): summer heat and low flow; leaf-fall reduces shade; no blooms or adult insects in winter.
-- **Disturbances:** `src/nature/KnownDays.ts` tells the sky about them, and never lets heavy rain or thunder strike on a day the model has called quiet. Storms flush silt off bare banks. Heat waves warm the water. Knotweed spreads and smothers native plants. Beavers fell alders and dam the stream, which traps silt but stills and warms the water.
+- **Disturbances** (`src/sim/Disturbances.ts`) begin once something has been planted, and come one at a time. A day of hard rain in the sky (`WeatherModel.rainOn`) washes silt off bare banks. Knotweed comes up in one place and spreads slowly. Beavers come to four or more alders, but only after the beaver pond's mystery is solved; their dam traps silt, and stills and warms the water.
+- **Needs:** the seven in `src/data/objectives.json` have no deadlines in the game. Each is met when the brook gets there, and the last does not end it.
 
-Game modes are defined in `MODE_FLAGS` in `WatershedSim.ts`. The game uses **expedition** and **sandbox**. **Lab** (no seasons or limits) is the baseline for unit tests. **Campaign** adds a budget and a crew-actions-per-day limit; it's kept in the simulation and its tests, with prices in `src/data/economy.json` and the species/amendment data, but isn't offered in the first-person game.
+Game modes are defined in `MODE_FLAGS` in `WatershedSim.ts`. The game uses **naturalist** and **sandbox**; saves from the old restoration challenge open as **naturalist**. **Lab** (no seasons or limits) is the baseline for unit tests. **Campaign** adds deadlines, harsher disturbances, a budget and a crew-actions-per-day limit, and there `src/nature/KnownDays.ts` tells the sky which storms to show; it's kept in the simulation and its tests, with prices in `src/data/economy.json` and the species/amendment data, but isn't offered in the first-person game.
 
 ## Layout
 

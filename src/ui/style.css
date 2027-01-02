@@ -100,13 +100,10 @@ kbd {
 .site-card p { margin: 8px 0 0; font-size: 12px; color: var(--muted); }
 .site-card kbd { margin: 0 2px; }
 
-/* ---------- pause / title / end ---------- */
-.pause, .title-screen, .end-modal { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
+/* ---------- pause / title ---------- */
+.pause, .title-screen { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at center, rgba(6, 8, 7, 0.25), rgba(6, 8, 7, 0.78)); z-index: 40; transition: opacity 0.45s; }
 .title-screen.leaving { opacity: 0; pointer-events: none; }
-.end-card { width: 460px; padding: 30px 32px; }
-.end-card .pause-actions { display: flex; flex-direction: column; gap: 8px; margin: 18px 0 12px; }
-.end-card .pause-actions button { text-align: left; }
 .settings { display: grid; gap: 8px; margin-top: 14px; font-size: 12px; color: var(--muted); }
 .settings label { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .settings input, .settings select { width: 200px; accent-color: var(--accent); }
@@ -121,9 +118,6 @@ kbd {
 .controls-card dt kbd { margin: 0 2px 0 0; }
 .controls-card dt span { color: var(--muted); font-size: 12px; margin-right: 3px; }
 .controls-card dd { margin: 0; font-size: 12.5px; line-height: 1.32; color: #d8d4c6; }
-.end-card h2 { font: 400 28px Georgia, serif; margin: 0 0 6px; }
-.stars { font-size: 26px; color: var(--accent); letter-spacing: 4px; margin: 4px 0 12px; }
-.end-card p { line-height: 1.55; }
 .loading { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; font: italic 18px Georgia, serif; color: #d8d3c2; z-index: 35; }
 
 .tutorial { position: absolute; left: 20px; top: 50px; width: 300px; padding: 12px 14px; background: rgba(12, 14, 13, 0.62); border-left: 2px solid var(--accent); border-radius: 4px; }

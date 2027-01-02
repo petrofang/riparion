@@ -277,7 +277,7 @@ describe('water through the year', () => {
   });
 
   it('reads a save from before the water had seasons', () => {
-    const sim = new WatershedSim({ mode: 'expedition' });
+    const sim = new WatershedSim({ mode: 'naturalist' });
     const old = JSON.parse(sim.serialize());
     for (const t of old.tiles) if (t.water) t.water = { flow: 0.3, turbidity: 0.2, tempC: 15, dissolvedOxygen: 9.4 };
     sim.load(JSON.stringify(old));
@@ -377,8 +377,8 @@ describe('campaign rules', () => {
 });
 
 describe('campaign economy', () => {
-  it('expedition mode keeps seasons, disturbances and objectives but drops crew and budget limits', () => {
-    const sim = new WatershedSim({ mode: 'expedition' });
+  it('the game itself has no crew or budget limits', () => {
+    const sim = new WatershedSim({ mode: 'naturalist' });
     expect(sim.objectives).toHaveLength(7);
     expect(sim.costOf('plant:speckled_alder')).toBe(0);
     const banks = riparianBanks(sim).slice(0, CREW_ACTIONS_PER_DAY + 4);

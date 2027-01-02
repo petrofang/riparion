@@ -3,7 +3,7 @@ import { CORE_CLUE } from '../../nature/CaseFile';
 import type { StoryCase } from '../../nature/Expedition';
 import { suggest } from '../../nature/Suggest';
 import { SEASON_LENGTH } from '../../sim/Seasons';
-import { objectivesHtml } from './Brook';
+import { brookToday, mending } from './Brook';
 import type { BookItem, Desk, Section, Spread } from './Desk';
 import { blank, capital, esc, go, nth, plural } from './html';
 import type { Route } from './route';
@@ -70,7 +70,7 @@ export class Today implements Section {
     const { lines } = ctx.almanac();
     const line = lines.length ? lines[now.day % lines.length].text : '';
     const almanac = line ? `<aside class="bk-slip"><h3>${go('year', 'From Maren’s almanac', 'bk-link')}</h3><p>${esc(line)}</p></aside>` : '';
-    return `${date}${ctx.sim.flags.objectives ? `${objectivesHtml(this.desk, 3)}${this.question()}` : `${this.question()}${almanac}`}`;
+    return `${date}${this.question()}${almanac}`;
   }
 
   private timeWords(hour: number): string {
@@ -87,7 +87,7 @@ export class Today implements Section {
     const ready = p.status === 'ready';
     return `<div class="bk-hand taped">
       <h3>The question in hand</h3><h2>${go(`case:${c.id}`, esc(c.title), 'bk-link')}</h2><p class="bk-asks">${esc(c.question)}</p>
-      ${ready ? '<p>You have enough to argue it.</p>' : this.desk.ctx.sim.flags.objectives ? '' : this.missing(c)}
+      ${ready ? '<p>You have enough to argue it.</p>' : this.missing(c)}
       <div class="bk-row">${go(`case:${c.id}`, ready ? 'Make your case' : 'Open the question', ready ? 'lb-primary' : 'bk-plain')}${this.where(c)}</div></div>`;
   }
 
@@ -118,13 +118,13 @@ export class Today implements Section {
     const waiting = expedition.sightings.list();
     const naming = waiting.length
       ? `<h2>${go('naming', 'Waiting for a name', 'bk-link')}${waiting.length > 4 ? ` <small>${waiting.length}</small>` : ''}</h2><div class="bk-strip">${waiting.slice(0, 4).map((s) => this.naming.thumb(s)).join('')}</div>` : '';
-    const recent = expedition.logbook.recent(24).filter((r) => r.entry.kind !== 'place').slice(0, naming ? 4 : 8);
+    const recent = expedition.logbook.recent(24).filter((r) => r.entry.kind !== 'place').slice(0, naming || mending(this.desk) ? 4 : 8);
     const last = recent.length
       ? `<h2>Last written down</h2><div class="bk-strip">${recent.map(({ entry, data }) => go(`entry:${entry.key}`, `<canvas data-sketch="${esc(entry.key)}" aria-hidden="true"></canvas><b>${esc(entry.name)}</b><span>day ${data.last.day}</span>`, 'bk-thumb')).join('')}</div>`
       : blank('maple', 'Nothing written down yet', 'Walk up to a tree, a flower or anything odd, and hold <kbd>V</kbd> on it. What you recognise is drawn and kept in here, with the day and the place.');
     const fresh = this.elsewhere().filter((i) => this.desk.newness.isNew(i.key, Depth.List));
     const also = fresh.length ? `<p class="bk-also"><i class="bk-new"></i>New in the book: ${fresh.slice(0, 5).map((i) => go(i.route, esc(i.label), 'bk-link')).join(', ')}${fresh.length > 5 ? `, and ${fresh.length - 5} more` : ''}.</p>` : '';
-    return `${next}${naming}${last}${also}`;
+    return `${brookToday(this.desk)}${next}${naming}${last}${also}`;
   }
 
   beside(): Route | null {

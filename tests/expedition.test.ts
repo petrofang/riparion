@@ -41,15 +41,16 @@ describe('expedition', () => {
     expect(e.pages.at(-1)!.text).toContain('Maren Thorne');
     expect(events.filter((x) => x.type === 'case_solved')).toHaveLength(e.cases.cases.length);
     expect(events.some((x) => x.type === 'rank')).toBe(true);
+    expect(events.flatMap((x) => (x.type === 'gift' ? [x.case.id] : [])).sort()).toEqual(['chestnut_ghosts', 'leaning_trees', 'lost_lake', 'never_cut']);
   });
 
   it('marks the chestnut slope from the start in the sandbox, and nowhere else', () => {
-    const begun = (mode: 'sandbox' | 'naturalist' | 'expedition') => {
+    const begun = (mode: 'sandbox' | 'naturalist') => {
       const e = new Expedition(land);
       e.load(null, mode);
       return e.revealed.has('chestnuts');
     };
-    expect([begun('sandbox'), begun('naturalist'), begun('expedition')]).toEqual([true, false, false]);
+    expect([begun('sandbox'), begun('naturalist')]).toEqual([true, false]);
   });
 
   it('announces a case when its first clue is found and again when it can be answered', () => {

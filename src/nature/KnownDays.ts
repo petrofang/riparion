@@ -13,7 +13,8 @@ const HEAT_LASTS = 3;
  * away to the model and lets the barometer start to fall in time.
  */
 export function knownDays(sim: Pick<WatershedSim, 'day' | 'flags' | 'log' | 'weather' | 'rng'>): KnownDays {
-  if (!sim.flags.disturbances) return FREE;
+  // Played gently, it is the other way about: the sky does as it likes, and the brook takes what falls.
+  if (!sim.flags.disturbances || sim.flags.gentle) return FREE;
   const storms = new Set<number>();
   const heat = new Set<number>();
   const hot = (day: number) => {

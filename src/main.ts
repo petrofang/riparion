@@ -21,7 +21,7 @@ async function main(): Promise<void> {
   const app = document.querySelector<HTMLDivElement>('#app')!;
   app.innerHTML = '<div id="viewport"></div><div id="hud"></div>';
 
-  const sim = new WatershedSim({ mode: 'expedition' });
+  const sim = new WatershedSim({ mode: 'naturalist' });
   const title = new TitleScreen(app, SaveStore.hasSave());
   renewIfStale();
 

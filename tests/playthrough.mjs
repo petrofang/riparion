@@ -742,7 +742,7 @@ async function main() {
     check('the right idea is accepted', await js(`!!canopy.hud.expedition.cases.state('${c.id}').solved`), row.verdict);
     const after = await js(`({ tools: canopy.hud.expedition.tools.size, revealed: [...canopy.hud.expedition.revealed] })`);
     row.reveals = after.revealed.filter((q) => !before.revealed.includes(q));
-    if (c.reward.tool) check(`it earns the ${c.reward.tool}`, after.tools === before.tools + 1);
+    if (c.reward.tools) check(`it earns the ${c.reward.tools.join(' and the ')}`, after.tools === before.tools + c.reward.tools.length);
     check('its places are on the map', (c.reward.reveals ?? []).every((q) => after.revealed.includes(q)), row.reveals.join(', ') || 'nothing new');
     check("Maren's page can be read", await js(`(document.querySelector('.lb-letter')?.textContent ?? '').includes(${JSON.stringify((c.reward.page ?? '').split(' - ')[0].slice(0, 30))})`));
     await cdp.press('Tab');

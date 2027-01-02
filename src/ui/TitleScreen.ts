@@ -1,7 +1,7 @@
 import type { Board, TitleStage } from '../world/TitleStage';
 import { SIGN_HEAD } from './sign/sign';
 
-export type TitleChoice = 'continue' | 'naturalist' | 'expedition' | 'sandbox';
+export type TitleChoice = 'continue' | 'naturalist' | 'sandbox';
 
 /** Opening screen shown while the 3D world streams in behind it. */
 export class TitleScreen {
@@ -16,12 +16,10 @@ export class TitleScreen {
         ${SIGN_HEAD}
         <div class="title-actions boards">
           ${hasSave ? '<button data-choice="continue" class="primary"><span class="cut">Continue</span></button>' : ''}
-          <button data-choice="naturalist" class="${hasSave ? '' : 'primary'}"><span class="cut">Begin the field book</span>
-            <small>Explore, identify and solve the valley's eighteen mysteries. No deadlines.</small></button>
-          <button data-choice="expedition"><span class="cut">Restoration challenge</span>
-            <small>Heal the stream against the clock: storms, invasives, beavers, seven deadlines.</small></button>
+          <button data-choice="naturalist" class="${hasSave ? '' : 'primary'}"><span class="cut">Begin</span>
+            <small>Eighteen mysteries and a brook to mend, at your own pace.</small></button>
           <button data-choice="sandbox"><span class="cut">Sandbox</span>
-            <small>Seasons only. Wander and experiment.</small></button>
+            <small>Every tool from the start. Wander, plant and experiment.</small></button>
         </div>
         <div class="trail-notice"><div>
           <p>For forty years Maren Thorne kept the logbook of one New England valley, from the brook to the bald summit.

@@ -41,7 +41,7 @@ const show = (a, d = 1) => { const [l, m, h] = quart(a); return `${m.toFixed(d).
 
 async function start(cdp) {
   await waitFor(() => cdp.eval(`/Renderer ready/.test(document.querySelector('.loading-note')?.textContent ?? '')`), 180000, '3D renderer');
-  await cdp.eval(`document.querySelector('[data-choice="expedition"]').click()`);
+  await cdp.eval(`document.querySelector('[data-choice="naturalist"]').click()`);
   await waitFor(() => cdp.eval(`!!window.canopy?.hud`), 30000, 'HUD');
   await waitFor(() => cdp.eval(`canopy.scene.fps > 0`), 60000, 'first frames');
   await cdp.eval(SETUP);

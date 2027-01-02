@@ -178,6 +178,14 @@ export class Crafts {
     }
   }
 
+  /** Gives an ability outright, as some mysteries do. Returns whether it is new. */
+  grant(id: string): boolean {
+    const step = CRAFTS.flatMap((c) => c.steps).find((s) => s.id === id);
+    if (!step || this.earned.has(step.id)) return false;
+    this.earned.add(step.id);
+    return true;
+  }
+
   /** Grants every step whose needs are now met, in order within each craft, and returns the new ones. */
   review(): Array<{ craft: Craft; step: CraftStep }> {
     const out: Array<{ craft: Craft; step: CraftStep }> = [];

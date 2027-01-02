@@ -19,7 +19,7 @@ function explore() {
     const state = queue.pop()!;
     if (seen.has(state)) continue;
     const solved = cases.filter((_, i) => state & (1 << i));
-    const tools = new Set<string>([...startingTools(), ...solved.flatMap((c) => c.reward.tool ?? [])]);
+    const tools = new Set<string>([...startingTools(), ...solved.flatMap((c) => c.reward.tools ?? [])]);
     const places = new Set<string>(['reach', 'blowdown', ...solved.flatMap((c) => c.reward.reveals ?? [])]);
     const leads = cases.flatMap((c, i) => {
       if (state & (1 << i)) return [];
@@ -54,7 +54,7 @@ describe('the chain of tools', () => {
   it('asks for a tool only when some other case has given it, and gives none that is not used twice', () => {
     const start = new Set<string>(startingTools());
     for (const t of toolsData.tools) {
-      const given = cases.filter((c) => c.reward.tool === t.id);
+      const given = cases.filter((c) => c.reward.tools?.includes(t.id));
       expect(given.length, `${t.id} is given once`).toBe(start.has(t.id) ? 0 : 1);
       const surveys = cases.filter((c) => c.survey?.some((s) => s.tool === t.id)).map((c) => c.id);
       const trips = TRIPS.filter((x) => x.opens.tool === t.id).map((x) => x.id);

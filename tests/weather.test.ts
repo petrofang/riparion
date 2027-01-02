@@ -152,7 +152,7 @@ describe('signs', () => {
 
 describe('agreement with the restoration model', () => {
   it('foresees exactly the storm and heat days that the simulation then rolls', () => {
-    const sim = new WatershedSim({ mode: 'expedition', seed: 11 });
+    const sim = new WatershedSim({ mode: 'campaign', seed: 11 });
     let storms = 0;
     let heat = 0;
     for (let i = 0; i < 150; i++) {

@@ -36,6 +36,7 @@ import { IdentifyPanel } from './IdentifyPanel';
 import { drawSketch } from './logbook/Sketches';
 import { Calm } from './Calm';
 import { LitmusOverlay } from './LitmusOverlay';
+import { HARD_RAIN } from '../nature/Weather';
 import { MicroscopeModal } from './MicroscopeModal';
 import { Notices, type Attention, type NoticeOptions, type Priority } from './Notices';
 import { Orienteering } from './Orienteering';
@@ -112,7 +113,6 @@ export class HudController {
   private lens = 0;
   private readonly gaze = new Vector3();
   private renderedLog = 0;
-  private shownStatus = 'playing';
   private target: GroundTarget | null = null;
   private action: Action | null = null;
   private pickTimer = 0;
@@ -142,7 +142,6 @@ export class HudController {
       soilBody: q('.soil-card .body'),
       pause: q('.pause'),
       fade: q('.fade'),
-      modal: q('.end-modal'),
       camp: q('.camp-hint'),
       backend: q('.backend'),
     };
@@ -315,6 +314,9 @@ export class HudController {
     this.expedition.moments = () => scene.wonders.almanac.memories.map((m) => ({ name: wonder(m.id).name, day: m.day, season: seasonOf(m.day) }));
     this.almanac.load(options.field ? SaveStore.read()?.signs : null);
     this.expedition.load(options.field, sim.mode, this.planted());
+    for (const tool of this.expedition.late) this.study.notes.announce({ type: 'tool', tool });
+    sim.rainsHard = (day) => scene.weather.model.rainOn(day) >= HARD_RAIN;
+    sim.welcomes = () => !!this.expedition.cases.state('lost_lake').solved;
     this.wayfinding.load(options.field ? SaveStore.read()?.wayfinding : null);
     this.mapDesk = new MapDesk(root, scene, this.expedition, () => sim.tiles, (m, k) => this.toast(m, k));
     this.mapDesk.onPage = (id) => this.openBook(`place:${id}`);
@@ -338,8 +340,8 @@ export class HudController {
     };
     scene.weather.onScent = (line) => this.toast(line, 'event');
     this.el.backend.textContent = scene.backend;
-    if (options.startTutorial) this.tutorial.start(sim.mode === 'naturalist');
-    else if (options.field) this.tutorial.resume(sim.mode === 'naturalist');
+    if (options.startTutorial) this.tutorial.start();
+    else if (options.field) this.tutorial.resume();
     this.showPause(true);
   }
 
@@ -365,8 +367,7 @@ export class HudController {
             <button data-act="controls" aria-expanded="false"><span class="cut">Keys</span></button>
             <button data-act="save"><span class="cut">Save</span></button>
             <button data-act="load"><span class="cut">Load last save</span></button>
-            <button data-act="naturalist"><span class="cut">New field book</span></button>
-            <button data-act="expedition"><span class="cut">New challenge</span></button>
+            <button data-act="naturalist"><span class="cut">Begin again</span></button>
             <button data-act="sandbox"><span class="cut">New sandbox</span></button>
             <button data-act="skip" class="hidden"><span class="cut">Skip the lessons</span></button>
           </div>
@@ -381,7 +382,6 @@ export class HudController {
         <div class="controls-card hidden" role="region" aria-label="Keys">${controlsHtml()}</div>
       </div>
       <div class="fade"></div>
-      <div class="end-modal hidden"></div>
       <div class="backend"></div>`;
   }
 
@@ -501,7 +501,7 @@ export class HudController {
   }
 
   private get modalOpen(): boolean {
-    return this.trackCard.isOpen || this.core.isOpen || this.logbook.isOpen || this.mapDesk.isOpen || this.microscope.isOpen || !this.el.modal.classList.contains('hidden');
+    return this.trackCard.isOpen || this.core.isOpen || this.logbook.isOpen || this.mapDesk.isOpen || this.microscope.isOpen;
   }
 
   private applySettings(): void {
@@ -557,6 +557,7 @@ export class HudController {
         this.sim.load(save.sim);
         this.expedition.load(save.field, this.sim.mode, this.planted());
         this.study.notes.clear();
+        for (const tool of this.expedition.late) this.study.notes.announce({ type: 'tool', tool });
         this.notices.queue.clear();
         this.toolbar.sync();
         this.wayfinding.load(save.wayfinding);
@@ -572,7 +573,7 @@ export class HudController {
       } catch (err) {
         this.toast(`Could not load save: ${(err as Error).message}`, 'warning');
       }
-    } else if (act === 'naturalist' || act === 'expedition' || act === 'sandbox') this.newGame(act);
+    } else if (act === 'naturalist' || act === 'sandbox') this.newGame(act);
   }
 
   newGame(mode: GameMode): void {
@@ -593,8 +594,7 @@ export class HudController {
     this.scene.atmosphere.phase = 0.262;
     this.closeSoil();
     this.notices.queue.clear();
-    this.el.modal.classList.add('hidden');
-    this.toast(mode === 'naturalist' ? 'A clean page. The first line is yours.' : mode === 'expedition' ? 'A new expedition begins at dawn.' : 'Sandbox: no deadlines, no disturbances.', 'info');
+    this.toast(mode === 'naturalist' ? 'A clean page. The first line is yours.' : 'Sandbox: everything in your pack, and no troubles.', 'info');
   }
 
   save(): boolean {
@@ -1068,10 +1068,6 @@ export class HudController {
     this.renderedLog = this.sim.log.length;
     this.logbook.refresh();
     if (this.sim.mode === 'sandbox' && this.tutorial.active && kind === 'restore') this.tutorial.hide();
-    if (this.sim.status !== this.shownStatus) {
-      this.shownStatus = this.sim.status;
-      if (this.sim.status !== 'playing') this.showEndModal();
-    }
   }
 
   /** Says plainly that a save was lost, rather than opening an empty book without a word. */
@@ -1099,31 +1095,6 @@ export class HudController {
   private worthPrompting(a: { valid: boolean }): boolean {
     const kind = this.handKind() ?? this.toolbar.selected;
     return this.calm.toolsOut || (a.valid && (kind === 'net' || kind === 'cobble' || kind === 'clear' || kind === 'tracks'));
-  }
-
-  private showEndModal(): void {
-    const won = this.sim.status === 'won';
-    const total = this.sim.objectives.length;
-    document.exitPointerLock();
-    this.el.modal.innerHTML = `
-      <div class="end-card">
-        <h2>${won ? 'The valley breathes again' : 'The survey is called off'}</h2>
-        <p class="stars">${'★'.repeat(this.sim.stars)}${'☆'.repeat(total - this.sim.stars)}</p>
-        <p>${won ? `After ${this.sim.day} days, stonefly larvae cling to cold, clear riffles beneath your alders.` : 'The stream could not recover in time. Shade, bank cover and riffles are the keys to a living stream.'}</p>
-        <div class="pause-actions">
-          <button data-end="expedition" class="primary">New expedition</button>
-          <button data-end="sandbox">Sandbox expedition</button>
-          <button data-end="view">Keep walking</button>
-        </div>
-      </div>`;
-    this.el.modal.classList.remove('hidden');
-    this.el.modal.querySelectorAll<HTMLButtonElement>('[data-end]').forEach((b) =>
-      b.addEventListener('click', () => {
-        this.el.modal.classList.add('hidden');
-        if (b.dataset.end !== 'view') this.newGame(b.dataset.end as GameMode);
-        this.scene.lockPointer();
-      }),
-    );
   }
 
   /** Test/debug hooks for automation (no pointer lock needed). */

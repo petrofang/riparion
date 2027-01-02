@@ -60,6 +60,6 @@ export const CASES: CaseRecord[] = [
       { id: 'loggers', text: 'Loggers felled them.', correct: false, process: 'logging', feedback: 'A saw leaves a flat stump.', contradictedBy: ['pillow_and_cradle', 'snapped_trunk', 'aligned_deadfalls'] },
       { id: 'ordinary', text: 'Old trees fell one by one.', correct: false, feedback: 'They would lie every which way.', contradictedBy: ['aligned_deadfalls', 'core'] },
     ],
-    explanation: 'The storm of September 1938.', reward: { tool: 'borer', reveals: ['reach'], page: 'It sounded like a train that never arrived.' },
+    explanation: 'The storm of September 1938.', reward: { tools: ['borer'], reveals: ['reach'], page: 'It sounded like a train that never arrived.' },
   },
 ];

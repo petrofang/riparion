@@ -102,7 +102,7 @@ describe('offering the right tool', () => {
 });
 
 describe('the seedling tray', () => {
-  const sim = new WatershedSim({ mode: 'expedition' });
+  const sim = new WatershedSim({ mode: 'naturalist' });
   const bank = sim.tiles.find((t) => t.terrain === 'bank' && !t.plants.length && !t.invasive)!;
   const meadow = sim.tiles.find((t) => t.terrain === 'meadow' && !t.plants.length && !t.invasive)!;
   const says = (id: string, tile = bank, onWater = false) => fit(id, { tile, onWater, wild: false })!;
@@ -118,7 +118,7 @@ describe('the seedling tray', () => {
       for (const { id } of KIT_OPTIONS.filter((o) => o.id.startsWith('seed:'))) {
         const sp = getFlora(id.slice(5))!;
         const verdict = says(id, tile).fit;
-        const taken = new WatershedSim({ mode: 'expedition' });
+        const taken = new WatershedSim({ mode: 'naturalist' });
         Object.assign(taken.tile(tile.x, tile.z)!.soil, tile.soil);
         const planted = taken.plant(tile.x, tile.z, sp.id).ok;
         expect(verdict !== 'no', `${id} on ${tile.terrain}`).toBe(planted);
@@ -139,7 +139,7 @@ describe('the seedling tray', () => {
 
 describe('chestnut seedlings', () => {
   const land = new Land(() => 0, (x) => Math.abs(x));
-  const game = (saved: string | null = null, mode: 'naturalist' | 'expedition' | 'sandbox' = 'naturalist', planted = new Set<string>()) => {
+  const game = (saved: string | null = null, mode: 'naturalist' | 'sandbox' = 'naturalist', planted = new Set<string>()) => {
     const e = new Expedition(land);
     e.load(saved, mode, planted);
     return e;
@@ -148,7 +148,7 @@ describe('chestnut seedlings', () => {
   const study = (e: Expedition, dbhCm: number, day = 3) => e.observe({ kind: 'flora', id: 'american_chestnut', day, season: 'summer', hour: 10, habitat: 'hardwood', elevationM: 400, x: 180, z: 573, dbhCm });
 
   it('are in the tray only once a healthy grown tree has been found, which is told once and kept', () => {
-    expect([offered(game()), offered(game(null, 'expedition')), offered(game(null, 'sandbox'))]).toEqual([false, false, true]);
+    expect([offered(game()), offered(game(null, 'sandbox'))]).toEqual([false, true]);
     const e = game();
     expect(trayFor((id) => e.carriesSeedling(id)).flatMap((g) => g.options)).toHaveLength(KIT_OPTIONS.length - 1);
     const told: ExpeditionEvent[] = [];

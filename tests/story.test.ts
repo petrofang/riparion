@@ -78,8 +78,8 @@ describe('the cases', () => {
       expect(c.hypotheses.filter((h) => h.correct)).toHaveLength(1);
       const measured = (h: string) => c.survey.filter((t) => ((t as { against?: string[] }).against ?? []).includes(h)).length;
       for (const h of c.hypotheses.filter((x) => !x.correct)) expect(h.contradictedBy.length + measured(h.id), `${c.id}/${h.id}`).toBeGreaterThan(0);
-      const reward = c.reward as { tool?: string; reveals?: string[] };
-      if (reward.tool) tools.add(reward.tool);
+      const reward = c.reward as { tools?: string[]; reveals?: string[] };
+      for (const t of reward.tools ?? []) tools.add(t);
       for (const p of reward.reveals ?? []) revealed.add(p);
     }
     expect([...tools].sort()).toEqual(toolsData.tools.map((t) => t.id).sort());

@@ -43,11 +43,19 @@ export interface CaseRecord {
   core?: CaseCore;
   hypotheses: Hypothesis[];
   explanation: string;
-  reward: { tool?: string; reveals?: string[]; page?: string };
+  reward: { tools?: string[]; reveals?: string[]; page?: string; gift?: Gift };
   /** Clues needed before an answer may be offered. Default: 60 % of them. */
   enough?: number;
   /** Clues without which there is no answering at all. */
   key?: string[];
+}
+
+/** Something a mystery gives that is neither a tool nor a place: what the player now knows how to do, or what may happen now. */
+export interface Gift {
+  title: string;
+  text: string;
+  /** A field skill that comes with it; see Crafts. */
+  ability?: string;
 }
 
 /** What the engine needs from the logbook. `Logbook` satisfies it. */

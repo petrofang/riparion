@@ -54,15 +54,16 @@ const OWN_TILE_SHADE = 0.35;
 const DEATH_HEALTH = 0.2;
 const DAM_POND_REACH = 2;
 const SNAPSHOT_VERSION = 3;
+/** Water that has come down through uncut hemlocks: what the brook is fed with, and what it could be again. */
+export const WHOLE_WATER = { summerC: SUMMER_SHADED_C, summerDO: 10, turbidity: 0.1 } as const;
 
 export const MODE_FLAGS: Record<GameMode, SimFlags> = {
-  lab: { seasons: false, disturbances: false, objectives: false, crew: false, maturity: false, economy: false },
-  sandbox: { seasons: true, disturbances: false, objectives: false, crew: false, maturity: true, economy: false },
-  campaign: { seasons: true, disturbances: true, objectives: true, crew: true, maturity: true, economy: true },
-  /** First-person exploration: walking and real time pace play instead of crew hours and funds. */
-  expedition: { seasons: true, disturbances: true, objectives: true, crew: false, maturity: true, economy: false },
-  /** The story: explore, record and read the land at any pace. The stream is still yours to mend. */
-  naturalist: { seasons: true, disturbances: false, objectives: false, crew: false, maturity: true, economy: false },
+  lab: { seasons: false, disturbances: false, gentle: false, objectives: false, crew: false, maturity: false, economy: false },
+  sandbox: { seasons: true, disturbances: false, gentle: false, objectives: false, crew: false, maturity: true, economy: false },
+  /** Deadlines, a budget and a crew. Not offered to players; the harder rules are kept tested. */
+  campaign: { seasons: true, disturbances: true, gentle: false, objectives: true, crew: true, maturity: true, economy: true },
+  /** The game: explore, work out what happened, and mend the brook, at any pace. */
+  naturalist: { seasons: true, disturbances: true, gentle: true, objectives: true, crew: false, maturity: true, economy: false },
 };
 
 export const CREW_ACTIONS_PER_DAY = 6;
@@ -187,6 +188,10 @@ export class WatershedSim {
   /** Fauna ids ever recorded, for first-sighting bonuses. */
   sighted: string[] = [];
   readonly rng: Rng;
+  /** Whether it rains hard on a day, from whatever keeps the weather. */
+  rainsHard: (day: number) => boolean = () => false;
+  /** Whether an animal that changes the brook may come, from whatever keeps the story. */
+  welcomes: (id: 'beaver') => boolean = () => false;
 
   private readonly baseMoisture = new Map<Tile, number>();
   private readonly listeners = new Set<ChangeListener>();
@@ -241,13 +246,17 @@ export class WatershedSim {
     }
     for (const [x, z] of streamCells) this.streamPath.push(this.tile(x, z)!);
 
-    if (this.flags.objectives) this.objectives = OBJECTIVES.map((o) => ({ id: o.id, status: 'active' }));
+    if (this.flags.objectives) this.objectives = WatershedSim.goals();
 
     // Settle the degraded baseline into steady state before day 0.
     for (let i = 0; i < 15; i++) this.stepEnvironment();
     this.evaluateFauna(true);
     this.sighted = Object.keys(this.faunaCounts());
-    this.record('info', 'Survey begins: a silted, sun-baked stream cuts through cleared meadow. Restore the watershed!');
+    this.record('info', 'The brook runs brown and open to the sun, through a field where there were trees.');
+  }
+
+  private static goals(): ObjectiveState[] {
+    return OBJECTIVES.map((o) => ({ id: o.id, status: 'active' }));
   }
 
   private buildStreamPath(): Array<[number, number]> {
@@ -323,6 +332,11 @@ export class WatershedSim {
     let cover = tile.grassCover - tile.invasive * 0.4;
     for (const p of tile.plants) cover += (getFlora(p.speciesId)?.cover ?? 0) * p.health;
     return clamp(cover);
+  }
+
+  /** Whether anybody has begun to mend it. */
+  get tended(): boolean {
+    return this.tiles.some((t) => t.plants.length > 0 || t.hasRiffle);
   }
 
   /** Stream tiles impounded by a beaver dam (the dam reach plus a short backwater upstream). */
@@ -424,16 +438,16 @@ export class WatershedSim {
       if (met && p.state.streak >= (p.def.sustainDays ?? 1)) {
         p.state.status = 'complete';
         p.state.day = this.day;
-        this.record('goal', `★ Objective complete: ${p.def.title}!`);
+        this.record('goal', this.flags.gentle ? p.def.met : `★ Objective complete: ${p.def.title}!`);
         if (this.flags.economy && !p.def.final) {
           this.funds += ECONOMY.objectiveReward;
           this.record('goal', `Grant award: +${ECONOMY.objectiveReward} funds for meeting "${p.def.title}".`);
         }
-        if (p.def.final) {
+        if (p.def.final && !this.flags.gentle) {
           this.status = 'won';
           this.record('goal', `The watershed is restored! ${this.stars}/${this.objectives.length} objectives achieved.`);
         }
-      } else if (this.day > p.def.deadline) {
+      } else if (this.day > p.def.deadline && !this.flags.gentle) {
         p.state.status = 'failed';
         p.state.day = this.day;
         this.record('warning', `Objective missed: ${p.def.title}.`);
@@ -444,7 +458,7 @@ export class WatershedSim {
       }
     }
 
-    if (this.status !== 'playing') return;
+    if (this.status !== 'playing' || this.flags.gentle) return;
     this.lowHealthDays = this.health().score <= COLLAPSE_SCORE ? this.lowHealthDays + 1 : 0;
     if (this.lowHealthDays === 2) this.record('warning', 'The watershed is collapsing! Act fast or the survey will be abandoned.');
     if (this.lowHealthDays >= COLLAPSE_DAYS) {
@@ -494,8 +508,14 @@ export class WatershedSim {
     if (snap.version !== SNAPSHOT_VERSION) throw new Error(`Unsupported save version ${snap.version}`);
     if (snap.seed !== this.seed || snap.tiles.length !== this.tiles.length) throw new Error('Save belongs to a different watershed.');
     const s = structuredClone(snap);
-    this.mode = s.mode;
-    this.flags = { ...MODE_FLAGS[s.mode] };
+    // There was once a challenge with deadlines beside the field book. Its games go on as the one game there is now.
+    this.mode = s.mode in MODE_FLAGS ? s.mode : 'naturalist';
+    this.flags = { ...MODE_FLAGS[this.mode] };
+    if (this.flags.objectives && !s.objectives.length) s.objectives = WatershedSim.goals();
+    if (this.flags.gentle) {
+      s.status = 'playing';
+      for (const o of s.objectives) if (o.status === 'failed') Object.assign(o, { status: 'active', day: undefined, streak: 0 });
+    }
     this.day = s.day;
     this.status = s.status;
     this.weather = s.weather;
@@ -783,11 +803,11 @@ export class WatershedSim {
 
     let upstream: WaterState = {
       flow: baseFlow,
-      turbidity: storm ? 0.3 : 0.1,
+      turbidity: storm ? 0.3 : WHOLE_WATER.turbidity,
       tempC: season.shadedWaterC,
       dissolvedOxygen: 10,
-      summerC: SUMMER_SHADED_C,
-      summerDO: 10,
+      summerC: WHOLE_WATER.summerC,
+      summerDO: WHOLE_WATER.summerDO,
     };
     let carriedTurbidity = upstream.turbidity;
     for (const tile of this.streamPath) {

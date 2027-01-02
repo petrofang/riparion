@@ -10,7 +10,7 @@ import placesData from '../data/places.json';
 import skyData from '../data/constellations.json';
 import speciesData from '../data/species.json';
 import treesData from '../data/trees.json';
-import { CaseBook, type CaseRecord, type CaseStatus, type Verdict } from './CaseFile';
+import { CaseBook, type CaseRecord, type CaseStatus, type Gift, type Verdict } from './CaseFile';
 import { CoreBook, firstReading, settles } from './Coring';
 import { Crafts, type Craft, type CraftStep } from './Crafts';
 import type { FieldTool } from './Field';
@@ -63,6 +63,8 @@ export type ExpeditionEvent =
   | { type: 'case_solved'; case: StoryCase; verdict: Verdict }
   | { type: 'tool'; tool: FieldTool }
   | { type: 'page'; case: StoryCase; text: string }
+  /** What a mystery gives that is neither a tool nor a place. */
+  | { type: 'gift'; case: StoryCase; gift: Gift }
   | { type: 'craft'; craft: Craft; step: CraftStep }
   | { type: 'trip_offered'; trip: Trip }
   | TripEvent
@@ -107,6 +109,8 @@ export class Expedition {
   readonly cases: CaseBook;
   /** In the order they were earned, which is their order on the toolbar. */
   readonly tools = new Set<FieldTool>(startingTools());
+  /** Tools found to be owing when a save was opened, because a mystery solved long ago gives more now. */
+  late: FieldTool[] = [];
   readonly surveys: SurveyBook;
   /** How far the arguments have got that are not a choice of one idea in four. */
   readonly reasoning: Reasoning;
@@ -192,7 +196,7 @@ export class Expedition {
 
   /** Whether the planting kit has seedlings of this kind in it, for somebody who carries one. */
   carriesSeedling(id: string): boolean {
-    return id !== CHESTNUT || this.chestnut.seedlings || (this.mode !== 'naturalist' && this.mode !== 'expedition');
+    return id !== CHESTNUT || this.chestnut.seedlings || this.mode !== 'naturalist';
   }
 
   /** Unsolved cases, known or not, in which a tool is of use. */
@@ -365,8 +369,9 @@ export class Expedition {
     const c = this.cases.get(caseId) as StoryCase | undefined;
     if (verdict.outcome !== 'solved' || before || !c) return verdict;
     this.onEvent?.({ type: 'case_solved', case: c, verdict });
-    const { tool, reveals, page } = c.reward;
-    if (tool && isTool(tool) && !this.tools.has(tool)) {
+    const { tools, reveals, page, gift } = c.reward;
+    for (const tool of tools ?? []) {
+      if (!isTool(tool) || this.tools.has(tool)) continue;
       this.tools.add(tool);
       this.onEvent?.({ type: 'tool', tool });
     }
@@ -376,6 +381,10 @@ export class Expedition {
       this.onEvent?.({ type: 'place_revealed', place: id, name: this.land.place(id).name });
     }
     if (page) this.onEvent?.({ type: 'page', case: c, text: page });
+    if (gift) {
+      if (gift.ability) this.crafts.grant(gift.ability);
+      this.onEvent?.({ type: 'gift', case: c, gift });
+    }
     this.review();
     return verdict;
   }
@@ -500,8 +509,9 @@ export class Expedition {
     this.tools.clear();
     const old = saved && raw.logbook && !(Number(raw.version) >= 2);
     // Nothing ever earned is taken away: not by the save's age, nor by a case that now rewards something else.
-    const earned = (this.cases.cases as StoryCase[]).flatMap((c) => (this.cases.state(c.id).solved && c.reward.tool ? [c.reward.tool] : []));
+    const earned = (this.cases.cases as StoryCase[]).flatMap((c) => (this.cases.state(c.id).solved ? (c.reward.tools ?? []) : []));
     for (const t of [...ids(raw.tools), ...startingTools(mode), ...(old ? ONCE_FREE : []), ...earned]) if (isTool(t)) this.tools.add(t);
+    this.late = old ? [] : [...this.tools].filter((t) => earned.includes(t) && !ids(raw.tools).includes(t));
     this.revealed.clear();
     // A case solved long ago may point somewhere new by now.
     const shown = (this.cases.cases as StoryCase[]).flatMap((c) => (this.cases.state(c.id).solved ? (c.reward.reveals ?? []) : []));
@@ -512,6 +522,7 @@ export class Expedition {
     this.cores.load(raw.cores);
     this.reasoning.load(raw.reasoning);
     this.crafts.load(raw.crafts);
+    for (const c of this.cases.cases) if (c.reward.gift?.ability && this.cases.state(c.id).solved) this.crafts.grant(c.reward.gift.ability);
     this.trips.load(raw.trips);
     this.bookDay = typeof raw.bookDay === 'number' ? raw.bookDay : null;
     const chestnut = raw.chestnut as { met?: unknown; seedlings?: unknown } | undefined;

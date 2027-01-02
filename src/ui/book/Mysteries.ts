@@ -219,12 +219,13 @@ export class Mysteries implements Section {
       const name = esc(cases.clueName(id));
       return e ? go(`entry:${e.key}`, `<canvas data-sketch="${esc(e.key)}" aria-hidden="true"></canvas><b>${name}</b>`, 'bk-thumb') : `<div class="bk-thumb">${cluePicture(this.desk, c, id)}<b>${name}</b></div>`;
     }).join('');
-    const { tool, reveals, page } = c.reward;
+    const { tools, reveals, page, gift } = c.reward;
     const left = [
-      tool ? `her ${esc(toolRecord(tool)?.name.toLowerCase() ?? tool)}` : '',
+      ...(tools ?? []).map((t) => `her ${esc(toolRecord(t)?.name.toLowerCase() ?? t)}`),
       ...(reveals ?? []).map((id) => `the way to ${go(`place:${id}`, esc(logbook.entry(id, 'place')?.name.replace(/^The /, 'the ') ?? id), 'bk-link')}${this.desk.told(`p:${id}`)}`),
     ].filter(Boolean);
-    const reward = left.length ? `<p class="bk-reward">It brought you ${left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left[left.length - 1]}` : left[0]}.</p>` : '';
+    const given = gift ? `<h3>${esc(gift.title)}</h3><p>${this.desk.words.text(gift.text)}</p>` : '';
+    const reward = given + (left.length ? `<p class="bk-reward">It brought you ${left.length > 1 ? `${left.slice(0, -1).join(', ')} and ${left[left.length - 1]}` : left[0]}.</p>` : '');
     return {
       crumbs: [[c.title, null]],
       left: `${this.heading(c)}<p class="lb-question">${esc(c.question)}</p>

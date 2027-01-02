@@ -50,6 +50,8 @@ export class ProgressNotes {
       const tip = !this.explained && TAKING_IN.has(e.step.id) ? 'Hold <kbd>V</kbd> on nothing in particular to take in where you are: the view, the ground, water or the sky.' : undefined;
       if (tip) this.explained = true;
       this.card(e.craft.name, e.step.title, e.step.gives, tip, `craft:${e.craft.id}`);
+    } else if (e.type === 'gift') {
+      this.card(`From ${e.case.title}`, e.gift.title, e.gift.text, '', `case:${e.case.id}`);
     } else if (e.type === 'trip_offered') {
       this.toast('Maren left you something to do. It is in your field book, under Skills: {}.', 'event', { join: `<b>${e.trip.title}</b>`, leads: `trip:${e.trip.id}` });
     } else if (e.type === 'trip_done') {
@@ -59,7 +61,7 @@ export class ProgressNotes {
       this.toast(`<b>A grown chestnut, alive and sound.</b> There are very few. This one has been lucky, not immune: the blight may simply never have reached it.${kit}`, 'goal', { leads: 'entry:flora:american_chestnut' });
     } else if (e.type === 'trip_step') this.render(e.step.text);
     if (e.type === 'trip_step' || e.type === 'trip_done') this.scene.cues?.pencil();
-    if (e.type === 'craft') this.scene.cues?.newPage();
+    if (e.type === 'craft' || e.type === 'gift') this.scene.cues?.newPage();
     if (e.type === 'survivor') this.scene.cues?.discovery();
   }
 
@@ -70,7 +72,7 @@ export class ProgressNotes {
     const known = new Set([...this.expedition.openCases, ...this.expedition.sealedCases].map((c) => c.id));
     const uses = this.expedition.usesFor(t.id);
     const next = uses.find((c) => known.has(c.id)) ?? uses[0];
-    const helps = !next ? '' : known.has(next.id) ? `It may be what you need for “${next.title}”.` : 'You have not come to the place it is for. You will know it when you do.';
+    const helps = id === 'kit' ? 'It is for the brook you have just asked about. Alder first, on the bank, close in to the water.' : !next ? '' : known.has(next.id) ? `It may be what you need for “${next.title}”.` : 'You have not come to the place it is for. You will know it when you do.';
     const key = this.keyFor(id);
     this.toast(`${picture(id, { size: 84 })}<div><small>Now in your pack${key ? `, on key ${key}` : ''}</small><h3>${t.name}</h3><p>${t.gives}</p><p>${t.notice}</p>${helps ? `<p class="helps">${helps}</p>` : ''}</div>`, 'tool', { page: 'tool-card' });
   }

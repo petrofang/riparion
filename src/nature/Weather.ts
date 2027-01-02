@@ -165,6 +165,8 @@ const saturation = (c: number): number => 6.112 * Math.exp((17.62 * c) / (243.12
 
 /** Rain (mm/h) and snow (cm/h) for the 0 – 1 strengths used everywhere else. */
 export const rainMm = (rain: number): number => 8 * rain ** 1.9;
+/** Rain in a day (mm) that carries bare soil into a brook: two or three days in a year here. */
+export const HARD_RAIN = 12;
 export const snowCm = (snowfall: number): number => 3.2 * snowfall ** 1.7;
 
 /**
@@ -662,6 +664,16 @@ export class WeatherModel {
     }
     for (; this.groundStep < steps; this.groundStep++) this.settle(this.groundNow, day + this.groundStep / 48, 0.5);
     return this.groundNow;
+  }
+
+  /** Rain (mm) over one day, from its dawn to the next. */
+  rainOn(day: number): number {
+    let mm = 0;
+    for (let h = 0; h < 24; h++) {
+      const w = this.at(day + h / 24);
+      if (w.tempC > -0.5) mm += rainMm(w.rain);
+    }
+    return mm;
   }
 
   /**

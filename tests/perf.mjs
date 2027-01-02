@@ -103,7 +103,7 @@ const TOGGLES = {
 async function main() {
   const { cdp } = await launch();
   await waitFor(() => cdp.eval(`/Renderer ready/.test(document.querySelector('.loading-note')?.textContent ?? '')`), 60000, '3D renderer');
-  await cdp.eval(`document.querySelector('[data-choice="expedition"]').click()`);
+  await cdp.eval(`document.querySelector('[data-choice="naturalist"]').click()`);
   await waitFor(() => cdp.eval(`!!window.canopy?.hud`), 20000, 'HUD');
   await cdp.eval(`canopy.hud.hidePause()`);
   await waitFor(() => cdp.eval(`canopy.scene.fps > 0`), 60000, 'first frames');

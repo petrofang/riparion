@@ -169,6 +169,8 @@ export type Season = 'spring' | 'summer' | 'autumn' | 'winter';
 export interface SimFlags {
   seasons: boolean;
   disturbances: boolean;
+  /** Nothing is ever lost or too late: goals wait, and trouble comes singly and only once the brook is being mended. */
+  gentle: boolean;
   objectives: boolean;
   /** Limited field-crew actions per day. */
   crew: boolean;
@@ -187,7 +189,7 @@ export interface EconomyConfig {
   costs: { riffle: number; clearInvasive: number; removeDam: number };
 }
 
-export type GameMode = 'lab' | 'sandbox' | 'campaign' | 'expedition' | 'naturalist';
+export type GameMode = 'lab' | 'sandbox' | 'campaign' | 'naturalist';
 export type GameStatus = 'playing' | 'won' | 'lost';
 
 export interface WeatherState {
@@ -206,6 +208,8 @@ export interface ObjectiveDef {
   id: string;
   title: string;
   description: string;
+  /** What is said when it comes about, where nobody set a date for it. */
+  met: string;
   deadline: number;
   final?: boolean;
   /** Conditions must hold for this many consecutive days. */
