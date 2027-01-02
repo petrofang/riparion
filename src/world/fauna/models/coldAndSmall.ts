@@ -3,7 +3,7 @@ import { along, lep, velvet, type LepOpts, type Outline } from './invertebrates'
 import { Loft, MeshKit, mixRgb, ramp, rgb, type Paint, type PaintFn, type Station } from './MeshKit';
 import type { AnimalModel } from './Rig';
 
-/** American toad, painted turtle and viceroy. */
+/** American toad, painted turtle, viceroy and monarch. */
 
 /* ---------------------------------------------------------------- American toad (unit = snout to vent) */
 
@@ -172,8 +172,44 @@ const viceroy = lep(
   0.32,
 );
 
+/* ---------------------------------------------------------------- monarch (unit = body length) */
+
+const monarchFore: Outline = [[0.42, 0.46], [1.05, 0.8], [1.45, 0.82], [1.52, 0.6], [1.36, 0.22], [1.2, -0.1], [1.0, -0.28], [0.5, -0.28]];
+/** Bigger and brighter than a viceroy, with no line across the hindwing, and slow on the wing. */
+const monarch = lep(
+  {
+    fore: monarchFore,
+    hind,
+    foreTop: margin(rgb(0xd9701a)),
+    hindTop: margin(rgb(0xd9741e)),
+    foreUnder: margin(rgb(0xd58a48)),
+    hindUnder: margin(rgb(0xd9a868)),
+    body: () => velvet(rgb(0x16120f), { spots: 0.35, grain: 0.5 }),
+    bodyR: 0.08,
+    antenna: 'club',
+    antennaC: rgb(0x1a1512),
+    marks: [
+      ...[0.3, 0.42, 0.54, 0.68, 0.84].map((v) => vein('fore', monarchFore, v, 0.019)),
+      ...[0.16, 0.32, 0.48, 0.64, 0.8].map((v) => vein('hind', hind, v, 0.018)),
+      // The wingtip is black.
+      { wing: 'fore', side: 'both', paint: black, pts: [[0.8, 0.68], [1.0, 0.77], [1.22, 0.42], [1.1, 0.34]] },
+    ],
+    dots: [
+      ...pearls('fore', monarchFore, 0.36, 0.88, 9, 0.95), ...pearls('fore', monarchFore, 0.42, 0.86, 7, 0.89),
+      ...pearls('hind', hind, 0.18, 0.86, 10, 0.95), ...pearls('hind', hind, 0.24, 0.82, 8, 0.89),
+      ...([[1.06, 0.66], [1.16, 0.54]] as const).map((at) => ({ wing: 'fore' as const, at: [at[0], at[1]] as [number, number], r: 0.032, paint: velvet(rgb(0xe3a468)), side: 'both' as const })),
+    ],
+    rows: [5, 11],
+  },
+  5,
+  0.78,
+  0.6,
+  1.5,
+);
+
 export const COLD_AND_SMALL: Record<string, AnimalModel> = {
   american_toad: { ...toad, stride: 2 },
   painted_turtle: { build: buildPainted, animate: turtleMotion, stride: 0.3, blend: 4 },
   viceroy,
+  monarch,
 };

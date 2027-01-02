@@ -22,7 +22,7 @@ const VISIBLE_RATIO = 1 / 1100;
 const BUILDS_PER_FRAME = 1;
 
 /** Dead side branch: a crooked, tapering rod along +Z, one unit long and one unit thick. */
-function branchGeometry(): THREE.BufferGeometry {
+export function branchGeometry(): THREE.BufferGeometry {
   const g = new THREE.CylinderGeometry(0.35, 1, 1, 6, 5).translate(0, 0.5, 0).rotateX(Math.PI / 2);
   const p = g.attributes.position;
   for (let i = 0; i < p.count; i++) {

@@ -117,16 +117,16 @@ function buildLep(o: LepOpts, lengthCm: number) {
   return k.build();
 }
 
-/** `rest`: wing angle above flat when settled; `bask` slowly opens and closes them. */
+/** `rest`: wing angle above flat when settled; `bask` slowly opens and closes them, `pace` radians a second. */
 const lepMotion =
-  (hz: number, rest: number, bask: number): Animator =>
+  (hz: number, rest: number, bask: number, pace: number): Animator =>
   (r, s) => {
     const { w, time, seed } = s;
     const fly = ramp(0.1, 0.6, w.fly);
     const glide = Math.sin(time * 0.9 + seed * 5) > 0.72 ? 0.25 : 1;
     const f = time * hz * Math.PI * 2 + seed * 9;
     const beat = 0.45 + Math.sin(f) * 0.95 * glide;
-    const settle = rest + bask * Math.sin(time * 0.7 + seed * 3) + pulse(time, seed, 6, 0.1) * 0.25 * (rest > 1 ? -1 : 1);
+    const settle = rest + bask * Math.sin(time * pace + seed * 3) + pulse(time, seed, 6, 0.1) * 0.25 * (rest > 1 ? -1 : 1);
     const a = settle * (1 - fly) + beat * fly;
     r.move('root', 0, Math.sin(f) * -0.12 * fly, 0);
     r.rot('body', -0.25 * fly);
@@ -137,7 +137,7 @@ const lepMotion =
     }
   };
 
-export const lep = (o: LepOpts, hz: number, rest: number, bask: number): AnimalModel => ({ build: (cm) => buildLep(o, cm), animate: lepMotion(hz, rest, bask), stride: 1, blend: 6 });
+export const lep = (o: LepOpts, hz: number, rest: number, bask: number, pace = 0.7): AnimalModel => ({ build: (cm) => buildLep(o, cm), animate: lepMotion(hz, rest, bask, pace), stride: 1, blend: 6 });
 
 export const velvet = (c: Rgb, extra: Omit<Paint, 'c'> = {}): Paint => ({ c, grain: 0.3, gloss: 0.08, ...extra });
 

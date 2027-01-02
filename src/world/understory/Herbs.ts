@@ -758,8 +758,12 @@ const joePyeWeed: Builder = (p) => {
       const q: Point = [top[0] + Math.sin(a) * t * 0.115, top[1] + 0.095 * (1 - t * t * 0.75) + s.rand(-0.006, 0.006), top[2] + Math.cos(a) * t * 0.115];
       if (i % 3 === 0) s.tube([top, q], 0.0014, mix(p.stem, purple, 0.4), p.stem, 2);
       const c = s.vary(color, 0.13);
-      s.blob(frame(q, i), 0.036, 0.026, 0.036, c, 0, tone(c, 0.68));
-      for (let j = 0; j < 4; j++) s.spine(frame(q, j * 1.6 + i, 0.75), 0.043, 0.017, c, mix(c, WHITE, 0.25));
+      // A tuft of little brushes, palest at the tips.
+      for (let j = 0; j < 7; j++) {
+        const b = j * GOLDEN + i;
+        const out = j ? 0.021 : 0;
+        s.blob(frame([q[0] + Math.sin(b) * out, q[1] + (j ? s.rand(-0.004, 0.006) : 0.01), q[2] + Math.cos(b) * out], b), 0.0135, 0.0155, 0.0135, mix(c, WHITE, 0.3), 0, tone(c, 0.85));
+      }
     }
   }
 };
@@ -821,6 +825,44 @@ const goldenrod: Builder = (p) => {
         const c = s.vary(color, 0.14);
         for (const side of [0, 1]) s.leaf(frame([q[0], q[1] - 0.001, q[2]], yaw + (side ? 0.9 : -0.9) + s.rand(-0.4, 0.4), 0.6), 0.024, 0.02, c, { segments: 1, outline: 'round', arch: 0, soft: 0.6 });
       }
+    }
+  }
+};
+
+/** Flower heads of a common milkweed clump of this height (m): the middle of each ball, and its radius. */
+export function milkweedHeads(h: number): Array<{ at: Point; r: number }> {
+  return milkweedStems(h).flatMap((path, k) =>
+    [[1, 0, 0.044], [0.86, 0.075, 0.039], [0.74, 0.085, 0.034]].slice(0, k ? 2 : 3).map(([t, out, r], i) => {
+      const q = along(path, t);
+      const a = k * 2.3 + i * 2.6 + 0.4;
+      return { at: [q[0] + Math.sin(a) * out, q[1] + 0.035, q[2] + Math.cos(a) * out] as Point, r };
+    }));
+}
+const milkweedStems = (h: number): Point[][] => [1, 0.88, 0.76].map((tall, k) => arcPath([Math.sin(k * 2.1) * 0.13 * Math.min(1, k), 0, Math.cos(k * 2.1) * 0.13 * Math.min(1, k)], k * 2.1 + 0.5, h * tall, 0.05, 4));
+
+/** Stout stems with broad paired leaves, and balls of dusty pink flowers where the upper ones join. */
+const milkweed: Builder = (p) => {
+  const { s, h } = p;
+  const stem = mix(p.stem, hex('#8a8f6a'), 0.4);
+  for (const path of milkweedStems(h)) {
+    s.tube(path, [0.0065, 0.004], stem, stem, 5);
+    const leaf = leafFn(p, 0.165, 0.078, { outline: 'oval', segments: 4, arch: 0.55, fold: 0.16 });
+    for (let i = 0; i < 7; i++) {
+      const at = along(path, 0.2 + i * 0.125);
+      whorl(p, at[1], 2, leaf, { at, pitch: 0.42, yaw: i * (Math.PI / 2) + 0.3 });
+    }
+  }
+  if (!p.bloom) return;
+  for (const { at, r } of milkweedHeads(h)) {
+    s.blob(frame(at), r * 0.82, r * 0.82, r * 0.82, tone(p.flower, 0.9), 1);
+    const n = s.pick(58, 9);
+    for (let i = 0; i < n; i++) {
+      const v = 1 - (2 * (i + 0.5)) / n;
+      const a = i * GOLDEN;
+      const out = Math.sqrt(1 - v * v) * r;
+      const q: Point = [at[0] + Math.sin(a) * out, at[1] + v * r, at[2] + Math.cos(a) * out];
+      const c = s.vary(p.flower, 0.14);
+      s.blob(frame(q, a), s.pick(0.0092, 0.017), s.pick(0.0082, 0.015), s.pick(0.0092, 0.017), mix(c, WHITE, 0.35), 0, tone(c, 0.85));
     }
   }
 };
@@ -958,6 +1000,7 @@ export const HERBS: Record<string, Builder> = {
   joe_pye_weed: joePyeWeed,
   new_england_aster: aster,
   canada_goldenrod: goldenrod,
+  common_milkweed: milkweed,
   diapensia,
   mountain_cranberry: mountainCranberry,
   bigelows_sedge: sedge,
