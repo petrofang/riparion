@@ -10,6 +10,8 @@ import { EvidenceField } from './evidence/EvidenceField';
 import { applyEvidenceSeason } from './evidence/EvidenceModels';
 import { FAUNA_RECORDS, FLORA_RECORDS } from '../nature/Expedition';
 import { dayPart } from '../nature/Land';
+import { leafageOf, type Leafage } from '../nature/Leafage';
+import { reachAt, type Reach } from '../nature/Reach';
 import { loadForest, nearestLeaner, type GrownTree } from '../nature/Forest';
 import { IRON_STRENGTH } from '../nature/Wayfinding';
 import { FaunaDirector, type FaunaContext } from './fauna/FaunaDirector';
@@ -44,7 +46,7 @@ import { vernalFillAt } from '../nature/Land';
 import type { PlacedEvidence } from '../nature/EvidencePlan';
 import type { TrailEnd } from '../nature/TrackPlan';
 import { snowUnder } from '../nature/TrackGround';
-import { Ambience } from '../sound/Ambience';
+import { Ambience, EARSHOT } from '../sound/Ambience';
 import { AlarmSounds } from '../sound/AlarmSounds';
 import { CallSynth } from '../sound/CallSynth';
 import { Cues } from '../sound/Cues';
@@ -61,6 +63,8 @@ import { WonderDirector } from './wonders/WonderDirector';
 /** Seconds of real time per in-game day. */
 export const DAY_SECONDS = 480;
 const DAWN = 0.25;
+/** Crowns within this far (m) of a listening place are heard from it. */
+const CROWN_RANGE = 15;
 /** How far off a creaking trunk is heard (m). */
 const CREAK_RANGE = 30;
 /** After a good night the morning lingers for about an hour and a half after waking. */
@@ -185,6 +189,7 @@ export class SceneManager {
   private pondDistance = Infinity;
   /** The nearest tree that leans on its neighbours. */
   private leaner: GrownTree | null = null;
+  private leafage: Leafage[] = [];
   private callSeed = 1;
   private canopyTimer = 0;
   private canopyTarget = 0;
@@ -611,8 +616,8 @@ export class SceneManager {
     return [...this.foliage.observables(x, z, 16), ...this.wildlife.observables(), ...this.evidence.observables(x, z), ...this.fauna.observables(), ...this.passage.observables(), ...this.understory.observables(), ...this.wonders.observables(), ...this.fallenWood.observables(), ...(this.tracks?.observables(x, z) ?? [])];
   }
 
-  /** Distance and flow of the nearest stream reach, for sound and HUD. */
-  private nearestReach(): { dist: number; flow: number; riffle: number } {
+  /** Distance, flow and depth of the nearest stream reach, for its sound. */
+  private nearestReach(): Reach & { dist: number } {
     const px = this.player.position.x;
     const pz = this.player.position.z;
     const dist = this.terrain.distanceToStream(px, pz);
@@ -628,7 +633,7 @@ export class SceneManager {
       }
       if (t.hasRiffle) riffle = Math.max(riffle, Math.exp(-d / 12));
     }
-    return { dist, flow, riffle };
+    return { dist, ...reachAt(pz, (z) => this.terrain.axisX(z), flow, riffle) };
   }
 
   /** Animal voices and the sound of the place itself, heard from where the player stands. */
@@ -644,6 +649,7 @@ export class SceneManager {
       this.voices.setHabitat(this.here);
       this.pondDistance = Math.min(...land.waters.map((w) => Math.max(0, Math.hypot(w.x - x, w.z - z) - Math.min(w.rx, w.rz))));
       this.leaner = nearestLeaner(this.landscape.trees.near(x, z, CREAK_RANGE), x, z);
+      this.leafage = EARSHOT.map(([dx, dz]) => leafageOf(this.landscape.trees.near(x + dx, z + dz, CROWN_RANGE)));
     }
     this.voices.setListener(x, this.camera.position.y, z, ahead.x, ahead.z);
     const lean = this.leaner && { x: this.leaner.x - x, z: this.leaner.z - z, d: Math.hypot(this.leaner.x - x, this.leaner.z - z) };
@@ -663,6 +669,10 @@ export class SceneManager {
       snow: this.weather.snowCover(this.player.position.y, this.yearPhase),
       health: this.healthCache,
       leaner: lean && { distance: lean.d, side: (lean.z * ahead.x - lean.x * ahead.z) / (Math.hypot(ahead.x, ahead.z) * Math.max(2.5, lean.d)), dbhCm: this.leaner!.dbhCm },
+      stands: this.leafage.map((l, i) => {
+        const [dx, dz] = EARSHOT[i];
+        return { ...l, gust: gustAt(x + dx, z + dz), side: (dz * ahead.x - dx * ahead.z) / (Math.hypot(ahead.x, ahead.z) * (Math.hypot(dx, dz) || 1)) };
+      }),
     });
   }
 
@@ -872,7 +882,7 @@ export class SceneManager {
       dt,
       streamDist: reach.dist,
       flow: reach.flow,
-      riffle: reach.riffle,
+      depth: reach.depth,
       fallsDist: this.camera.position.distanceTo(this.falls) / this.weather.here.carry,
       campDist: this.camp.fireDistance(this.player.position.x, this.player.position.z),
       storm: this.weather.here.rain,

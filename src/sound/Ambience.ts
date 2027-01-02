@@ -1,7 +1,10 @@
 import type { DayPart, HabitatId } from '../nature/types';
+import type { Leafage } from '../nature/Leafage';
 import { cricketChirps } from '../nature/Weather';
 import type { Season } from '../sim/Types';
 import { CREAKS, creaksFor, creakSteps } from './Creak';
+import { leafMix, type LeafKind } from './Leaves';
+import { makeLoops } from './loops';
 import { limiter, loopBuffer, noteBuffer } from './graph';
 import { seededRng, Take, type Note } from './Score';
 
@@ -35,7 +38,20 @@ export interface AmbienceState {
   health: number;
   /** The nearest tree that leans, which is the one that creaks. */
   leaner?: Leaner | null;
+  /** The trees at each of EARSHOT. Left out, they are guessed from the habitat. */
+  stands?: readonly Stand[];
 }
+
+/** Trees heard from one of the places round the listener. */
+export interface Stand extends Leafage {
+  /** −1 to the listener's left … 1 to the right. */
+  side: number;
+  /** The gust passing over them, as in AmbienceState. */
+  gust: number;
+}
+
+/** Places round the listener whose trees are heard apart (m east and south), so that a gust can be followed across a wood. */
+export const EARSHOT: ReadonlyArray<readonly [dx: number, dz: number]> = [[0, 0], [34, 0], [0, 34], [-34, 0], [0, -34]];
 
 export interface Leaner {
   /** Metres away. */
@@ -73,8 +89,7 @@ const HABITAT: Readonly<Record<HabitatId, Voicing>> = {
   vernal_pool: { leaves: 0.8, needles: 0.05, open: 0, trunks: 0.5, insects: 0.5 },
 };
 
-/** Beech and oak keep some dead leaves all winter, so hardwoods are never quite silent. */
-const LEAFINESS: Readonly<Record<Season, number>> = { spring: 0.55, summer: 1, autumn: 0.8, winter: 0.1 };
+const LEAFINESS: Readonly<Record<Exclude<Season, 'winter'>, number>> = { spring: 0.55, summer: 1, autumn: 0.8 };
 const WARMTH: Readonly<Record<Season, number>> = { spring: 0.3, summer: 0.9, autumn: 0.45, winter: 0 };
 const DRONE: Readonly<Record<Season, number>> = { spring: 0.12, summer: 1, autumn: 0.45, winter: 0 };
 const CRICKET: Readonly<Record<Season, number>> = { spring: 0, summer: 1, autumn: 0.65, winter: 0 };
@@ -86,18 +101,26 @@ const VOICINGS = Object.keys(HABITAT.stream) as Array<keyof Voicing>;
 
 /** Seconds between parameter updates; gains glide between them. */
 const TICK = 0.12;
-/** Loudness of a creak right beside the listener. */
-const CREAK_LEVEL = 1.4;
+/** Loudness of a creak right beside the listener, and of leaves overall: both lie under the birds. */
+const CREAK_LEVEL = 0.8;
+const LEAF_LEVEL = 1.6;
+const NEEDLE_LEVEL = 0.1;
+/** Turns wind and gust into the leaves' own scale, calm to gale. */
+const LEAF_WIND = 0.24;
+/** Loudness of the trees overhead and of those farther off, and how much (Hz) distance dulls each. */
+const OVERHEAD = [0.75, 15000] as const;
+const AROUND = [0.42, 6000] as const;
 
 /** A looping sound with a filter and a level that glides instead of jumping. Silent until its loop is ready. */
 class Bed {
   readonly filter: BiquadFilterNode;
   private readonly ctx: BaseAudioContext;
   private readonly gain: GainNode;
+  private readonly panner: StereoPannerNode | null = null;
   private source: AudioBufferSourceNode | null = null;
   private level = 0;
 
-  constructor(ctx: BaseAudioContext, output: AudioNode, type: BiquadFilterType, hz: number, q: number, pan = 0) {
+  constructor(ctx: BaseAudioContext, output: AudioNode, type: BiquadFilterType, hz: number, q: number, pan?: number) {
     this.ctx = ctx;
     this.filter = ctx.createBiquadFilter();
     this.filter.type = type;
@@ -106,14 +129,16 @@ class Bed {
     this.gain = ctx.createGain();
     this.gain.gain.value = 0;
     this.filter.connect(this.gain);
-    if (pan) {
-      const panner = ctx.createStereoPanner();
-      panner.pan.value = pan;
-      this.gain.connect(panner).connect(output);
+    if (pan !== undefined) {
+      this.panner = ctx.createStereoPanner();
+      this.panner.pan.value = pan;
+      this.gain.connect(this.panner).connect(output);
     } else this.gain.connect(output);
   }
 
   load(buffer: AudioBuffer): void {
+    this.source?.stop();
+    this.source?.disconnect();
     this.source = this.ctx.createBufferSource();
     this.source.buffer = buffer;
     this.source.loop = true;
@@ -134,6 +159,10 @@ class Bed {
     this.gain.gain.setTargetAtTime(target, this.ctx.currentTime, seconds);
   }
 
+  turn(side: number, seconds: number): void {
+    this.panner?.pan.setTargetAtTime(side, this.ctx.currentTime, seconds);
+  }
+
   tune(hz: number, seconds: number): void {
     this.filter.frequency.setTargetAtTime(hz, this.ctx.currentTime, seconds);
   }
@@ -147,8 +176,10 @@ export class Ambience {
   private readonly ctx: BaseAudioContext;
   private readonly out: GainNode;
   private readonly damp: BiquadFilterNode;
-  private readonly leavesL: Bed;
-  private readonly leavesR: Bed;
+  /** A few leaves and a whole crown, at each place in EARSHOT. */
+  private readonly leaves: ReadonlyArray<readonly [few: Bed, many: Bed]>;
+  private readonly leafLoops: Partial<Record<LeafKind, readonly [few: AudioBuffer, many: AudioBuffer]>> = {};
+  private hanging: LeafKind | null = null;
   private readonly needlesL: Bed;
   private readonly needlesR: Bed;
   private readonly open: Bed;
@@ -188,8 +219,10 @@ export class Ambience {
     this.damp.Q.value = 0;
     this.damp.connect(this.out);
 
-    this.leavesL = new Bed(ctx, this.damp, 'bandpass', 3000, 0.45, -0.6);
-    this.leavesR = new Bed(ctx, this.damp, 'bandpass', 3400, 0.45, 0.6);
+    this.leaves = EARSHOT.map((_, i) => {
+      const bed = () => new Bed(ctx, this.damp, 'lowpass', (i ? AROUND : OVERHEAD)[1], 0, 0);
+      return [bed(), bed()];
+    });
     this.needlesL = new Bed(ctx, this.damp, 'bandpass', 560, 0.55, -0.5);
     this.needlesR = new Bed(ctx, this.damp, 'bandpass', 640, 0.55, 0.5);
     this.open = new Bed(ctx, this.damp, 'lowpass', 260, 0.3);
@@ -200,9 +233,8 @@ export class Ambience {
     this.pond = new Bed(ctx, this.damp, 'lowpass', 1500, 0);
 
     const make = (making: Making, ...beds: Bed[]) => this.making.push([making, (buffer) => beds.forEach((b) => b.load(buffer))]);
-    make(noiseLoop(ctx, 9, true), this.leavesL, this.leavesR);
-    make(noiseLoop(ctx, 8, false, 0.8), this.needlesL, this.needlesR);
-    make(noiseLoop(ctx, 7, false), this.open, this.moan);
+    make(noiseLoop(ctx, 8, 0.8), this.needlesL, this.needlesR);
+    make(noiseLoop(ctx, 7), this.open, this.moan);
     make(loopBuffer(ctx, pondEdge(), 13, 6), this.pond);
     make(loopBuffer(ctx, peeperChorus(), 11, 5), this.peepers);
     make(loopBuffer(ctx, nightCrickets(), 12, 4), this.crickets);
@@ -212,6 +244,7 @@ export class Ambience {
     this.making.push([single(ctx, frostCrack(), 40), (buffer) => this.cracks.push(buffer)]);
     this.making.push([single(ctx, treeCrickets(), 41), (buffer) => this.chirps.push(buffer)]);
     this.prepare('startRendering' in ctx ? Infinity : SLICE);
+    makeLoops(ctx, ['green', 'brown'], (kind, [few, many]) => (this.leafLoops[kind as LeafKind] = [few, many]));
   }
 
   /** Works through the waiting loops a few milliseconds at a time. */
@@ -267,15 +300,9 @@ export class Ambience {
     const wind = quiet * aside;
     this.damp.frequency.setTargetAtTime(16000 - 11500 * p.snow, this.ctx.currentTime, 1.5);
 
-    const leaf = 0.42 * v.leaves * cover * LEAFINESS[p.season] * wind;
-    this.leavesL.to(leaf * gl, 0.5);
-    this.leavesR.to(leaf * gr, 0.5);
-    // Dead leaves rattle higher and drier than green ones.
-    const bright = p.season === 'autumn' || p.season === 'winter' ? 1000 : 0;
-    this.leavesL.tune(2500 + bright + 900 * this.gustL, 0.6);
-    this.leavesR.tune(2800 + bright + 900 * this.gustR, 0.6);
+    this.rustle(p, cover, wind);
 
-    const needle = 0.4 * v.needles * cover * wind;
+    const needle = NEEDLE_LEVEL * v.needles * cover * wind;
     // Even a windless winter wood breathes a little.
     const still = 0.012 * p.snow * (1 - 0.7 * p.elevation);
     this.needlesL.to(needle * (0.05 + gl) + still, 0.8);
@@ -304,6 +331,27 @@ export class Ambience {
     this.peepers.tune(2600 + 7000 * Math.exp(-pond / 50), 1);
     const water = p.season === 'winter' ? 0 : Math.exp(-pond / 9);
     this.pond.to(water * (0.16 + 0.2 * Math.min(1.5, gl)), 0.8);
+  }
+
+  /** Leaves overhead and all round, each place stirred by the gust that is passing over it. */
+  private rustle(p: AmbienceState, cover: number, wind: number): void {
+    // Beech and oak keep some dead leaves all winter, so hardwoods are never quite silent.
+    const kind: LeafKind = p.season === 'winter' || p.season === 'autumn' ? 'brown' : 'green';
+    const loops = this.leafLoops[kind];
+    if (loops && this.hanging !== kind) {
+      this.hanging = kind;
+      for (const beds of this.leaves) beds.forEach((bed, i) => bed.load(loops[i]));
+    }
+    this.leaves.forEach(([few, many], i) => {
+      const guess = this.around.leaves * cover;
+      const at = p.stands?.[i] ?? { broad: guess, clinging: guess * 0.3, side: [0, 0.9, 0.3, -0.9, -0.3][i], gust: 0.2 + 1.1 * (i === 3 ? this.gustL : this.gustR) };
+      const level = LEAF_LEVEL * (i ? AROUND : OVERHEAD)[0] * (p.season === 'winter' ? 0.6 * at.clinging : at.broad * LEAFINESS[p.season]) * wind;
+      const mix = leafMix(p.wind * at.gust * LEAF_WIND);
+      few.to(level * mix[0], 0.35);
+      many.to(level * mix[1], 0.35);
+      few.turn(at.side * 0.9, 0.1);
+      many.turn(at.side * 0.9, 0.1);
+    });
   }
 
   private events(p: AmbienceState, dt: number): void {
@@ -364,43 +412,31 @@ export class Ambience {
   }
 }
 
-/** Seamless stereo noise: smooth air, or a grainy rustle whose loudness flickers like many small leaves. */
-function* noiseLoop(ctx: BaseAudioContext, seconds: number, grainy: boolean, softness = 0): Making {
+/** Seamless stereo noise: smooth air. */
+function* noiseLoop(ctx: BaseAudioContext, seconds: number, softness = 0): Making {
   const rate = ctx.sampleRate;
   const length = Math.floor(rate * seconds);
   const blend = Math.floor(rate * 0.5);
   const buffer = ctx.createBuffer(2, length, rate);
-  const flicker = 1 - Math.exp((-2 * Math.PI * 11) / rate);
   for (let ch = 0; ch < 2; ch++) {
     const data = buffer.getChannelData(ch);
     let b0 = 0;
     let b1 = 0;
     let b2 = 0;
-    let slow = 0;
-    let slower = 0;
     let soft = 0;
     for (let i = 0; i < length + blend; i++) {
       if (i % 48000 === 0) yield;
       const w = Math.random() * 2 - 1;
-      let s: number;
-      if (grainy) {
-        slow += (Math.random() * 2 - 1 - slow) * flicker;
-        slower += (slow - slower) * flicker;
-        const grain = Math.min(2.5, Math.abs(slower) * 70);
-        s = w * (0.25 + 0.75 * grain) * 0.5;
-      } else {
-        b0 = 0.99765 * b0 + w * 0.099046;
-        b1 = 0.963 * b1 + w * 0.2965164;
-        b2 = 0.57 * b2 + w * 1.0526913;
-        s = (b0 + b1 + b2 + w * 0.1848) * 0.2;
-      }
+      b0 = 0.99765 * b0 + w * 0.099046;
+      b1 = 0.963 * b1 + w * 0.2965164;
+      b2 = 0.57 * b2 + w * 1.0526913;
+      const s = (b0 + b1 + b2 + w * 0.1848) * 0.2;
       soft = soft * softness + s * (1 - softness);
-      s = soft;
-      if (i < length) data[i] = s;
+      if (i < length) data[i] = soft;
       else {
         // Fade the overrun into the beginning so the loop has no seam.
         const u = (i - length) / blend;
-        data[i - length] = data[i - length] * Math.sqrt(u) + s * Math.sqrt(1 - u);
+        data[i - length] = data[i - length] * Math.sqrt(u) + soft * Math.sqrt(1 - u);
       }
     }
   }

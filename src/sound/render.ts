@@ -5,7 +5,9 @@
 import faunaData from '../data/fauna.json';
 import type { FaunaRecord, HabitatId } from '../nature/types';
 import { Ambience, type AmbienceState } from './Ambience';
+import { brookMix, LAYERS, type Layer } from './Brook';
 import { CallSynth } from './CallSynth';
+import { makeLoops } from './loops';
 import { CUES, Cues, type CueName } from './Cues';
 import { compose, VOICES } from './voices';
 import { scoreDuration } from './Score';
@@ -64,6 +66,24 @@ export async function renderAmbience(seconds: number, state: Omit<AmbienceState,
   }
   ambience.update(s);
   return ctx.startRendering();
+}
+
+/** The brook at a few flows and depths. */
+export async function brookClips(): Promise<Clip[]> {
+  const places: Array<[string, number, number]> = [['summer trickle', 0.1, 0.05], ['over the stones', 0.45, 0.12], ['quiet pool', 0.25, 0.9], ['deep run', 0.65, 0.7], ['after heavy rain', 0.95, 0.55]];
+  return Promise.all(places.map(async ([title, flow, depth]) => {
+    const ctx = new OfflineAudioContext(2, 12 * RATE, RATE);
+    const mix = brookMix(flow, depth);
+    makeLoops(ctx, Object.keys(LAYERS) as Layer[], (id, [buffer]) => {
+      const source = ctx.createBufferSource();
+      const gain = ctx.createGain();
+      source.buffer = buffer;
+      gain.gain.value = mix[id as Layer];
+      source.connect(gain).connect(ctx.destination);
+      source.start();
+    });
+    return { title: `brook, ${title}`, note: `flow ${flow}, depth ${depth}`, buffer: await ctx.startRendering(), top: 9000 };
+  }));
 }
 
 const SEEDS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
@@ -131,6 +151,44 @@ export async function ambienceClips(): Promise<Clip[]> {
     await scene('rich cove, rain ends at 8 s', { habitat: 'rich_cove', wind: 0.6, storm: 1 }, 6000, (t, s) => { s.storm = t < 8 ? 1 : 0; }),
     await scene('walk: hardwood to spruce at 10 s', { wind: 1.4 }, 9000, (t, s) => { s.habitat = t < 10 ? 'hardwood' : 'spruce_fir'; }),
   ];
+}
+
+/** Loudness (dB) in the range of birdsong, in windows of a fifth of a second. */
+async function songBand(buffer: AudioBuffer, from = 0): Promise<number[]> {
+  const ctx = new OfflineAudioContext(1, buffer.length, RATE);
+  const source = ctx.createBufferSource();
+  source.buffer = buffer;
+  const low = new BiquadFilterNode(ctx, { type: 'highpass', frequency: 1900 });
+  const high = new BiquadFilterNode(ctx, { type: 'lowpass', frequency: 7000 });
+  source.connect(low).connect(high).connect(ctx.destination);
+  source.start();
+  const data = (await ctx.startRendering()).getChannelData(0);
+  const window = RATE / 5;
+  const out: number[] = [];
+  for (let i = from * RATE; i + window <= data.length; i += window) out.push(10 * Math.log10(data.subarray(i, i + window).reduce((s, v) => s + v * v, 0) / window + 1e-12));
+  return out.sort((a, b) => a - b);
+}
+
+/** How far (dB) the notes of a hermit thrush 15 m off stand above each sound of wind and water: a bird must always come through. */
+export async function birdClearance(): Promise<Array<[title: string, usual: number, least: number]>> {
+  const song = await songBand(await renderCall('hermit_thrush', 3, 0, -15, 'hardwood'));
+  const bird = song[Math.floor(song.length * 0.8)];
+  const base: Omit<AmbienceState, 'dt'> = {
+    habitat: 'hardwood', canopy: 0.9, season: 'summer', dayPart: 'dawn', wind: 1, storm: 0,
+    waterDistance: 200, pondDistance: 400, elevation: 0.3, snow: 0, health: 0,
+  };
+  const clear = async (title: string, buffer: AudioBuffer, from = 0): Promise<[string, number, number]> => {
+    const noise = await songBand(buffer, from);
+    return [title, Math.round(bird - noise[noise.length >> 1]), Math.round(bird - noise[Math.floor(noise.length * 0.98)])];
+  };
+  const rows: Array<[string, number, number]> = [];
+  for (const [title, change] of [
+    ['green leaves, hardly a breath', { wind: 0.3 }], ['green leaves, breeze', {}], ['green leaves, windy', { wind: 1.8 }], ['green leaves, height of a storm gust', { wind: 2.6, gust: 1.5 }],
+    ['brown leaves, breeze', { season: 'autumn' }], ['brown leaves, windy', { season: 'autumn', wind: 1.8 }], ['winter beech, breeze', { season: 'winter' }],
+    ['spruce, breeze', { habitat: 'spruce_fir', elevation: 0.6 }], ['spruce, windy', { habitat: 'spruce_fir', elevation: 0.6, wind: 1.8 }],
+  ] as Array<[string, Partial<AmbienceState>]>) rows.push(await clear(title, await renderAmbience(14, { ...base, ...change }), 4));
+  for (const clip of await brookClips()) rows.push(await clear(clip.title, clip.buffer));
+  return rows;
 }
 
 export function levels(clip: Clip): Levels {

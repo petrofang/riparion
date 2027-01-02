@@ -1,12 +1,14 @@
+import { brookMix, LAYERS, type Layer } from '../sound/Brook';
+import { makeLoops } from '../sound/loops';
+
 /** Everything the soundscape needs to know about the listener's surroundings each frame. */
 export interface SoundParams {
   dt: number;
   /** Metres to the stream centreline. */
   streamDist: number;
-  /** 0–1 flow of the nearest reach. */
+  /** 0–1 flow and depth of the nearest reach. */
   flow: number;
-  /** 0–1 proximity to a built riffle. */
-  riffle: number;
+  depth: number;
   /** Metres to the headwater falls. */
   fallsDist: number;
   /** Metres to the campfire. */
@@ -25,8 +27,9 @@ export class Soundscape {
   private ctx: AudioContext | null = null;
   private master!: GainNode;
   private noise!: AudioBuffer;
-  private stream!: GainNode;
-  private riffle!: GainNode;
+  /** Running water: each layer's level, and the air between it and the listener. */
+  private readonly brook = {} as Record<Layer, GainNode>;
+  private brookAir!: BiquadFilterNode;
   private falls!: GainNode;
   private rain!: GainNode;
   private rainTone!: BiquadFilterNode;
@@ -82,8 +85,27 @@ export class Soundscape {
       src.start(0, Math.random() * 3);
       return { gain: g, filter: f };
     };
-    this.stream = bed('bandpass', 1100, 0.6).gain;
-    this.riffle = bed('highpass', 2600, 0.4).gain;
+    this.brookAir = ctx.createBiquadFilter();
+    this.brookAir.type = 'lowpass';
+    this.brookAir.Q.value = 0;
+    this.brookAir.connect(this.master);
+    const layers = Object.keys(LAYERS) as Layer[];
+    for (const layer of layers) {
+      this.brook[layer] = ctx.createGain();
+      this.brook[layer].gain.value = 0;
+      this.brook[layer].connect(this.brookAir);
+    }
+    makeLoops(ctx, layers, (id, [buffer]) => {
+      const level = this.brook[id as Layer];
+      const source = ctx.createBufferSource();
+      source.buffer = buffer;
+      source.loop = true;
+      source.connect(level);
+      // The next update brings it up from silence.
+      level.gain.cancelScheduledValues(0);
+      level.gain.setValueAtTime(0, ctx.currentTime);
+      source.start(0, Math.random() * buffer.duration);
+    });
     this.falls = bed('lowpass', 900, 0.3).gain;
     const rain = bed('highpass', 1800, 0.3);
     this.rain = rain.gain;
@@ -109,8 +131,9 @@ export class Soundscape {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
     const near = Math.exp(-Math.max(0, p.streamDist - 2) / 8);
-    this.ramp(this.stream, near * (0.12 + 0.35 * p.flow));
-    this.ramp(this.riffle, near * p.riffle * 0.22);
+    const mix = brookMix(p.flow, p.depth);
+    for (const layer of Object.keys(mix) as Layer[]) this.ramp(this.brook[layer], near * mix[layer]);
+    this.brookAir.frequency.setTargetAtTime(2200 + 14000 * Math.exp(-Math.max(0, p.streamDist - 2) / 12), ctx.currentTime, 0.4);
     this.ramp(this.falls, Math.exp(-p.fallsDist / 35) * 0.9, 0.6);
     // Drizzle is a whisper; a downpour has weight under it.
     this.ramp(this.rain, p.storm > 0.01 ? 0.03 + 0.42 * p.storm ** 1.2 : 0, 1.2);

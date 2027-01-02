@@ -2,6 +2,10 @@ import { describe, expect, it } from 'vitest';
 import faunaData from '../src/data/fauna.json';
 import type { FaunaRecord } from '../src/nature/types';
 import { composeCue, CUES, type CueName } from '../src/sound/Cues';
+import { brookMix, LAYERS, type Layer } from '../src/sound/Brook';
+import { leafMix } from '../src/sound/Leaves';
+import { leafageOf } from '../src/nature/Leafage';
+import { reachAt } from '../src/nature/Reach';
 import { CREAKS, creaksFor, creakSteps } from '../src/sound/Creak';
 import { nearestLeaner, type GrownTree } from '../src/nature/Forest';
 import { fft } from '../src/sound/render';
@@ -182,5 +186,51 @@ describe('creaking trunks', () => {
     }
     expect(creaksFor(45)).toBe('heavy');
     expect(creaksFor(15)).toBe('slight');
+  });
+});
+
+describe('the brook', () => {
+  const straight = () => 0;
+  const bent = (z: number) => 3 * Math.cos(z / 10);
+
+  it('babbles over stones, murmurs in a pool and roars in flood', () => {
+    const loudest = (flow: number, depth: number) => Object.entries(brookMix(flow, depth)).sort((a, b) => b[1] - a[1])[0][0];
+    expect(loudest(0.1, 0.05)).toBe('babble');
+    expect(loudest(0.25, 0.9)).toBe('pool');
+    expect(loudest(0.95, 0.55)).toBe('run');
+    const total = (flow: number, depth: number) => Object.values(brookMix(flow, depth)).reduce((s, g) => s + g * g, 0);
+    expect(total(0.95, 0.5)).toBeGreaterThan(total(0.45, 0.5) * 2);
+    expect(total(0.25, 0.1)).toBeGreaterThan(total(0.25, 0.9));
+  });
+
+  it('runs deep on bends, shallow on straights and over built riffles, and higher after rain', () => {
+    expect(reachAt(0, bent, 0.38, 0).depth).toBeGreaterThan(reachAt(0, straight, 0.38, 0).depth + 0.3);
+    expect(reachAt(0, bent, 0.38, 1).depth).toBeLessThan(0.1);
+    expect(reachAt(0, straight, 0.58, 0).flow).toBeGreaterThan(reachAt(0, straight, 0.22, 0).flow + 0.3);
+  });
+
+  it.each(Object.keys(LAYERS) as Layer[])('loops %s without a seam', (layer) => {
+    for (const d of LAYERS[layer](RATE)) {
+      expect(d.every(Number.isFinite)).toBe(true);
+      const jumps = d.slice(1).map((v, i) => Math.abs(v - d[i]));
+      expect(Math.abs(d[0] - d[d.length - 1])).toBeLessThanOrEqual(jumps.reduce((m, v) => Math.max(m, v), 0));
+    }
+  }, PATIENCE);
+});
+
+describe('leaves', () => {
+  it('stir singly in a breath of wind and all together in a gale', () => {
+    const [few, many] = leafMix(0.04);
+    expect(few).toBeGreaterThan(0.1);
+    expect(many).toBe(0);
+    expect(leafMix(0.9)[1]).toBeGreaterThan(leafMix(0.9)[0] * 2);
+  });
+
+  it('are heard from broadleaf crowns, and in winter only from beech and oak', () => {
+    const wood = (...ids: string[]) => leafageOf(ids.map((id) => ({ id, dbhCm: 40 })));
+    expect(wood('eastern_hemlock', 'red_spruce')).toEqual({ broad: 0, clinging: 0 });
+    expect(wood('sugar_maple', 'sugar_maple', 'sugar_maple')).toEqual({ broad: 1, clinging: 0 });
+    expect(wood('american_beech', 'sugar_maple').clinging).toBeCloseTo(0.4);
+    expect(wood('eastern_hemlock', 'eastern_hemlock', 'eastern_hemlock', 'yellow_birch').broad).toBeCloseTo(0.25);
   });
 });

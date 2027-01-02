@@ -1,5 +1,5 @@
 // Draws labelled spectrograms of every synthesised voice into contact sheets, to be checked by eye against
-// published sonograms. Usage: node tests/sound-sheet.mjs [--only=veery,moose] [--kinds=engine,calls,cues,distance,ambience]
+// published sonograms. Usage: node tests/sound-sheet.mjs [--only=veery,moose] [--kinds=engine,birds,calls,cues,distance,ambience,brook]
 // [--out=dir] [--no-build]. Sheets go to dist/sound-sheets unless told otherwise.
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
@@ -8,7 +8,7 @@ import { cleanup, launch, waitFor } from './browser.mjs';
 
 const flag = (name, fallback) => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1] ?? fallback;
 const only = flag('only', '').split(',').filter(Boolean);
-const kinds = flag('kinds', only.length ? 'calls' : 'engine,calls,cues,distance,ambience').split(',');
+const kinds = flag('kinds', only.length ? 'calls' : 'engine,birds,calls,cues,distance,ambience,brook').split(',');
 const out = resolve(flag('out', 'dist/sound-sheets'));
 const PER_SHEET = 6;
 
@@ -33,6 +33,14 @@ async function main() {
       const r = await cdp.eval('sheets.engineCheck()');
       console.log('live engine', r);
       if (r.together > 7 || r.afterStop || r.afterEnd) throw new Error('Calls were not limited or released');
+      continue;
+    }
+    if (kind === 'birds') {
+      const rows = await cdp.eval('sheets.birdClearance()');
+      console.log('a thrush at 15 m stands clear of:');
+      for (const [title, usual, least] of rows) console.log(`  ${title.padEnd(38)} ${String(usual).padStart(4)} dB, at worst ${least}`);
+      const buried = rows.filter(([title, , least]) => !/heavy rain/.test(title) && least < 3);
+      if (buried.length) throw new Error(`Birds are buried by: ${buried.map(([title]) => title).join(', ')}`);
       continue;
     }
     if (kind !== 'calls') {
