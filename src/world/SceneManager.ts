@@ -9,9 +9,11 @@ import { tendStands } from '../nature/EvenStand';
 import { EvidenceField } from './evidence/EvidenceField';
 import { applyEvidenceSeason } from './evidence/EvidenceModels';
 import { FAUNA_RECORDS, FLORA_RECORDS } from '../nature/Expedition';
+import { HEADWATER, THE_VEIL } from '../sound/Falls';
+import { VEIL, eastFork, veilFace } from '../nature/EastFork';
 import { LAND_HALF, dayPart, type Land } from '../nature/Land';
 import { leafageOf, type Leafage } from '../nature/Leafage';
-import { fullness, hear, type Heard } from '../nature/Reach';
+import { fullness, hear, hearStream, type Heard } from '../nature/Reach';
 import { joinForests, loadForest, nearestLeaner, type Forest, type GrownTree } from '../nature/Forest';
 import { IRON_STRENGTH } from '../nature/Wayfinding';
 import { FaunaDirector, type FaunaContext } from './fauna/FaunaDirector';
@@ -22,6 +24,7 @@ import { Binoculars, LENS_FOV, lensTurn } from './Binoculars';
 import { WeatherDirector } from './weather/WeatherDirector';
 import { gustAt, windStrength } from './weather/WeatherNodes';
 import { Compass } from './Compass';
+import { EastWater } from './EastWater';
 import { FireTower } from './FireTower';
 import { Flashlight } from './Flashlight';
 import { HeldTool } from './HeldTool';
@@ -109,7 +112,16 @@ async function fetchForest(name = 'forest'): Promise<ArrayBuffer | null> {
 }
 
 /** The valley's forest, and the East Fork's beside it if it came. */
-const withEast = (valley: Forest, buffer: ArrayBuffer | null, land: Land): Forest => (buffer ? joinForests(valley, loadForest(buffer, land, 1)) : valley);
+function withEast(valley: Forest, buffer: ArrayBuffer | null, land: Land): Forest {
+  if (!buffer) return valley;
+  const east = loadForest(buffer, land, 1);
+  // Ice and floods keep the foot of The Veil open, and its face too bare to root in.
+  const scoured = (t: { x: number; z: number }) => {
+    const f = veilFace(t.x, t.z);
+    return !!f && f.out > -3.5 && f.out < 40 && Math.abs(f.along) < (f.out < 3 ? 46 : 8 + f.out * 0.1);
+  };
+  return joinForests(valley, { ...east, trees: east.trees.filter((t) => !scoured(t)), snags: east.snags.filter((t) => !scoured(t)), logs: east.logs.filter((t) => !scoured(t)) });
+}
 
 export class SceneManager {
   readonly renderer: THREE.WebGPURenderer;
@@ -130,6 +142,7 @@ export class SceneManager {
   /** The old footpaths, with their signs, blazes, cairns and bridges. */
   readonly trails: TrailField;
   readonly tower: FireTower;
+  readonly east: EastWater;
   readonly fauna: FaunaDirector;
   /** Loons and coyotes from beyond the valley. */
   readonly passage: Passage;
@@ -257,6 +270,7 @@ export class SceneManager {
     groundWear.set('trails', (x, z) => this.trails.wearAt(x, z));
     this.waterfall = new Waterfall(this.terrain);
     this.tower = new FireTower(this.terrain.land);
+    this.east = new EastWater(this.terrain.land, this.landscape.tops);
     this.fauna = new FaunaDirector(FAUNA_RECORDS, this.landscape.query);
     this.passage = new Passage(FAUNA_RECORDS, this.landscape.query);
     this.understory = new UnderstoryRenderer(FLORA_RECORDS, this.landscape.query);
@@ -265,7 +279,7 @@ export class SceneManager {
     this.understory.setBareGround(this.camp.bareGround);
     this.understory.openings = evidenceOpenings(evidence);
     this.understory.stony = (x, z) => !this.terrain.land.ploughed(x, z);
-    this.scene.add(this.terrain.mesh, this.water.group, this.foliage.group, this.trees.group, this.wildlife.group, this.landscape.group, this.waterfall.group, this.evidence.group, this.fauna.group, this.passage.group, this.understory.group, this.trails.group, this.tower.group);
+    this.scene.add(this.terrain.mesh, this.water.group, this.foliage.group, this.trees.group, this.wildlife.group, this.landscape.group, this.waterfall.group, this.evidence.group, this.fauna.group, this.passage.group, this.understory.group, this.trails.group, this.tower.group, this.east.group);
     this.scene.add(this.terrain.createOverlay());
 
     // Where mist rises: all down the stream, and over each pond by its size.
@@ -830,6 +844,7 @@ export class SceneManager {
     this.water.tick(dt);
     this.flotsam.tick(dt, this.camera.position, this.season);
     this.waterfall.tick(dt, this.atmosphere.daylight);
+    this.east.tick(dt, this.camera.position, this.atmosphere.daylight, fullness(this.terrain.land.flow), this.weather.snowCover(VEIL.top, this.yearPhase) > 0.6);
     const viewChanged = this.view.update(this.camera, this.atmosphere.lightDir);
     this.flashlight.update(dt, Math.min(1.6, this.player.speed / 3.2), this.atmosphere.night, Math.max(0, 1 - this.camp.fireDistance(this.player.position.x, this.player.position.z) / 9), this.flashlight.on ? this.groundAhead() : Infinity);
     this.renderer.toneMappingExposure *= this.flashlight.exposure;
@@ -887,16 +902,19 @@ export class SceneManager {
     this.hearTimer -= dt;
     if (this.hearTimer <= 0) {
       this.hearTimer = 0.2;
-      this.heard = streamDist < 60 && px <= LAND_HALF ? hear(this.terrain.brook, this.terrain.land, px, pz, this.water.builtRiffles) : [];
+      this.heard = streamDist >= 60 ? [] : px > LAND_HALF ? hearStream(eastFork, this.terrain.land, px, pz) : hear(this.terrain.brook, this.terrain.land, px, pz, this.water.builtRiffles);
     }
+    const { position: eye } = this.camera;
+    const [falls, fall] = eye.distanceTo(this.falls) < eye.distanceTo(this.east.base) ? [this.falls, HEADWATER] : [this.east.base, THE_VEIL];
     this.sound.update({
       dt,
       streamDist,
       brook: this.heard,
       right: [-ahead.z, ahead.x],
       full: fullness(this.terrain.land.flow),
-      fallsDist: this.camera.position.distanceTo(this.falls) / this.weather.here.carry,
-      falls: [this.falls.x - px, this.falls.z - pz],
+      fallsDist: eye.distanceTo(falls) / this.weather.here.carry,
+      falls: [falls.x - px, falls.z - pz],
+      fall,
       campDist: this.camp.fireDistance(this.player.position.x, this.player.position.z),
       storm: this.weather.here.rain,
       place: {

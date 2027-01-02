@@ -55,9 +55,16 @@ export class Stream {
   constructor(plan: StreamPlan) {
     this.id = plan.id;
     this.flow = plan.flow;
-    const way = wander(plan.line);
+    const way = wander(plan.line, plan.falls ?? []);
     this.length = (way.length - 1) * STEP;
     const falls = (plan.falls ?? []).map((f) => ({ ...f, at: way.reduce((best, p, i) => (Math.hypot(p[0] - f.x, p[1] - f.z) < Math.hypot(way[best][0] - f.x, way[best][1] - f.z) ? i : best), 0) * STEP }));
+    for (const f of falls) {
+      // All of it in one drop, between two points: none of it halfway down the cliff.
+      const near = way.slice(Math.max(0, f.at / STEP - 2), f.at / STEP + 3);
+      const [top, foot] = [Math.max(...near.map((p) => p[2])), Math.min(...near.map((p) => p[2]))];
+      const [[ax, az], [bx, bz]] = [near[0], near[near.length - 1]];
+      for (const p of near) p[2] = (p[0] - f.x) * (bx - ax) + (p[1] - f.z) * (bz - az) < 0 ? top : foot;
+    }
     let last = Infinity;
     let beat = 0;
     way.forEach(([x, z, y], i) => {
@@ -66,13 +73,17 @@ export class Stream {
       const [bx, bz] = way[Math.min(way.length - 1, i + 1)];
       const run = Math.hypot(bx - ax, bz - az) || 1;
       const slope = (way[Math.max(0, i - 2)][2] - way[Math.min(way.length - 1, i + 2)][2]) / (STEP * 4);
-      const gap = lerp(34, 11, smoothstep(STEEP * 0.5, STEEP * 1.6, slope)) * (0.8 + 0.4 * fbm(along * 0.02, 5.7));
+      // The steeper it is the closer its steps, for no boulder dam stands much over a man's height.
+      const gap = Math.max(STEP * 2, Math.min(lerp(34, 11, smoothstep(STEEP * 0.5, STEEP * 1.6, slope)), 1.5 / Math.max(slope, 0.01))) * (0.8 + 0.4 * fbm(along * 0.02, 5.7));
       beat += STEP / gap;
       const { level, pool } = steps(y, beat - Math.floor(beat), slope * gap, falls.some((f) => Math.abs(f.at - along) < 24));
       // Whatever the survey's rounding says, water never runs uphill.
       last = Math.min(last, level);
       const t = along / this.length;
-      this.points.push({ x, z, level: last, along, pool, half: lerp(plan.half[0], plan.half[1], t) * (0.85 + 0.35 * pool + 0.25 * (fbm(along * 0.04, 3.1) - 0.5)), dx: (bx - ax) / run, dz: (bz - az) / run });
+      // Falling water digs: under every drop there is a pool wider than the brook.
+      const dug = falls.reduce((m, f) => Math.max(m, smoothstep(-3, 1, along - f.at) * (1 - smoothstep(6, 13, along - f.at))), 0);
+      const half = lerp(plan.half[0], plan.half[1], t) * (0.85 + 0.35 * pool + 0.25 * (fbm(along * 0.04, 3.1) - 0.5));
+      this.points.push({ x, z, level: last, along, pool: Math.max(pool, dug), half: lerp(half, Math.max(half, 3), dug), dx: (bx - ax) / run, dz: (bz - az) / run });
     });
     this.points.forEach((p, i) => {
       for (let a = Math.floor((p.x - STREAM_REACH) / CELL); a <= Math.floor((p.x + STREAM_REACH) / CELL); a++) {
@@ -102,13 +113,22 @@ export class Stream {
     const ahead = (x - p.x) * p.dx + (z - p.z) * p.dz;
     const q = this.points[Math.min(this.points.length - 1, Math.max(0, best + (ahead > 0 ? 1 : -1)))];
     const [ex, ez] = [q.x - p.x, q.z - p.z];
-    const t = clamp01(((x - p.x) * ex + (z - p.z) * ez) / (ex * ex + ez * ez || 1));
+    const between = clamp01(((x - p.x) * ex + (z - p.z) * ez) / (ex * ex + ez * ez || 1));
+    // Over a cliff there is no between: it is above or below.
+    const t = Math.abs(p.level - q.level) > 4 ? Math.round(between) : between;
     const [cx, cz] = [p.x + ex * t, p.z + ez * t];
     const distance = Math.hypot(x - cx, z - cz);
     if (distance > STREAM_REACH) return null;
     const mix = (k: 'level' | 'along' | 'half' | 'pool' | 'dx' | 'dz') => lerp(p[k], q[k], t);
     const [dx, dz] = [mix('dx'), mix('dz')];
     return { x: cx, z: cz, level: mix('level'), along: mix('along'), half: mix('half'), pool: mix('pool'), dx, dz, distance, across: Math.sign((x - cx) * dz - (z - cz) * dx) * distance };
+  }
+
+  /** Roughly how far (m) it is from a point beyond its reach. */
+  away(x: number, z: number): number {
+    let least = Infinity;
+    for (let i = 0; i < this.points.length; i += 5) least = Math.min(least, (this.points[i].x - x) ** 2 + (this.points[i].z - z) ** 2);
+    return Math.max(STREAM_REACH, Math.sqrt(least));
   }
 
   /** Usual water (m³/s) so far down it. */
@@ -133,15 +153,24 @@ export class Stream {
 }
 
 /** The surveyed line as running water would have it: eased at its corners and wandering a little, more where it is slow. */
-function wander(line: StreamPlan['line']): Array<[number, number, number]> {
+function wander(line: StreamPlan['line'], falls: NonNullable<StreamPlan['falls']>): Array<[number, number, number]> {
+  const gap = (i: number) => Math.hypot(line[i + 1][0] - line[i][0], line[i + 1][1] - line[i][1]);
+  // The way it heads at each surveyed point, which the shorter stretch beside it has most say in: otherwise the line would loop there.
+  const heading = (i: number, k: 0 | 1): number => {
+    if (i === 0) return (line[1][k] - line[0][k]) / gap(0);
+    if (i === line.length - 1) return (line[i][k] - line[i - 1][k]) / gap(i - 1);
+    const [a, b] = [gap(i - 1), gap(i)];
+    return (((line[i][k] - line[i - 1][k]) / a) * b + ((line[i + 1][k] - line[i][k]) / b) * a) / (a + b);
+  };
   const fine: Array<[number, number, number]> = [];
   for (let i = 0; i < line.length - 1; i++) {
-    const [p0, p1, p2, p3] = [line[Math.max(0, i - 1)], line[i], line[i + 1], line[Math.min(line.length - 1, i + 2)]];
-    const n = Math.ceil(Math.hypot(p2[0] - p1[0], p2[1] - p1[1]) / 1.5);
+    const [p1, p2, far] = [line[i], line[i + 1], gap(i)];
+    const n = Math.ceil(far / 1.5);
     for (let k = 0; k < n; k++) {
       const t = k / n;
-      const ease = (a: number, b: number, c: number, d: number) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t ** 3);
-      fine.push([ease(p0[0], p1[0], p2[0], p3[0]), ease(p0[1], p1[1], p2[1], p3[1]), lerp(p1[2], p2[2], t)]);
+      const [t2, t3] = [t * t, t * t * t];
+      const ease = (k: 0 | 1) => (2 * t3 - 3 * t2 + 1) * p1[k] + (t3 - 2 * t2 + t) * far * heading(i, k) + (3 * t2 - 2 * t3) * p2[k] + (t3 - t2) * far * heading(i + 1, k);
+      fine.push([ease(0), ease(1), lerp(p1[2], p2[2], t)]);
     }
   }
   fine.push([...line[line.length - 1]] as [number, number, number]);
@@ -152,7 +181,7 @@ function wander(line: StreamPlan['line']): Array<[number, number, number]> {
     const run = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1;
     if (i) gone += Math.hypot(p[0] - fine[i - 1][0], p[1] - fine[i - 1][1]);
     const slope = Math.abs(a[2] - b[2]) / run;
-    const ends = smoothstep(0, 60, gone) * smoothstep(0, 60, length - gone);
+    const ends = smoothstep(0, 60, gone) * smoothstep(0, 60, length - gone) * falls.reduce((m, f) => m * smoothstep(5, 40, Math.hypot(p[0] - f.x, p[1] - f.z)), 1);
     const off = (Math.sin(gone / 19 + 2 * fbm(gone * 0.011, 9.3)) * 0.6 + (fbm(gone * 0.03, 1.7) - 0.47) * 3) * lerp(5.5, 1.4, smoothstep(0.01, 0.12, slope)) * ends;
     return [p[0] + (-(b[1] - a[1]) / run) * off, p[1] + ((b[0] - a[0]) / run) * off, p[2]];
   });

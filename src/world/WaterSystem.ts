@@ -29,7 +29,7 @@ function hash(seed: number): number {
 }
 
 /** Smooth, slightly flattened river stone with a noise-displaced surface. */
-function cobbleGeometry(): THREE.BufferGeometry {
+export function cobbleGeometry(): THREE.BufferGeometry {
   let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(0.24, 3);
   g.deleteAttribute('uv');
   g.deleteAttribute('normal');

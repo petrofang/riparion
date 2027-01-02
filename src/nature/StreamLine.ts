@@ -58,7 +58,7 @@ export function createValley(): Valley {
   const streamDistance = (x: number, z: number): number => {
     // A grid would blur the channel, so measure exactly close to it.
     if (Math.abs(x - brook.axisX(z)) < 30) return brook.distance(x, z);
-    if (x > 930) return Math.min(far.sample(x, z), eastFork.beside(x, z)?.distance ?? 90);
+    if (x > 930) return Math.min(far.sample(x, z), eastFork.beside(x, z)?.distance ?? eastFork.away(x, z));
     return near.covers(x, z) ? near.sample(x, z) : far.sample(x, z);
   };
   return { brook, land: new Land(axisX, streamDistance, brook), streamDistance };

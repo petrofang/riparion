@@ -267,7 +267,10 @@ export function groundMaterial(frayed = false): MatteMaterial {
     return [id, id === 'farm_soil' ? w.mul(kept).add(wear.mul(snow.oneMinus()).mul(1.3)) : id === 'hardwood_litter' ? w.mul(kept).add(drifted.mul(snow.oneMinus()).mul(0.8)) : w.mul(kept)];
   })) as Partial<Record<GroundId, FloatNode>>;
   weights.snow = snow.mul(1.25) as FloatNode;
-  const nodes = blendGround({ weights, broad: shade.w });
+  // On a cliff the picture is laid against the face; laid from above, it would smear down it.
+  const n = normalWorldGeometry;
+  const face = select(n.x.abs().greaterThan(n.z.abs()), vec2(positionWorld.z, positionWorld.y.negate()), vec2(positionWorld.x, positionWorld.y.negate()));
+  const nodes = blendGround({ weights, broad: shade.w, position: select(n.y.lessThan(0.56), face, positionWorld.xz) as unknown as Vec2Node });
   const soak = clamp(tint.w.add(wetGround.max(glazeOn).mul(0.75)), 0, 1).mul(snow.oneMinus());
   const light = canopyLight(shade);
   // Far off, seedlings and ferns too small to draw still hide much of the forest floor in summer.

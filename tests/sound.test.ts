@@ -3,7 +3,7 @@ import faunaData from '../src/data/fauna.json';
 import type { FaunaRecord } from '../src/nature/types';
 import { composeCue, CUES, type CueName } from '../src/sound/Cues';
 import { brookMix, LAYERS, stretchMix, type Layer } from '../src/sound/Brook';
-import { FALLS_LAYERS, fallsMix, fallsSamples } from '../src/sound/Falls';
+import { FALLS_LAYERS, THE_VEIL, fallStrength, fallsMix, fallsSamples } from '../src/sound/Falls';
 import { leafMix } from '../src/sound/Leaves';
 import { RAIN_SURFACES, rainLands, rainMix, rainSamples, type RainPlace } from '../src/sound/Rain';
 import { leafageOf } from '../src/nature/Leafage';
@@ -236,6 +236,13 @@ describe('the falls', () => {
     const [near, far] = [fallsMix(0.5, 4), fallsMix(0.5, 90)];
     expect(far.roar / near.roar).toBeGreaterThan((far.fizz / near.fizz) * 5);
     expect(total(0.5, 380)).toBeLessThan(1e-4);
+  });
+
+  it('are as loud as their height and flow make them: The Veil is high but thin, and mostly spray', () => {
+    expect(20 * Math.log10(fallStrength(THE_VEIL))).toBeCloseTo(-1.8, 1);
+    const [broad, thin] = [fallsMix(0.5, 8), fallsMix(0.5, 8, THE_VEIL)];
+    expect(power(Object.values(thin))).toBeLessThan(power(Object.values(broad)));
+    expect(thin.fizz / thin.roar).toBeGreaterThan((broad.fizz / broad.roar) * 3);
   });
 
   it.each(FALLS_LAYERS)('loop %s without a seam', (layer) => {

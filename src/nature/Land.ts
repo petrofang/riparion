@@ -90,10 +90,12 @@ export const CELLAR = { x: FARM.x - 14, z: FARM.z - 26, ax: 2.8, az: 2.3, depth:
 const UNPLOUGHED = { x0: FARM.x + 53, x1: FARM.x + 104, z0: FARM.z - 34, z1: FARM.z + 70 };
 
 /** Ground too finely shaped for the ordinary grid, and the spacing (m) it needs. Edges lie on even metres. */
-export const FINE_GROUND: ReadonlyArray<{ x0: number; z0: number; x1: number; z1: number; dx: number; dz: number }> = [
+export const FINE_GROUND: ReadonlyArray<{ x0: number; z0: number; x1: number; z1: number; dx: number; dz: number; /** Its steep parts are bare rock. */ rock?: boolean }> = [
   { x0: CELLAR.x - 6, z0: CELLAR.z - 6, x1: CELLAR.x + 6, z1: CELLAR.z + 8, dx: 0.25, dz: 0.25 },
   { x0: -32, z0: DAM_Z - 12, x1: 40, z1: DAM_Z + 6, dx: 1, dz: 0.5 },
   { x0: UNPLOUGHED.x0 - 1, z0: UNPLOUGHED.z0 + 28, x1: UNPLOUGHED.x0 + 25, z1: UNPLOUGHED.z0 + 84, dx: 1, dz: 1 },
+  // The cliff of The Veil.
+  { x0: 1138, z0: -298, x1: 1260, z1: -240, dx: 1, dz: 0.5, rock: true },
 ];
 
 const BOG = { x: -380, z: 360, level: 44 };

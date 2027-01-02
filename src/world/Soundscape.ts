@@ -1,6 +1,6 @@
 import { stretchMix, LAYERS, type Layer } from '../sound/Brook';
 import type { Heard } from '../nature/Reach';
-import { FALLS_LAYERS, FALLS_RANGE, fallsAir, fallsMix, type FallsLayer } from '../sound/Falls';
+import { FALLS_LAYERS, FALLS_RANGE, fallsAir, fallsMix, type Fall, type FallsLayer } from '../sound/Falls';
 import { makeLoops, type LoopId } from '../sound/loops';
 import { RAIN_SURFACES, rainMix, type RainPlace, type RainSurface } from '../sound/Rain';
 
@@ -15,9 +15,10 @@ export interface SoundParams {
   right: readonly [number, number];
   /** How full the brook is, 0–1. */
   full: number;
-  /** Metres to the headwater falls, and where they lie (m). */
+  /** Metres to the nearest falls, where they lie (m), and what they are. */
   fallsDist: number;
   falls: readonly [dx: number, dz: number];
+  fall: Fall;
   /** Metres to the campfire. */
   campDist: number;
   /** Rain, 0–1. */
@@ -181,7 +182,7 @@ export class Soundscape {
     const inEarshot = p.fallsDist < FALLS_RANGE;
     if (inEarshot) this.ask(FALLS_LAYERS, (id) => [this.falls[id]]);
     else if (!this.asked.has('roar')) return;
-    const mix = fallsMix(p.full, p.fallsDist);
+    const mix = fallsMix(p.full, p.fallsDist, p.fall);
     for (const layer of FALLS_LAYERS) this.ramp(this.falls[layer], inEarshot ? mix[layer] : 0, 0.6);
     const now = this.ctx!.currentTime;
     this.fallsAir.frequency.setTargetAtTime(fallsAir(p.fallsDist), now, 0.4);

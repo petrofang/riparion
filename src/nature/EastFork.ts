@@ -18,7 +18,7 @@ export const eastFork = new Stream({
     [1290, -560, 165], [1230, -440, 105], [1190, -330, 70], [1194, -294, 66.5], [VEIL.x - 0.4, VEIL.z - 1.2, VEIL.top], [VEIL.x + 0.4, VEIL.z + 1.8, VEIL.foot], [1200, -272, 43], [1230, -120, 37],
     [1245, 60, 26], [1225, 260, 16], [1250, 470, 7.5], [1215, 680, -0.5], [1190, 860, -7], [1110, 1050, -13], [930, 1165, -16.5], [730, 1155, -18.5], [540, 1190, -20], [330, 1130, -21],
   ],
-  half: [0.45, 2.7],
+  half: [0.85, 3],
   flow: [0.02, 0.55],
   falls: [{ x: VEIL.x, z: VEIL.z, height: VEIL.top - VEIL.foot }],
 });
@@ -49,7 +49,7 @@ function cliff(h: number, x: number, z: number): number {
   const talus = 7.5 * smoothstep(5, 16, side) * (1 - smoothstep(0, 17, out)) + (fbm(x * 0.22, z * 0.22) - 0.47) * 2.4 * smoothstep(4, 9, side) * (1 - smoothstep(10, 30, out));
   const below = Math.min(h, VEIL.foot + 0.5 + Math.max(0, side - 8) * 0.16) + Math.max(0, talus);
   // Ledges: the face goes up in two or three great steps.
-  const t = smoothstep(1.5, -1.7, out + (fbm(along * 0.3, 8.8) - 0.47) * 1.3);
+  const t = smoothstep(0.35, -1.9, out + (fbm(along * 0.3, 8.8) - 0.47) * 1.3);
   return lerp(h, lerp(below, above, t), 1 - smoothstep(44, 92, r));
 }
 

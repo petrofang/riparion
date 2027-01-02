@@ -93,7 +93,7 @@ export class WildTerrain {
   private plots(x0: number, z0: number) {
     return FINE_GROUND.flatMap((q) => {
       const cut = { x0: Math.max(q.x0, x0), z0: Math.max(q.z0, z0), x1: Math.min(q.x1, x0 + CHUNK), z1: Math.min(q.z1, z0 + CHUNK) };
-      return cut.x1 > cut.x0 && cut.z1 > cut.z0 ? [{ ...cut, dx: q.dx, dz: q.dz, nx: (cut.x1 - cut.x0) / q.dx, nz: (cut.z1 - cut.z0) / q.dz, edge: q }] : [];
+      return cut.x1 > cut.x0 && cut.z1 > cut.z0 ? [{ ...cut, dx: q.dx, dz: q.dz, rock: q.rock, nx: (cut.x1 - cut.x0) / q.dx, nz: (cut.z1 - cut.z0) / q.dz, edge: q }] : [];
     });
   }
 
@@ -192,7 +192,7 @@ export class WildTerrain {
           const len = Math.hypot(nx, 1, nz);
           nrm.set([nx / len, 1 / len, nz / len], v * 3);
           // The walls of a hole are earth like the rest, not bedrock.
-          ground.write(v, this.cover.at(x, z, f[g], Math.max(0.9, 1 / len), p));
+          ground.write(v, this.cover.at(x, z, f[g], q.rock ? 1 / len : Math.max(0.9, 1 / len), p));
           if (i < q.nx && j < q.nz) {
             const a = first + j * (q.nx + 1) + i;
             index.push(a, a + q.nx + 1, a + 1, a + 1, a + q.nx + 1, a + q.nx + 2);

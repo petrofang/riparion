@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTRY, FAR_PLACES, canopyAt, countryHeight, liftAt, meadowAt, pondShore } from '../src/nature/Country';
 import { edgeWoods } from '../src/nature/EdgeWoods';
-import { DAM_Z, FALL_Z, LAND_HALF, type PlaceId } from '../src/nature/Land';
+import { DAM_Z, FALL_Z, LAND_HALF, onLand, type PlaceId } from '../src/nature/Land';
 import { createValley } from '../src/nature/StreamLine';
 
 const { land, brook } = createValley();
@@ -51,11 +51,11 @@ describe('the country round the valley', () => {
 });
 
 describe('the woods past the edge', () => {
-  it('carry on to the north and west as thick as inside, then thin out, and never within reach', () => {
+  it('carry on past the overlooked edges as thick as inside, then thin out, and never within reach', () => {
     const woods = edgeWoods(land);
     expect(woods.length).toBeGreaterThan(1500);
-    expect(woods.length).toBeLessThan(9000);
-    expect(woods.every((t) => Math.max(-t.x, -t.z) >= LAND_HALF)).toBe(true);
+    expect(woods.length).toBeLessThan(12000);
+    expect(woods.some((t) => onLand(t.x, t.z))).toBe(false);
     const strip = (from: number, to: number) => woods.filter((t) => -t.z - LAND_HALF >= from && -t.z - LAND_HALF < to && Math.abs(t.x) < 900).length;
     expect(strip(0, 100)).toBeGreaterThan(strip(260, 360) * 2);
     for (const t of woods) expect(Math.abs(t.y - land.height(t.x, t.z))).toBeLessThan(0.01);

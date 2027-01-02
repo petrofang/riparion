@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { VEIL, eastFork } from '../src/nature/EastFork';
 import { STREAM_REACH, Stream } from '../src/nature/Stream';
 
 /** The East Fork as surveyed, from above The Veil to the Forks. */
@@ -33,6 +34,18 @@ describe('a second stream', () => {
     expect(still).toBeGreaterThan(0.35);
     expect(Math.max(...drops)).toBeGreaterThan(0.3);
     expect(upper.some((p) => p.pool > 0.9) && upper.some((p) => p.pool < 0.1)).toBe(true);
+  });
+
+  it('goes over its cliff in one drop, into a pool, without doubling back', () => {
+    const { points } = eastFork;
+    for (let i = 1; i < points.length; i++) expect(points[i].dx * points[i - 1].dx + points[i].dz * points[i - 1].dz, `at ${i}`).toBeGreaterThan(0.7);
+    const drops = points.slice(1).map((p, i) => points[i].level - p.level);
+    const great = drops.filter((d) => d > 4.5);
+    expect(great).toHaveLength(1);
+    expect(great[0]).toBeGreaterThan(VEIL.top - VEIL.foot - 0.5);
+    const foot = drops.indexOf(great[0]) + 1;
+    expect(points[foot + 1].half).toBeGreaterThan(2.5);
+    expect(eastFork.depth({ ...points[foot + 1], across: 0, distance: 0 })).toBeGreaterThan(0.6);
   });
 
   it('has a bed under its water, banks over it, and lets the country be farther off', () => {

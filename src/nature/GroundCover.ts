@@ -160,7 +160,7 @@ export class GroundCover {
 
     let wet = DAMP[habitat] ?? 0;
     // Where trees once tore the ground up, leaves and wet gather in the hollows and moss takes the humps.
-    const relief = land.relief(x, z);
+    const relief = land.relief(x, z) * (1 - rock);
     if (relief > 0.12) {
       const hump = smoothstep(0.12, 0.4, relief) * 0.85;
       for (let i = 0; i < COVER_COUNT; i++) w[i] *= 1 - hump;
@@ -196,6 +196,14 @@ export class GroundCover {
       // The vernal pool's bed is drowned leaves.
       if (pool.id === 'vernal_pool') w[ID.hardwood_litter] += shore * 0.7;
       wet = Math.max(wet, shore);
+    }
+    // No gravel lies on a cliff: where water runs down one it is dark and wet, with moss along the splash.
+    const wall = 1 - smoothstep(0.35, 0.55, flat);
+    if (wall > 0 && brook < 12) {
+      const splash = wall * (1 - smoothstep(2, 9, brook + (n - 0.47) * 9));
+      w[ID.feather_moss] += splash * smoothstep(0.44, 0.66, fbm(x * 0.8 + 11, y * 0.42)) * 0.95;
+      wet = Math.max(wet, splash * 0.9);
+      brook += wall * 12;
     }
     out.wet = streamEdge(brook, w, wet);
 

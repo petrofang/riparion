@@ -31,16 +31,32 @@ function plunge(rate: number): Ears {
 
 export const fallsSamples = (rate: number, layer: FallsLayer): Ears => even(LAYERS[layer](rate), rate);
 
+/** A waterfall as the ear knows it. */
+export interface Fall {
+  /** How far (m) the water drops, and how much of it there usually is (m³/s). */
+  height: number;
+  flow: number;
+  /** Share of each layer, against the headwater falls. */
+  voice: Record<FallsLayer, number>;
+}
+/** The falls the mix was chosen at: broad, and into a deep pool. Every other is measured against them. */
+export const HEADWATER: Fall = { height: 7, flow: 0.25, voice: { roar: 1, curtain: 1, fizz: 1, plunge: 1 } };
+/** A thin thread down a high wall and onto rock: spray and patter, with little weight behind it. */
+export const THE_VEIL: Fall = { height: 23, flow: 0.05, voice: { roar: 0.5, curtain: 0.85, fizz: 1.7, plunge: 0.7 } };
+
+/** Sound comes from the power of falling water, so its loudness goes as the root of height times flow. */
+export const fallStrength = ({ height, flow }: Fall): number => Math.sqrt((height * flow) / (HEADWATER.height * HEADWATER.flow));
+
 /** How loud each layer is with the brook this full (0–1) and the falls `away` metres off: spray is lost first, and the roar carries. */
-export function fallsMix(full: number, away: number): Record<FallsLayer, number> {
-  const reach = LEVEL * Math.exp(-((away / 150) ** 2));
+export function fallsMix(full: number, away: number, fall: Fall = HEADWATER): Record<FallsLayer, number> {
+  const reach = LEVEL * Math.exp(-((away / 150) ** 2)) * fallStrength(fall);
   const flow = 0.25 + 1.5 * full ** 1.3;
   const near = 1 / (1 + (away / 14) ** 1.25);
   return {
-    roar: reach * 1.5 * WEIGHT * flow * Math.sqrt(near),
-    curtain: reach * 1.5 * SPLASH * flow * near,
-    fizz: reach * 1.2 * SPRAY * flow * near ** 1.6,
-    plunge: reach * 1.5 * BUBBLING * (0.5 + 0.5 * flow) * near ** 1.2,
+    roar: fall.voice.roar * reach * 1.5 * WEIGHT * flow * Math.sqrt(near),
+    curtain: fall.voice.curtain * reach * 1.5 * SPLASH * flow * near,
+    fizz: fall.voice.fizz * reach * 1.2 * SPRAY * flow * near ** 1.6,
+    plunge: fall.voice.plunge * reach * 1.5 * BUBBLING * (0.5 + 0.5 * flow) * near ** 1.2,
   };
 }
 
