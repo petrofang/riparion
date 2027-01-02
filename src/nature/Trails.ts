@@ -7,7 +7,7 @@
  */
 import { bearingTo, turn } from './Bearing';
 import type { PlacedEvidence } from './EvidencePlan';
-import { MAP_HALF, streamLevel, type Land, type PlaceId } from './Land';
+import { MAP_HALF, type Land, type PlaceId } from './Land';
 import { clamp01, fbm, lerp, rnd, smoothstep } from './noise';
 import { Relief, pathLength, smoothLine, type Pt } from './Topo';
 import type { HabitatId } from './types';
@@ -413,7 +413,7 @@ function findCrossing(land: Land, course: readonly Pt[], z0: number, z1: number,
     const tl = Math.hypot(tx, tz) || 1;
     const nx = tz / tl;
     const nz = -tx / tl;
-    const water = streamLevel(p.z);
+    const water = land.brookLevel(p.x, p.z);
     const bank = (side: number): { p: Pt; y: number; rise: number } | null => {
       for (let s = 2; s < 8; s += 0.25) {
         const q = { x: p.x + nx * side * s, z: p.z + nz * side * s };

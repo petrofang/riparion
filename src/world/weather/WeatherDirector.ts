@@ -49,6 +49,8 @@ export class WeatherDirector {
   readonly here: Weather;
   /** What the weather has left lying. */
   left: Ground;
+  /** Flow of the brook (m³/s). */
+  flow = 0.25;
   /** Lightning has flashed this many km away. */
   onStrike: ((km: number) => void) | null = null;
   /** Its thunder has arrived. */
@@ -257,11 +259,13 @@ export class WeatherDirector {
       this.targetNow = base.weather;
       this.targetHere = stage(this.forced, m.yearDay, height).weather;
       this.left = base.ground;
+      this.flow = this.targetNow.rain > 0.5 ? 1.4 : 0.25;
       this.dawnGlass = base.weather.pressure - base.weather.pressureTrend;
     } else {
       this.targetNow = this.model.at(m.yearDay);
       this.targetHere = this.model.at(m.yearDay, height);
       this.left = this.model.ground(m.yearDay);
+      this.flow = m.seasons ? this.model.flow(m.yearDay) : 0.25;
       const day = Math.floor(m.yearDay);
       if (day !== this.dawnDay) {
         this.dawnDay = day;

@@ -11,7 +11,7 @@ import { applyEvidenceSeason } from './evidence/EvidenceModels';
 import { FAUNA_RECORDS, FLORA_RECORDS } from '../nature/Expedition';
 import { dayPart } from '../nature/Land';
 import { leafageOf, type Leafage } from '../nature/Leafage';
-import { reachAt, type Reach } from '../nature/Reach';
+import { hear, type Heard } from '../nature/Reach';
 import { loadForest, nearestLeaner, type GrownTree } from '../nature/Forest';
 import { IRON_STRENGTH } from '../nature/Wayfinding';
 import { FaunaDirector, type FaunaContext } from './fauna/FaunaDirector';
@@ -58,6 +58,7 @@ import { beginTextures } from './Textures';
 import { attachTracks, trackContext } from './tracks/attach';
 import type { TrackField } from './tracks/TrackField';
 import { WonderSound } from '../sound/WonderSound';
+import { Flotsam } from './Flotsam';
 import { WonderDirector } from './wonders/WonderDirector';
 
 /** Seconds of real time per in-game day. */
@@ -187,6 +188,11 @@ export class SceneManager {
   private listenTimer = 0;
   private here: HabitatId = 'meadow';
   private pondDistance = Infinity;
+  private readonly flotsam: Flotsam;
+  /** False until the brook has been brought to the flow of the day, which happens at once. */
+  private flowSet = false;
+  private hearTimer = 0;
+  private heard: Heard[] = [];
   /** The nearest tree that leans on its neighbours. */
   private leaner: GrownTree | null = null;
   private leafage: Leafage[] = [];
@@ -222,6 +228,8 @@ export class SceneManager {
 
     this.terrain = new TerrainMesh(sim);
     this.water = new WaterSystem(sim, this.terrain);
+    this.flotsam = new Flotsam(this.terrain);
+    this.water.group.add(this.flotsam.mesh);
     this.foliage = new FoliageRenderer(sim, this.terrain);
     this.trees = new TreeRenderer(sim, this.terrain);
     this.wildlife = new WildlifeRenderer(sim, this.terrain, this.water);
@@ -616,26 +624,6 @@ export class SceneManager {
     return [...this.foliage.observables(x, z, 16), ...this.wildlife.observables(), ...this.evidence.observables(x, z), ...this.fauna.observables(), ...this.passage.observables(), ...this.understory.observables(), ...this.wonders.observables(), ...this.fallenWood.observables(), ...(this.tracks?.observables(x, z) ?? [])];
   }
 
-  /** Distance, flow and depth of the nearest stream reach, for its sound. */
-  private nearestReach(): Reach & { dist: number } {
-    const px = this.player.position.x;
-    const pz = this.player.position.z;
-    const dist = this.terrain.distanceToStream(px, pz);
-    let flow = 0.3;
-    let riffle = 0;
-    let best = Infinity;
-    for (const t of this.sim.streamPath) {
-      const [cx, cz] = tileCenterXZ(t.x, t.z);
-      const d = Math.hypot(cx - px, cz - pz);
-      if (d < best) {
-        best = d;
-        flow = t.water!.flow;
-      }
-      if (t.hasRiffle) riffle = Math.max(riffle, Math.exp(-d / 12));
-    }
-    return { dist, ...reachAt(pz, (z) => this.terrain.axisX(z), flow, riffle) };
-  }
-
   /** Animal voices and the sound of the place itself, heard from where the player stands. */
   private updateVoices(dt: number, waterDistance: number): void {
     if (!this.voices || !this.ambience) return;
@@ -823,7 +811,10 @@ export class SceneManager {
       this.onDawn?.();
     }
 
+    this.water.run(this.weather.flow, this.flowSet ? 1 - Math.exp(-dt / 4) : 1);
+    this.flowSet = true;
     this.water.tick(dt);
+    this.flotsam.tick(dt, this.camera.position, this.season);
     this.waterfall.tick(dt, this.atmosphere.daylight);
     const viewChanged = this.view.update(this.camera, this.atmosphere.lightDir);
     this.flashlight.update(dt, Math.min(1.6, this.player.speed / 3.2), this.atmosphere.night, Math.max(0, 1 - this.camp.fireDistance(this.player.position.x, this.player.position.z) / 9), this.flashlight.on ? this.groundAhead() : Infinity);
@@ -877,17 +868,23 @@ export class SceneManager {
       this.healthCache = this.sim.health().score / 100;
       this.landscape.reachVigor = 0.06 + 0.8 * this.healthCache ** 1.6;
     }
-    const reach = this.nearestReach();
+    const { x: px, z: pz } = this.player.position;
+    const streamDist = this.terrain.distanceToStream(px, pz);
+    this.hearTimer -= dt;
+    if (this.hearTimer <= 0) {
+      this.hearTimer = 0.2;
+      this.heard = streamDist < 60 ? hear(this.terrain.brook, this.terrain.land, px, pz, this.water.builtRiffles) : [];
+    }
     this.sound.update({
       dt,
-      streamDist: reach.dist,
-      flow: reach.flow,
-      depth: reach.depth,
+      streamDist,
+      brook: this.heard,
+      right: [-ahead.z, ahead.x],
       fallsDist: this.camera.position.distanceTo(this.falls) / this.weather.here.carry,
       campDist: this.camp.fireDistance(this.player.position.x, this.player.position.z),
       storm: this.weather.here.rain,
     });
-    this.updateVoices(dt, reach.dist);
+    this.updateVoices(dt, streamDist);
 
     // Eight times nearer would put every leaf on trees 400 m off; half that is as much as shows.
     this.landscape.forest.detailScale = (1 - 0.3 * this.atmosphere.canopy) * (this.binoculars.raised ? 0.55 : 1);

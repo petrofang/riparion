@@ -5,7 +5,9 @@ import { composeCue, CUES, type CueName } from '../src/sound/Cues';
 import { brookMix, LAYERS, type Layer } from '../src/sound/Brook';
 import { leafMix } from '../src/sound/Leaves';
 import { leafageOf } from '../src/nature/Leafage';
-import { reachAt } from '../src/nature/Reach';
+import { createValley } from '../src/nature/StreamLine';
+import { hear } from '../src/nature/Reach';
+import { riseFor } from '../src/nature/Brook';
 import { CREAKS, creaksFor, creakSteps } from '../src/sound/Creak';
 import { nearestLeaner, type GrownTree } from '../src/nature/Forest';
 import { fft } from '../src/sound/render';
@@ -190,9 +192,6 @@ describe('creaking trunks', () => {
 });
 
 describe('the brook', () => {
-  const straight = () => 0;
-  const bent = (z: number) => 3 * Math.cos(z / 10);
-
   it('babbles over stones, murmurs in a pool and roars in flood', () => {
     const loudest = (flow: number, depth: number) => Object.entries(brookMix(flow, depth)).sort((a, b) => b[1] - a[1])[0][0];
     expect(loudest(0.1, 0.05)).toBe('babble');
@@ -203,10 +202,18 @@ describe('the brook', () => {
     expect(total(0.25, 0.1)).toBeGreaterThan(total(0.25, 0.9));
   });
 
-  it('runs deep on bends, shallow on straights and over built riffles, and higher after rain', () => {
-    expect(reachAt(0, bent, 0.38, 0).depth).toBeGreaterThan(reachAt(0, straight, 0.38, 0).depth + 0.3);
-    expect(reachAt(0, bent, 0.38, 1).depth).toBeLessThan(0.1);
-    expect(reachAt(0, straight, 0.58, 0).flow).toBeGreaterThan(reachAt(0, straight, 0.22, 0).flow + 0.3);
+  it('is heard as it is drawn: loud by broken water, soft by a pool, and from the side it is on', () => {
+    const { brook, land } = createValley();
+    land.flow = 0.25;
+    land.rise = riseFor(land.flow);
+    const at = (x: number, z: number, built: Array<[number, number]> = []) => hear(brook, land, x, z, built);
+    const loud = (h: ReturnType<typeof at>) => h.reduce((s, v) => s + v.share * v.loud, 0);
+    const moving = brook.points.filter(([, z]) => Math.abs(z) < 100).map(([x, z]) => ({ x, z, loud: loud(at(x, z)) })).sort((a, b) => a.loud - b.loud);
+    const [pool, riffle] = [moving[0], moving[moving.length - 1]];
+    expect(riffle.loud).toBeGreaterThan(pool.loud * 1.4);
+    expect(loud(at(pool.x, pool.z, [[pool.x, pool.z]]))).toBeGreaterThan(pool.loud * 1.1);
+    expect(at(pool.x + 20, pool.z).reduce((s, v) => s + v.share * v.dx, 0)).toBeLessThan(-5);
+    expect(at(pool.x, pool.z).reduce((s, v) => s + v.share, 0)).toBeCloseTo(1);
   });
 
   it.each(Object.keys(LAYERS) as Layer[])('loops %s without a seam', (layer) => {

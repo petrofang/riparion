@@ -1,7 +1,9 @@
 import * as THREE from 'three/webgpu';
 import { GRID_SIZE, clamp, type WatershedSim } from '../sim/WatershedSim';
 import type { Season, Tile } from '../sim/Types';
-import { LAND_HALF, Land, streamLevel } from '../nature/Land';
+import type { Brook } from '../nature/Brook';
+import type { Land } from '../nature/Land';
+import { createValley } from '../nature/StreamLine';
 import { fbm, smoothstep } from '../nature/noise';
 import { COVERS, COVER_COUNT, gridGround, groundPoint, mixGround, reachCover, streamEdge, type GroundCover, type GroundPoint } from '../nature/GroundCover';
 import { GroundAttributes, coverColor, groundMaterial } from './GroundMaterial';
@@ -16,7 +18,6 @@ export const HALF_EXTENT = (GRID_SIZE * TILE_SIZE) / 2;
 /** Half-size of the detailed terrain mesh (sim area plus a walkable margin). */
 export const TERRAIN_HALF = HALF_EXTENT + 64;
 const SEGMENTS = 400;
-const FAR_LIMIT = 1060;
 
 export function tileCenterXZ(x: number, z: number): [number, number] {
   return [(x + 0.5) * TILE_SIZE - HALF_EXTENT, (z + 0.5) * TILE_SIZE - HALF_EXTENT];
@@ -31,65 +32,6 @@ export function tileAt(wx: number, wz: number): [number, number] | null {
 
 /** Metres beyond the restorable reach; negative inside it. */
 const outsideReach = (x: number, z: number): number => Math.max(Math.abs(x), Math.abs(z)) - HALF_EXTENT;
-
-/** Precomputed distance to the stream centerline on a regular grid (bilinear sampled). */
-class DistanceField {
-  private readonly data: Float32Array;
-  private readonly n: number;
-  private readonly segs: Float32Array;
-  private readonly min: number;
-  private readonly cell: number;
-
-  constructor(segs: Float32Array, min: number, cell: number, size: number) {
-    this.segs = segs;
-    this.min = min;
-    this.cell = cell;
-    this.n = Math.ceil(size / cell) + 1;
-    this.data = new Float32Array(this.n * this.n);
-    for (let j = 0; j < this.n; j++) {
-      for (let i = 0; i < this.n; i++) this.data[j * this.n + i] = this.exact(min + i * cell, min + j * cell);
-    }
-  }
-
-  /** @param window only consider segments within this many metres of z (they are ordered along z) */
-  exact(wx: number, wz: number, window = Infinity): number {
-    const s = this.segs;
-    let best = Infinity;
-    for (let k = 0; k < s.length; k += 4) {
-      if (Math.abs(s[k + 1] - wz) > window) continue;
-      const ax = s[k];
-      const az = s[k + 1];
-      const abx = s[k + 2] - ax;
-      const abz = s[k + 3] - az;
-      const len2 = abx * abx + abz * abz || 1;
-      const t = clamp(((wx - ax) * abx + (wz - az) * abz) / len2);
-      const dx = wx - (ax + abx * t);
-      const dz = wz - (az + abz * t);
-      const d2 = dx * dx + dz * dz;
-      if (d2 < best) best = d2;
-    }
-    return Math.sqrt(best);
-  }
-
-  covers(wx: number, wz: number): boolean {
-    const max = this.min + (this.n - 1) * this.cell;
-    return wx >= this.min && wz >= this.min && wx <= max && wz <= max;
-  }
-
-  sample(wx: number, wz: number): number {
-    const fx = (wx - this.min) / this.cell;
-    const fz = (wz - this.min) / this.cell;
-    const i = Math.min(this.n - 2, Math.max(0, Math.floor(fx)));
-    const j = Math.min(this.n - 2, Math.max(0, Math.floor(fz)));
-    const tx = clamp(fx - i);
-    const tz = clamp(fz - j);
-    const d = this.data;
-    const n = this.n;
-    const a = d[j * n + i] + (d[j * n + i + 1] - d[j * n + i]) * tx;
-    const b = d[(j + 1) * n + i] + (d[(j + 1) * n + i + 1] - d[(j + 1) * n + i]) * tx;
-    return a + (b - a) * tz;
-  }
-}
 
 const COLORS = {
   dryDirt: new THREE.Color(0x8a6e4c),
@@ -120,10 +62,9 @@ export class TerrainMesh {
   private readonly tileGround: GroundPoint[];
   private readonly sim: WatershedSim;
   private readonly scratch = new THREE.Color();
-  private readonly nearField: DistanceField;
-  private readonly farField: DistanceField;
-  /** Stream x position sampled every 2 m of z, for valley-axis queries. */
-  private readonly axis: Float32Array;
+  readonly brook: Brook;
+  /** Metres to the stream centreline. */
+  readonly distanceToStream: (wx: number, wz: number) => number;
   /** The whole watershed this mesh is the restorable heart of. */
   readonly land: Land;
   /** What the graphics card reads at each point, and the ground beyond the reach, fixed by habitat. */
@@ -136,16 +77,11 @@ export class TerrainMesh {
 
   constructor(sim: WatershedSim) {
     this.sim = sim;
-    this.centerline = this.buildCenterline(sim);
-    const segs = new Float32Array((this.centerline.length - 1) * 4);
-    for (let i = 0; i < this.centerline.length - 1; i++) {
-      segs.set([this.centerline[i].x, this.centerline[i].y, this.centerline[i + 1].x, this.centerline[i + 1].y], i * 4);
-    }
-    this.nearField = new DistanceField(segs, -TERRAIN_HALF - 4, 2, TERRAIN_HALF * 2 + 8);
-    this.farField = new DistanceField(segs, -FAR_LIMIT, 10, FAR_LIMIT * 2);
-    this.axis = new Float32Array(FAR_LIMIT + 1);
-    for (let i = 0; i <= FAR_LIMIT; i++) this.axis[i] = this.streamXAt(-FAR_LIMIT + i * 2);
-    this.land = new Land((z) => this.axisX(z), (x, z) => this.distanceToStream(x, z));
+    const valley = createValley();
+    this.land = valley.land;
+    this.brook = valley.brook;
+    this.distanceToStream = valley.streamDistance;
+    this.centerline = this.brook.points.map(([x, z]) => new THREE.Vector2(x, z));
     this.tileGround = sim.tiles.map(() => groundPoint());
 
     const size = TERRAIN_HALF * 2;
@@ -172,60 +108,9 @@ export class TerrainMesh {
     this.mesh.name = 'terrain';
   }
 
-  private buildCenterline(sim: WatershedSim): THREE.Vector2[] {
-    let pts = sim.streamPath.map((t) => new THREE.Vector2(...tileCenterXZ(t.x, t.z)));
-    // Extend far beyond the reach with a gentle natural meander so the valley continues into the haze.
-    const head: THREE.Vector2[] = [];
-    const first = pts[0];
-    for (let z = first.y - TILE_SIZE; z > -FAR_LIMIT; z -= 18) {
-      const t = (first.y - z) / 120;
-      head.unshift(new THREE.Vector2(first.x + Math.sin(t * 2.1) * 14 * Math.min(1, t), z));
-    }
-    const tail: THREE.Vector2[] = [];
-    const last = pts[pts.length - 1];
-    for (let z = last.y + TILE_SIZE; z < FAR_LIMIT; z += 18) {
-      const t = (z - last.y) / 120;
-      tail.push(new THREE.Vector2(last.x + Math.sin(t * 1.7) * 18 * Math.min(1, t), z));
-    }
-    pts = [...head, ...pts, ...tail];
-    for (let iter = 0; iter < 3; iter++) {
-      const next: THREE.Vector2[] = [pts[0]];
-      for (let i = 0; i < pts.length - 1; i++) {
-        const a = pts[i];
-        const b = pts[i + 1];
-        next.push(a.clone().lerp(b, 0.25), a.clone().lerp(b, 0.75));
-      }
-      next.push(pts[pts.length - 1]);
-      pts = next;
-    }
-    return pts;
-  }
-
-  private streamXAt(wz: number): number {
-    let best = this.centerline[0];
-    let bestD = Infinity;
-    for (const p of this.centerline) {
-      const d = Math.abs(p.y - wz);
-      if (d < bestD) {
-        bestD = d;
-        best = p;
-      }
-    }
-    return best.x;
-  }
-
   /** Stream centreline x at a given z (valley axis). */
   axisX(wz: number): number {
-    const f = clamp((wz + FAR_LIMIT) / 2, 0, FAR_LIMIT - 1);
-    const i = Math.floor(f);
-    return this.axis[i] + (this.axis[i + 1] - this.axis[i]) * (f - i);
-  }
-
-  distanceToStream(wx: number, wz: number): number {
-    if (this.nearField.covers(wx, wz)) return this.nearField.sample(wx, wz);
-    // The coarse field would blur the channel away, so measure exactly wherever the stream is close.
-    if (Math.abs(wx - this.axisX(wz)) < 45) return this.nearField.exact(wx, wz, Math.abs(wz) < LAND_HALF ? 60 : Infinity);
-    return this.farField.sample(wx, wz);
+    return this.brook.axisX(wz);
   }
 
   heightAt(wx: number, wz: number, dist = this.distanceToStream(wx, wz)): number {
@@ -259,8 +144,18 @@ export class TerrainMesh {
     return (2 * e) / Math.hypot(hx, 2 * e, hz);
   }
 
-  waterLevelAt(wz: number): number {
-    return streamLevel(wz);
+  /** Surface of the brook as it runs now: at its middle, or beside a place near it. */
+  waterLevelAt(wz: number, wx = this.axisX(wz)): number {
+    return this.land.brookLevel(wx, wz);
+  }
+
+  /** Velocity of the brook (m/s) at a place standing in it. */
+  currentAt(wx: number, wz: number): { x: number; z: number } {
+    const { brook, land } = this;
+    const s = brook.at(wx, wz);
+    const middle = Math.max(0, 1.4 - 1.2 * (s.across / (s.half + land.rise * 1.6)) ** 2);
+    const v = brook.motion(s, land.flow, land.rise, land.stillness(wz)).speed * middle;
+    return { x: s.dirX * v, z: s.dirZ * v };
   }
 
   /** Water surface over a point (stream or pond), or null on dry ground. */

@@ -129,7 +129,7 @@ export function loadForest(buffer: ArrayBuffer, land: Land): Forest {
       .filter((t) => {
         if (land.waterAt(t.x, t.z) !== null) return false;
         const habitat = land.habitatAt(t.x, t.z);
-        return habitat !== 'alpine' && (habitat !== 'krummholz' || slopeAt(land, t.x, t.z) <= MAX_SLOPE);
+        return habitat !== 'stream' && habitat !== 'alpine' && (habitat !== 'krummholz' || slopeAt(land, t.x, t.z) <= MAX_SLOPE);
       })
       .map((t) => ({ ...t, scar: scarOf(t, land) })),
     snags: [

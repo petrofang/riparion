@@ -1,27 +1,42 @@
-import { DAM_Z } from './Land';
+import { type Brook, FLOW } from './Brook';
+import type { Land } from './Land';
 
-/** What a listener on the bank hears of the stream: how much water there is and how deep it lies, both 0–1. */
-export interface Reach {
+/** One stretch of running water as it is heard: how much of it there is and how deep, 0–1, and its share of what is heard. */
+export interface Heard {
   flow: number;
   depth: number;
+  /** Loudness: still pools hardly speak, and broken water does most of the talking. */
+  loud: number;
+  /** Share of all that is heard, by nearness. The shares add up to 1. */
+  share: number;
+  /** Where it is from the listener (m). */
+  dx: number;
+  dz: number;
 }
 
-/** Metres up and down the stream over which a bend is judged. */
-const BEND = 9;
-/** A bend this far (m) off the straight is halfway to the deepest pool. */
-const HALF = 0.7;
+/** Points along the brook that are listened to, each way, and how many points apart. */
+const EACH_WAY = 7;
+const APART = 4;
 
-/**
- * Streams scour pools where they bend and drop their stones on the straights between, so the line of the channel says where
- * it runs deep. Steep ground keeps it thin, a riffle built by hand breaks it up, and a dam stills it.
- * @param flow the nearest reach's flow in the simulation: about 0.22 in summer, 0.38 in spring, more in a storm
- * @param riffle 0–1, nearness of a built riffle
- */
-export function reachAt(z: number, axisX: (z: number) => number, flow: number, riffle: number): Reach {
-  const off = Math.abs((axisX(z - BEND) + axisX(z + BEND)) / 2 - axisX(z));
-  const bend = off / (off + HALF);
-  const steep = z < -160 ? 0.5 : 0;
-  const ponded = z <= DAM_Z && z > DAM_Z - 40;
-  const depth = ponded ? 1 : (0.06 + 0.8 * bend) * (1 - steep) * (1 - 0.9 * riffle);
-  return { flow: Math.min(1, Math.max(0.05, 0.45 + (flow - 0.38) * 1.3 + 0.2 * steep)), depth };
+/** What is heard of the brook from a place: every stretch for some forty metres each way, from the numbers it is drawn by. */
+export function hear(brook: Brook, land: Land, x: number, z: number, built: ReadonlyArray<readonly [x: number, z: number]> = []): Heard[] {
+  const middle = Math.round(brook.at(x, z).along / brook.step);
+  const flow = Math.min(1, Math.max(0.05, Math.log(land.flow / 0.03) / Math.log(FLOW.spate / 0.03)));
+  const out: Heard[] = [];
+  let total = 0;
+  for (let k = -EACH_WAY; k <= EACH_WAY; k++) {
+    const p = brook.points[middle + k * APART];
+    if (!p) continue;
+    const s = brook.at(p[0], p[1]);
+    const m = brook.motion(s, land.flow, land.rise, land.stillness(p[1]));
+    let broken = m.froude;
+    for (const [bx, bz] of built) broken = Math.max(broken, 0.7 * Math.exp(-((bx - p[0]) ** 2 + (bz - p[1]) ** 2) / 12));
+    const dx = p[0] - x;
+    const dz = p[1] - z;
+    const share = 1 / (9 + dx * dx + dz * dz);
+    total += share;
+    out.push({ flow, depth: Math.min(1, m.depth / 1.15), loud: 0.3 + 0.7 * Math.min(1, broken / 0.6), share, dx, dz });
+  }
+  for (const h of out) h.share /= total;
+  return out;
 }

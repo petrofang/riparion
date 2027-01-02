@@ -114,6 +114,14 @@ export class Player {
     this.velocity.x += (wx - this.velocity.x) * k;
     this.velocity.y += (wz - this.velocity.y) * k;
 
+    // The brook leans on whoever stands in it: hardly at all in a pool, hard in a spate.
+    const push = this.enabled && this.wading > 0.12 ? this.terrain.currentAt(this.position.x, this.position.z) : null;
+    if (push) {
+      const hold = Math.min(0.7, this.wading * 0.9) * k;
+      this.velocity.x += push.x * hold;
+      this.velocity.y += push.z * hold;
+    }
+
     if (dt > 0 && this.velocity.lengthSq() > 1e-4) {
       let nx = THREE.MathUtils.clamp(this.position.x + this.velocity.x * dt, -WORLD_HALF, WORLD_HALF);
       let nz = THREE.MathUtils.clamp(this.position.z + this.velocity.y * dt, -WORLD_HALF, WORLD_HALF);

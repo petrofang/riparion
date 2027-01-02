@@ -1,3 +1,4 @@
+import { KEPT } from './ui/kept';
 import './ui/style.css';
 import { WatershedSim } from './sim/WatershedSim';
 import { fontsReady } from './ui/fonts/fonts';
@@ -8,7 +9,7 @@ import type { TitleStage } from './world/TitleStage';
 
 /** A page kept from before an update asks for files that are gone. Fetch the new page, but only once. */
 function renewIfStale(): void {
-  const KEY = 'canopy.renewed';
+  const KEY = `${KEPT}.renewed`;
   window.addEventListener('vite:preloadError', () => {
     if (Date.now() - Number(sessionStorage.getItem(KEY) ?? 0) < 60000) return;
     sessionStorage.setItem(KEY, String(Date.now()));

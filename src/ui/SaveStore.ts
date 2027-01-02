@@ -1,10 +1,11 @@
-const SAVE_KEY = 'canopy.save.v3';
+import { KEPT } from './kept';
+const SAVE_KEY = `${KEPT}.save.v3`;
 /** A save that could not be read is copied here before the next autosave takes its place. */
-const DAMAGED_KEY = 'canopy.save.damaged';
-const TUTORIAL_KEY = 'canopy.tutorialDone.fp';
-const TUTORIAL_STEP_KEY = 'canopy.tutorialStep';
-const SETTINGS_KEY = 'canopy.settings';
-const HINTS_KEY = 'canopy.hints';
+const DAMAGED_KEY = `${KEPT}.save.damaged`;
+const TUTORIAL_KEY = `${KEPT}.tutorialDone.fp`;
+const TUTORIAL_STEP_KEY = `${KEPT}.tutorialStep`;
+const SETTINGS_KEY = `${KEPT}.settings`;
+const HINTS_KEY = `${KEPT}.hints`;
 const shownHints = new Set<string>();
 
 export interface ExpeditionSave {

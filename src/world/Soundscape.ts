@@ -1,4 +1,5 @@
 import { brookMix, LAYERS, type Layer } from '../sound/Brook';
+import type { Heard } from '../nature/Reach';
 import { makeLoops } from '../sound/loops';
 
 /** Everything the soundscape needs to know about the listener's surroundings each frame. */
@@ -6,9 +7,10 @@ export interface SoundParams {
   dt: number;
   /** Metres to the stream centreline. */
   streamDist: number;
-  /** 0–1 flow and depth of the nearest reach. */
-  flow: number;
-  depth: number;
+  /** The stretches of brook within hearing. */
+  brook: readonly Heard[];
+  /** Which way the listener's right hand lies (x, z). */
+  right: readonly [number, number];
   /** Metres to the headwater falls. */
   fallsDist: number;
   /** Metres to the campfire. */
@@ -16,6 +18,9 @@ export interface SoundParams {
   /** Rain, 0–1. */
   storm: number;
 }
+
+/** Loudness of the brook against everything else. */
+const BROOK_LEVEL = 0.75;
 
 type Surface = 'grass' | 'water' | 'gravel';
 
@@ -30,6 +35,7 @@ export class Soundscape {
   /** Running water: each layer's level, and the air between it and the listener. */
   private readonly brook = {} as Record<Layer, GainNode>;
   private brookAir!: BiquadFilterNode;
+  private brookSide!: StereoPannerNode;
   private falls!: GainNode;
   private rain!: GainNode;
   private rainTone!: BiquadFilterNode;
@@ -88,7 +94,8 @@ export class Soundscape {
     this.brookAir = ctx.createBiquadFilter();
     this.brookAir.type = 'lowpass';
     this.brookAir.Q.value = 0;
-    this.brookAir.connect(this.master);
+    this.brookSide = ctx.createStereoPanner();
+    this.brookAir.connect(this.brookSide).connect(this.master);
     const layers = Object.keys(LAYERS) as Layer[];
     for (const layer of layers) {
       this.brook[layer] = ctx.createGain();
@@ -131,8 +138,18 @@ export class Soundscape {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running') return;
     const near = Math.exp(-Math.max(0, p.streamDist - 2) / 8);
-    const mix = brookMix(p.flow, p.depth);
-    for (const layer of Object.keys(mix) as Layer[]) this.ramp(this.brook[layer], near * mix[layer]);
+    const power = { riffle: 0, babble: 0, run: 0, pool: 0 } satisfies Record<Layer, number>;
+    let side = 0;
+    let all = 0;
+    for (const h of p.brook) {
+      const mix = brookMix(h.flow, h.depth);
+      for (const layer of Object.keys(mix) as Layer[]) power[layer] += h.share * (mix[layer] * h.loud) ** 2;
+      const said = h.share * h.loud ** 2;
+      side += (said * (h.dx * p.right[0] + h.dz * p.right[1])) / Math.max(4, Math.hypot(h.dx, h.dz));
+      all += said;
+    }
+    for (const layer of Object.keys(power) as Layer[]) this.ramp(this.brook[layer], BROOK_LEVEL * near * Math.sqrt(power[layer]));
+    if (all) this.brookSide.pan.setTargetAtTime((0.75 * side) / all, ctx.currentTime, 0.15);
     this.brookAir.frequency.setTargetAtTime(2200 + 14000 * Math.exp(-Math.max(0, p.streamDist - 2) / 12), ctx.currentTime, 0.4);
     this.ramp(this.falls, Math.exp(-p.fallsDist / 35) * 0.9, 0.6);
     // Drizzle is a whisper; a downpour has weight under it.

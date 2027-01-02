@@ -52,7 +52,7 @@ export class Waterfall {
       const u = pos.getX(i) / WIDTH;
       const t = 1 - (pos.getY(i) + (height + 0.6) / 2) / (height + 0.6);
       // Ballistic bow: water leaves the lip horizontally, then drops.
-      pos.setZ(i, 0.8 * Math.sqrt(t) + 0.15 * Math.sin(u * 7 + t * 3));
+      pos.setZ(i, 0.8 * Math.sqrt(Math.max(0, t)) + 0.15 * Math.sin(u * 7 + t * 3));
       pos.setX(i, pos.getX(i) * (1 + t * 0.25));
     }
     geo.computeVertexNormals();

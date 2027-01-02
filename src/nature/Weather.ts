@@ -10,6 +10,7 @@
  *
  * Time is the game's `yearDay`: days since the first of spring, 60 to the year, each beginning at six in the morning.
  */
+import { FLOW } from './Brook';
 import { DAWN_PHASE, dayOfRealYear, sunTimes } from '../sky/Astronomy';
 import { VERTICAL_SCALE } from './Land';
 import { clamp01, lerp, smoothstep } from './noise';
@@ -226,6 +227,13 @@ function sunClock(moment: number): { hour: number; sunrise: number; sunset: numb
   return { hour, sunrise, sunset, warmth, night, low };
 }
 
+/** Usual flow of the brook (m³/s) through the year: most in April as the pack goes, least in August. */
+const SPRING_FED = [0.17, 0.16, 0.36, 0.62, 0.38, 0.2, 0.1, 0.06, 0.07, 0.13, 0.22, 0.22];
+/** Rain (mm) the ground can hold. */
+const SOIL_MM = 40;
+/** Flow (m³/s) from each mm an hour running off the hills above. */
+const CATCHMENT = 0.9;
+
 export class WeatherModel {
   readonly seed: number;
   private known: KnownDays;
@@ -234,6 +242,8 @@ export class WeatherModel {
   private groundDay = NaN;
   private groundStep = 0;
   private groundNow: Ground = bare();
+  /** Rain (mm) of each hour already looked up. */
+  private readonly rained = new Map<number, number>();
 
   constructor(seed: number, known: KnownDays = FREE) {
     this.seed = seed;
@@ -258,6 +268,7 @@ export class WeatherModel {
     this.known = known;
     this.lows.clear();
     this.cells.clear();
+    this.rained.clear();
     this.groundDay = NaN;
   }
 
@@ -651,6 +662,33 @@ export class WeatherModel {
     }
     for (; this.groundStep < steps; this.groundStep++) this.settle(this.groundNow, day + this.groundStep / 48, 0.5);
     return this.groundNow;
+  }
+
+  /**
+   * Flow of the brook (m³/s) at a moment. Each season has its own, fed by springs and by the pack melting in spring. Rain is first
+   * drunk by dry ground; what runs off reaches the brook over the next hours, and takes a day or so to drain away.
+   */
+  flow(moment: number): number {
+    const hour = Math.floor(moment * 24);
+    let soil = 6;
+    let hill = 0;
+    let brook = 0;
+    for (let h = hour - 72; h <= hour; h++) {
+      let fell = this.rained.get(h);
+      if (fell === undefined) {
+        const w = this.at((h + 0.5) / 24);
+        this.rained.set(h, (fell = w.tempC > -0.5 ? rainMm(w.rain) : 0));
+      }
+      const part = h === hour ? moment * 24 - hour : 1;
+      const runs = fell * part * (0.1 + (0.65 * soil) / SOIL_MM);
+      soil = Math.min(SOIL_MM, soil * Math.exp(-part / 40) + fell * part - runs);
+      hill = hill * Math.exp(-part / 2) + runs;
+      const down = hill * (1 - Math.exp(-part / 2));
+      brook = brook * Math.exp(-part / 8) + down;
+    }
+    if (this.rained.size > 400) this.rained.clear();
+    const springs = monthly(SPRING_FED, dayOfRealYear(moment)) * (0.85 + (0.5 * soil) / SOIL_MM);
+    return Math.min(FLOW.spate * 1.2, springs + (brook / 8) * CATCHMENT);
   }
 
   /** Lets a spell of `h` hours fall, melt, dry and freeze. */

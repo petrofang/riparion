@@ -7,6 +7,7 @@
  * stands for VERTICAL_SCALE metres on the altimeter, which is what sets the vegetation zones.
  */
 import type { Season } from '../sim/Types';
+import { bedBelow, type Brook, FALL_HEIGHT, FALL_Z, valleyGrade, WATER_BELOW_GRADE } from './Brook';
 import { clamp01, fbm, hash2, lerp, smoothstep } from './noise';
 import type { HabitatId } from './types';
 
@@ -20,10 +21,7 @@ export const MAP_HALF = 760;
 export const BASE_ELEVATION_M = 300;
 export const VERTICAL_SCALE = 5;
 
-/** Z of the waterfall lip, just upstream of the restorable reach. */
-export const FALL_Z = -122;
-const FALL_HEIGHT = 7;
-const WATER_BELOW_GRADE = 0.55;
+export { FALL_Z, valleyGrade };
 
 /** The beaver dam crosses the valley here and floods the stream behind it. */
 export const DAM_Z = 470;
@@ -47,14 +45,9 @@ export interface Place {
   radius: number;
 }
 
-/** Elevation of the valley floor along the channel, stepping up at the falls and steepening above them. */
-export function valleyGrade(z: number): number {
-  return -z * 0.02 + FALL_HEIGHT * (1 - smoothstep(FALL_Z - 1.5, FALL_Z + 1.5, z)) + Math.max(0, -160 - z) * 0.05;
-}
-
 const POND_LEVEL = valleyGrade(DAM_Z) - WATER_BELOW_GRADE + DAM_HEAD;
 
-/** Water surface of the stream, backed up level behind the beaver dam. */
+/** Roughly the water surface of the stream, backed up level behind the beaver dam. `Land.waterAt` knows its pools and riffles. */
 export function streamLevel(z: number): number {
   const natural = valleyGrade(z) - WATER_BELOW_GRADE;
   return z <= DAM_Z ? Math.max(natural, POND_LEVEL) : natural;
@@ -121,6 +114,12 @@ export class Land {
   readonly waters: readonly WaterBody[];
   /** 0 – 1 fill of the vernal pool: brim-full after snowmelt, dry by late summer. */
   vernalFill = 1;
+  /** How far (m) the brook has risen above its lowest summer water. */
+  rise = 0.1;
+  /** Water in the brook (m³/s). */
+  flow = 0.25;
+  /** The brook's bed and surface, or null for the plain ditch used in tests. */
+  readonly brook: Brook | null;
   private readonly axisX: (z: number) => number;
   private readonly streamDistance: (x: number, z: number) => number;
   private readonly fallsX: number;
@@ -130,8 +129,10 @@ export class Land {
   /**
    * @param axisX stream x at a given z
    * @param streamDistance metres to the stream centreline
+   * @param brook the shape of its bed
    */
-  constructor(axisX: (z: number) => number, streamDistance: (x: number, z: number) => number) {
+  constructor(axisX: (z: number) => number, streamDistance: (x: number, z: number) => number, brook: Brook | null = null) {
+    this.brook = brook;
     this.axisX = axisX;
     this.streamDistance = streamDistance;
     this.fallsX = axisX(FALL_Z);
@@ -365,8 +366,16 @@ export class Land {
     let h = this.hills(x, z);
     // Close to the stream use the channel's own grade, so bed and water stay consistent.
     if (d < 10) h = lerp(valleyGrade(z), h, smoothstep(4, 10, d));
-    h += -1.3 * (1 - smoothstep(0, 3.4, d)) + 0.8 * smoothstep(2.6, 9, d);
-    h += (fbm(x * 0.35, z * 0.35) - 0.47) * 0.22;
+    h += 0.8 * smoothstep(2.6, 9, d);
+    const rough = fbm(x * 0.35, z * 0.35) - 0.47;
+    if (this.brook && d < 8) {
+      const s = this.brook.at(x, z);
+      const bed = s.level - bedBelow(s) + rough * 0.1 + (fbm(x * 1.9, z * 1.9) - 0.47) * 0.1;
+      // The bank climbs steeply outside a bend and idles up a gravel bar inside it.
+      const outer = Math.max(0, -Math.sign(s.across) * s.bend);
+      const inner = Math.max(0, Math.sign(s.across) * s.bend);
+      h = lerp(bed, h + rough * 0.22, smoothstep(s.half * 0.94, s.half + 1.9 - 0.9 * outer + 1.9 * inner, d));
+    } else h += (this.brook ? 0 : -1.3 * (1 - smoothstep(0, 3.4, d))) + rough * 0.22;
     const raw = h;
     for (const w of this.waters) {
       const s = this.shore(w, x, z);
@@ -394,8 +403,31 @@ export class Land {
       const level = w.id === 'vernal_pool' ? w.level - (1 - this.vernalFill) * (w.depth + 0.1) : w.level;
       if (this.height(x, z, d) < level) return level;
     }
+    if (this.brook) {
+      if (d > 7) return null;
+      const level = this.brookLevel(x, z);
+      return this.height(x, z, d) < level ? level : null;
+    }
     if (d < 2.6) return streamLevel(this.sideOfDam(x, z) < 0 ? Math.max(z, DAM_Z + 0.01) : z);
     return null;
+  }
+
+  /** Surface of the brook beside a place near it, as high as it runs now. */
+  brookLevel(x: number, z: number): number {
+    if (!this.brook) return streamLevel(z);
+    const level = this.brook.at(x, z).level + this.rise;
+    return z <= DAM_Z && this.sideOfDam(x, z) >= 0 ? Math.max(level, POND_LEVEL) : level;
+  }
+
+  /** 1 well out on the beaver pond, whose own surface takes over there; 0 before its shore. */
+  inPond(x: number, z: number): number {
+    const pond = this.waters[0];
+    return z <= DAM_Z ? 1 - smoothstep(0.72, 0.98, this.shore(pond, x, z)) : 0;
+  }
+
+  /** 1 where the beaver dam has stilled the brook, 0 where it runs free. */
+  stillness(z: number): number {
+    return z <= DAM_Z ? smoothstep(-0.1, 0.25, POND_LEVEL - (valleyGrade(z) - WATER_BELOW_GRADE)) : 0;
   }
 
   /** Altimeter reading. */
