@@ -194,7 +194,7 @@ export class FaunaDirector {
       const body = Math.max(0.05, Math.min(view.animal.size, one.size * 1.2) * 0.5);
       // Swimmers float at the waterline and a web's owner sits at its hub; everything else stands on its feet.
       const lift = one.pose === 'swim' || one.traits.niche === 'web' ? 0 : body * 0.7;
-      out.push({ kind: 'fauna', id: one.record.id, x: one.x, y: one.y + lift, z: one.z, radius: body, state: describe(one), individual: one.who, awareness: one.leaving ? 1 : one.awareness, facing: { x: Math.sin(one.heading), z: Math.cos(one.heading) }, ...(lit(one) ? { glows: true } : {}) });
+      out.push({ kind: 'fauna', id: one.record.id, x: one.x, y: one.y + lift, z: one.z, radius: body, state: describe(one), individual: one.who, awareness: one.leaving ? 1 : one.awareness, facing: { x: Math.sin(one.heading), z: Math.cos(one.heading) }, aloft: one.pose === 'fly', ...(lit(one) ? { glows: true } : {}) });
     }
     return out;
   }

@@ -153,7 +153,7 @@ export class HawkKettle implements Act {
   observables(out: Observable[]): void {
     for (let i = 0; i < 24; i++) {
       this.locate(i, (this.clock + this.seeds[i].offset) % LAP, this.p);
-      out.push({ kind: 'fauna', id: 'broad_winged_hawk', x: this.p.x, y: this.p.y, z: this.p.z, radius: 0.34, state: 'on passage', individual: 9000 + i });
+      out.push({ kind: 'fauna', id: 'broad_winged_hawk', x: this.p.x, y: this.p.y, z: this.p.z, radius: 0.34, state: 'on passage', aloft: true, individual: 9000 + i });
     }
   }
 }

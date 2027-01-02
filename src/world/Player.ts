@@ -84,16 +84,27 @@ export class Player {
     this.pitch = Math.atan2(y - eye.y, Math.hypot(dx, dz));
   }
 
-  /** Lets the eye drift after something on the move. Slow enough that the mouse always has the last word. */
-  follow(x: number, y: number, z: number, dt: number): void {
+  /**
+   * Lets the eye go with something on the move: keeps pace with it, and eases it back toward the middle of the view. The mouse
+   * still turns the head meanwhile, and too quick a thing gets away.
+   * @param at where it is now
+   * @param going its velocity, m/s
+   */
+  follow(at: { x: number; y: number; z: number }, going: { x: number; y: number; z: number }, dt: number): void {
     const eye = this.camera.position;
-    const yaw = Math.atan2(eye.x - x, eye.z - z) - this.yaw;
-    const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
-    const lift = Math.atan2(y - eye.y, Math.hypot(x - eye.x, z - eye.z)) - this.pitch;
+    const bearing = (s: number) => [Math.atan2(eye.x - at.x - going.x * s, eye.z - at.z - going.z * s), Math.atan2(at.y + going.y * s - eye.y, Math.hypot(at.x + going.x * s - eye.x, at.z + going.z * s - eye.z))];
+    const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
+    const [yaw, pitch] = bearing(0);
+    const [nextYaw, nextPitch] = bearing(dt);
+    const turn = wrap(yaw - this.yaw);
+    const lift = pitch - this.pitch;
     const off = Math.hypot(turn, lift);
-    if (off < FOLLOW_SLACK) return;
-    const step = Math.min((off - FOLLOW_SLACK) * (1 - Math.exp(-dt * 4)), FOLLOW_SPEED * dt) / off;
-    this.look(turn * step, lift * step);
+    const slack = FOLLOW_SLACK * Math.min(1, this.lookScale);
+    const ease = off > slack ? ((off - slack) / off) * (1 - Math.exp(-dt * 4)) : 0;
+    const dYaw = wrap(nextYaw - yaw) + turn * ease;
+    const dPitch = nextPitch - pitch + lift * ease;
+    const most = Math.min(1, (FOLLOW_SPEED * dt) / Math.max(1e-6, Math.hypot(dYaw, dPitch)));
+    this.look(dYaw * most, dPitch * most);
   }
 
   /** Unit forward vector on the ground plane. */

@@ -64,6 +64,9 @@ export class FieldStudy {
   private readonly vignette: HTMLElement;
   private target: FocusTarget | null = null;
   private held: Observable | null = null;
+  /** Velocity (m/s) of what is being watched, and how long ago it was last seen for certain. */
+  private going = { x: 0, y: 0, z: 0 };
+  private sinceSeen = 0;
   private progress = 0;
   private pickTimer = 0;
   private slowTimer = 0;
@@ -173,7 +176,12 @@ export class FieldStudy {
     this.lead.classList.toggle('slim', this.hushed || this.leadTimer <= 0);
 
     const t = this.target;
-    if (this.looking && t && onTheWing(t.subject) && !this.finished(t.subject)) this.scene.player.follow(t.subject.x, t.subject.y, t.subject.z, dt);
+    this.sinceSeen += dt;
+    if (this.looking && t && onTheWing(t.subject)) {
+      // Between one sighting and the next it is taken to go on as it was going.
+      const [s, v, w] = [t.subject, this.going, this.sinceSeen];
+      this.scene.player.follow({ x: s.x + v.x * w, y: s.y + v.y * w, z: s.z + v.z * w }, v, dt);
+    }
     this.insights.update(dt, this.looking, t, !!t && this.finished(t.subject));
     const tiny = t?.obstacle !== 'too_far' && !!t && t.distance < 2.2 && t.subject.radius < 0.12;
     const stars = t?.subject.kind === 'sky' && t.subject.id !== 'moon';
@@ -218,7 +226,17 @@ export class FieldStudy {
     return !e || this.expedition.logbook.level(e) === 'unknown';
   }
 
+  /** Works out which way the thing watched is going from where it was seen last. */
+  private pace(was: Observable | null): void {
+    const now = this.target?.subject;
+    const same = !!now && !!was && now.id === was.id && now.individual === was.individual && onTheWing(now);
+    const s = Math.max(0.05, this.sinceSeen);
+    this.going = same && this.looking ? { x: (now.x - was.x) / s, y: (now.y - was.y) / s, z: (now.z - was.z) / s } : { x: 0, y: 0, z: 0 };
+    this.sinceSeen = 0;
+  }
+
   private pick(): void {
+    const was = this.target?.subject ?? null;
     const cam = this.scene.camera;
     const m = cam.matrixWorld.elements;
     const eye = { x: m[12], y: m[13], z: m[14], dx: -m[8], dy: -m[9], dz: -m[10] };
@@ -241,6 +259,7 @@ export class FieldStudy {
       // Glasses take in the Moon, but far too little sky for a constellation.
       if (s && (s.id === 'moon' || !this.scene.binoculars.raised) && !this.scene.sight.blocked(eye, s, false)) this.target = { subject: s, distance: 100, obstacle: null, byEar: false };
     }
+    this.pace(was);
     this.renderLabel();
   }
 

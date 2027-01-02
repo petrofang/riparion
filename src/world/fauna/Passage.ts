@@ -151,7 +151,7 @@ export class Passage {
     if (!this.flight) return [];
     const { animal, dx, dz, called } = this.flight;
     const { x, y, z } = animal.object.position;
-    return [{ kind: 'fauna', id: 'common_loon', x, y, z, radius: 0.48, state: called > 0 ? 'calling' : 'in flight', facing: { x: dx, z: dz } }];
+    return [{ kind: 'fauna', id: 'common_loon', x, y, z, radius: 0.48, state: called > 0 ? 'calling' : 'in flight', aloft: true, facing: { x: dx, z: dz } }];
   }
 
   dispose(): void {

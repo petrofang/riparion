@@ -34,15 +34,15 @@ const EAR_RANGE = 70;
 const EAR_CONE = 0.2;
 /** An animal is noticed for one at this many times the distance at which it can be named. */
 const NOTICED = 4.5;
-/** How far (radians) off centre something small on the wing may be and still be what the player means. */
+/** How far (radians) off centre something on the wing may be and still be what the player means. */
 const WING_CONE = 0.07;
 /** The same once the eye is on it, so that a dart to one side does not shake the eye off. */
 const KEPT_CONE = 0.3;
 /** The colour of a firefly's light can be told from this far (m) in the dark. */
 const GLOW_RANGE = 12;
 
-/** Small, and never where it was a moment ago: a butterfly, a firefly, a warbler between two trees. */
-export const onTheWing = (s: Observable): boolean => s.kind === 'fauna' && s.state === 'in flight' && s.radius < 0.2;
+/** Never where it was a moment ago: a butterfly, a firefly, a hawk going round. */
+export const onTheWing = (s: Observable): boolean => s.kind === 'fauna' && (s.aloft ?? s.state === 'in flight');
 
 /** Greatest distance (m) at which something of this radius can be identified, by eye or through raised glasses. */
 export function identifyRange(radius: number, seeing: Seeing = NAKED): number {

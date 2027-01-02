@@ -166,6 +166,8 @@ export interface Observable {
   facing?: { x: number; z: number };
   /** Trunk diameter (cm) of a standing forest tree. */
   dbhCm?: number;
+  /** In the air and going somewhere, whatever else it is doing. */
+  aloft?: boolean;
   /** Gives its own light, so it needs no other to be seen by. */
   glows?: boolean;
 }

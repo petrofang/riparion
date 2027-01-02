@@ -29,8 +29,26 @@ describe('insects on the wing', () => {
     expect(pick([insect(6), insect(0, 2, { individual: 2 })], insect(0))?.subject.individual).toBe(1);
   });
 
-  it('do not take the eye from a large animal at rest', () => {
-    expect(onTheWing({ ...insect(0), radius: 0.9 })).toBe(false);
+});
+
+describe('birds in the air', () => {
+  const hawk = (degrees: number, more: Partial<Observable> = {}) => insect(degrees, 40, { id: 'broad_winged_hawk', radius: 0.34, aloft: true, ...more });
+
+  it('are kept in view whatever their size, and while they call', () => {
+    expect(pick([hawk(14)], hawk(0))?.subject.id).toBe('broad_winged_hawk');
+    expect(pick([hawk(14, { state: 'calling' })], hawk(0))?.subject.id).toBe('broad_winged_hawk');
+    expect(pick([hawk(14, { state: 'perched', aloft: false })], hawk(0))).toBeNull();
+  });
+
+  it('are kept within the round field of the glasses, and no wider', () => {
+    const through = (degrees: number) => pickSubject(eye, [hawk(degrees)], none, undefined, undefined, undefined, { power: 6 }, hawk(0));
+    expect(through(3)?.obstacle).toBeNull();
+    expect(through(6)).toBeNull();
+  });
+
+  it('are not watched in flight once they have come down', () => {
+    expect(onTheWing(hawk(0))).toBe(true);
+    expect(onTheWing(hawk(0, { aloft: false }))).toBe(false);
   });
 });
 
