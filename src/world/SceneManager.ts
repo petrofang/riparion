@@ -22,6 +22,7 @@ import { Binoculars, LENS_FOV, lensTurn } from './Binoculars';
 import { WeatherDirector } from './weather/WeatherDirector';
 import { gustAt, windStrength } from './weather/WeatherNodes';
 import { Compass } from './Compass';
+import { FireTower } from './FireTower';
 import { Flashlight } from './Flashlight';
 import { HeldTool } from './HeldTool';
 import { Landscape } from './Landscape';
@@ -125,6 +126,7 @@ export class SceneManager {
   readonly evidencePlan: readonly PlacedEvidence[];
   /** The old footpaths, with their signs, blazes, cairns and bridges. */
   readonly trails: TrailField;
+  readonly tower: FireTower;
   readonly fauna: FaunaDirector;
   /** Loons and coyotes from beyond the valley. */
   readonly passage: Passage;
@@ -251,6 +253,7 @@ export class SceneManager {
     this.trails = new TrailField({ terrain: this.terrain, network: this.landscape.trails, station: this.landscape.camp, trees: this.landscape.trees, forest: this.landscape.forest });
     groundWear.set('trails', (x, z) => this.trails.wearAt(x, z));
     this.waterfall = new Waterfall(this.terrain);
+    this.tower = new FireTower(this.terrain.land);
     this.fauna = new FaunaDirector(FAUNA_RECORDS, this.landscape.query);
     this.passage = new Passage(FAUNA_RECORDS, this.landscape.query);
     this.understory = new UnderstoryRenderer(FLORA_RECORDS, this.landscape.query);
@@ -259,7 +262,7 @@ export class SceneManager {
     this.understory.setBareGround(this.camp.bareGround);
     this.understory.openings = evidenceOpenings(evidence);
     this.understory.stony = (x, z) => !this.terrain.land.ploughed(x, z);
-    this.scene.add(this.terrain.mesh, this.water.group, this.foliage.group, this.trees.group, this.wildlife.group, this.landscape.group, this.waterfall.group, this.evidence.group, this.fauna.group, this.passage.group, this.understory.group, this.trails.group);
+    this.scene.add(this.terrain.mesh, this.water.group, this.foliage.group, this.trees.group, this.wildlife.group, this.landscape.group, this.waterfall.group, this.evidence.group, this.fauna.group, this.passage.group, this.understory.group, this.trails.group, this.tower.group);
     this.scene.add(this.terrain.createOverlay());
 
     // Where mist rises: all down the stream, and over each pond by its size.
@@ -284,7 +287,8 @@ export class SceneManager {
     this.highlight = this.terrain.createHighlight(0xe8d6a8, 0.16);
     this.scene.add(this.highlight);
 
-    this.player = new Player(this.camera, this.trails.footing(), this.renderer.domElement);
+    this.player = new Player(this.camera, this.tower.footing(this.trails.footing()), this.renderer.domElement);
+    this.player.barrier = (from, x, z) => this.tower.plan.stops(from, x, z, this.terrain.groundAt(x, z));
     this.sound.onStart = (ctx, output) => {
       this.voices = new CallSynth(ctx, output);
       this.alarms = new AlarmSounds(ctx, output);
@@ -295,10 +299,10 @@ export class SceneManager {
     this.fauna.beam = (x, y, z) => this.flashlight.beamHits(x, y, z);
     this.fauna.onAlarm = (sound, record, at, volume) => this.alarms?.play(sound, record, at, volume, this.player.position, this.player.forward());
     this.fauna.onCall = this.passage.onCall = (record, at, volume) => this.voices?.play(record, { ...at, volume, seed: this.callSeed++ });
-    this.player.obstacles = (x, z) => [...this.landscape.trees.near(x, z, 3).map((t) => ({ x: t.x, z: t.z, radius: 0.34 * t.scale })), ...this.evidence.obstacles(x, z), ...this.camp.obstacles(x, z), ...this.trails.obstacles(x, z), ...this.weather.station.obstacles];
+    this.player.obstacles = (x, z) => [...this.landscape.trees.near(x, z, 3).map((t) => ({ x: t.x, z: t.z, radius: 0.34 * t.scale })), ...this.evidence.obstacles(x, z), ...this.camp.obstacles(x, z), ...this.trails.obstacles(x, z), ...this.weather.station.obstacles, ...this.tower.obstacles(this.player.position)];
     this.player.onStep = (surface, intensity) => {
       this.sound.footstep(surface, intensity);
-      this.tracks?.step(this.player.position.x, this.player.position.z, this.player.yaw);
+      if (!this.tower.carries(this.player.position)) this.tracks?.step(this.player.position.x, this.player.position.z, this.player.yaw);
     };
     const camp = this.landscape.camp;
     this.player.teleport(camp.x + 1.5, camp.z + 3.5, Math.PI, -0.06);
@@ -623,7 +627,9 @@ export class SceneManager {
 
   /** Things around the player that can be looked at closely (trees are listed separately). */
   observables(x: number, z: number): Observable[] {
-    return [...this.foliage.observables(x, z, 16), ...this.wildlife.observables(), ...this.evidence.observables(x, z), ...this.fauna.observables(), ...this.passage.observables(), ...this.understory.observables(), ...this.wonders.observables(), ...this.fallenWood.observables(), ...(this.tracks?.observables(x, z) ?? [])];
+    const all = [...this.foliage.observables(x, z, 16), ...this.wildlife.observables(), ...this.evidence.observables(x, z), ...this.fauna.observables(), ...this.passage.observables(), ...this.understory.observables(), ...this.wonders.observables(), ...this.fallenWood.observables(), ...(this.tracks?.observables(x, z) ?? [])];
+    // From the tower the planks underfoot hide whatever grows beneath them.
+    return this.tower.plan.onDeck(this.player.position) ? all.filter((o) => !this.tower.plan.covers(this.camera.position, o)) : all;
   }
 
   /** Animal voices and the sound of the place itself, heard from where the player stands. */
@@ -793,6 +799,7 @@ export class SceneManager {
     this.held.root.visible = this.camera.fov > BASE_FOV - 6 && !this.binoculars.raised;
     this.flashlight.body.visible = this.held.root.visible && this.binoculars.busy < 0.6;
     this.player.update(dt);
+    this.tower.update(dt, this.camera.position, this.player.yaw, this.atmosphere.daylight);
     this.stage?.frame(dt, this.elapsed);
     this.updateGlasses(dt);
     this.canopyTimer -= dt;

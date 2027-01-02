@@ -1,8 +1,8 @@
 import * as THREE from 'three/webgpu';
 import { float, mix, positionWorld, smoothstep as between, uniform } from 'three/tsl';
-import { COUNTRY, FAR_PLACES, POND_LEVEL, canopyAt, meadowAt, pondShore } from '../nature/Country';
+import { COUNTRY, FAR_PLACES, POND_LEVEL, canopyAt, canopyLeft, meadowAt, pondShore } from '../nature/Country';
 import { LAND_HALF, type Land } from '../nature/Land';
-import { clamp01, fbm, smoothstep } from '../nature/noise';
+import { clamp01, fbm, hash2, smoothstep } from '../nature/noise';
 import { distantMaterial } from './GroundMaterial';
 import { iceLine } from './weather/WeatherNodes';
 
@@ -10,12 +10,14 @@ import { iceLine } from './weather/WeatherNodes';
 const CELL = 20;
 const RIDGE_CELL = 80;
 const RIDGES_OUT = 1900;
+/** Ground drawn as closely as the survey: the whole of it, and a strip to the west where trees stand one by one. */
+const CLOSE = { ...COUNTRY, x0: COUNTRY.x0 - 480 };
 /** Side (m) of a piece that is drawn or skipped as a whole. */
 const PIECE = 640;
 
 const COLORS = {
   hardwood: new THREE.Color(0x5f8040),
-  spruce: new THREE.Color(0x3d5a3c),
+  spruce: new THREE.Color(0x4a6b45),
   scrub: new THREE.Color(0x4f5b38),
   rock: new THREE.Color(0x84806f),
   meadow: new THREE.Color(0x98a04c),
@@ -33,13 +35,13 @@ export class FarCountry {
     const material = distantMaterial();
     const edge = LAND_HALF;
     for (let z = COUNTRY.z0; z < COUNTRY.z1; z += PIECE) {
-      for (let x = COUNTRY.x0; x < COUNTRY.x1; x += PIECE) {
+      for (let x = CLOSE.x0; x < CLOSE.x1; x += PIECE) {
         const inside = (cx: number, cz: number) => Math.abs(cx) < edge && Math.abs(cz) < edge;
-        this.sheet(x, z, Math.min(PIECE, COUNTRY.x1 - x), Math.min(PIECE, COUNTRY.z1 - z), CELL, material, inside);
+        this.sheet(x, z, Math.min(PIECE, CLOSE.x1 - x), Math.min(PIECE, COUNTRY.z1 - z), CELL, material, inside);
       }
     }
-    const out = { x0: COUNTRY.x0 - RIDGES_OUT, z0: COUNTRY.z0 - RIDGES_OUT, x1: COUNTRY.x1 + RIDGES_OUT, z1: COUNTRY.z1 + RIDGES_OUT };
-    const surveyed = (cx: number, cz: number) => cx > COUNTRY.x0 && cx < COUNTRY.x1 && cz > COUNTRY.z0 && cz < COUNTRY.z1;
+    const out = { x0: CLOSE.x0 - RIDGES_OUT, z0: COUNTRY.z0 - RIDGES_OUT, x1: COUNTRY.x1 + RIDGES_OUT, z1: COUNTRY.z1 + RIDGES_OUT };
+    const surveyed = (cx: number, cz: number) => cx > CLOSE.x0 && cx < CLOSE.x1 && cz > COUNTRY.z0 && cz < COUNTRY.z1;
     const side = RIDGE_CELL * 24;
     for (let z = out.z0; z < out.z1; z += side) for (let x = out.x0; x < out.x1; x += side) this.sheet(x, z, Math.min(side, out.x1 - x), Math.min(side, out.z1 - z), RIDGE_CELL, material, surveyed);
     this.group.add(this.pond());
@@ -67,18 +69,22 @@ export class FarCountry {
     for (let j = 0; j <= nz; j++) {
       for (let i = 0; i <= nx; i++) {
         const k = (j * (nx + 1) + i) * 3;
-        const x = x0 + i * step;
-        const z = z0 + j * step;
+        // Set a little off the square, or the country would show its rows and columns. Edges stay, to meet their neighbours.
+        const loose = i > 0 && j > 0 && i < nx && j < nz && !skip(x0 + (i - 0.5) * step, z0 + (j - 0.5) * step) && !skip(x0 + (i + 0.5) * step, z0 + (j + 0.5) * step) && !skip(x0 + (i - 0.5) * step, z0 + (j + 0.5) * step) && !skip(x0 + (i + 0.5) * step, z0 + (j - 0.5) * step);
+        const x = x0 + i * step + (loose ? (hash2(x0 + i * 7.3, z0 + j * 3.1) - 0.5) * step * 0.62 : 0);
+        const z = z0 + j * step + (loose ? (hash2(z0 + j * 5.7, x0 + i * 2.9) - 0.5) * step * 0.62 : 0);
         const ground = land.height(x, z);
         const shore = pondShore(x, z);
-        // Real trees stand up to the edge of the valley; their tops are carried on from there.
-        const past = smoothstep(0, 30, Math.max(Math.abs(x), Math.abs(z)) - LAND_HALF);
+        // Real trees stand up to the edge of the valley, and here and there past it; their tops are carried on from there.
+        const past = canopyLeft(x, z);
         const bed = shore < 1 ? 3 * (1 - shore) : 0;
         pos.set([x, ground + canopyAt(x, z, ground) * past - bed, z], k);
         const trees = (1 - meadowAt(x, z)) * (1 - smoothstep(200, 222, ground)) * smoothstep(1, 1.2, shore);
         // Pine and hemlock stand among the hardwoods, in some places more than in others.
         wood.set([trees, trees * (1 - smoothstep(92, 120, ground)) * (0.62 + 0.36 * smoothstep(0.3, 0.6, fbm(x * 0.006, z * 0.006)))], (k / 3) * 2);
         this.tint(x, z, ground, shore, c);
+        // Between standing trees one sees down to the shaded floor.
+        c.multiplyScalar(1 - 0.34 * trees * (1 - past));
         color.set([c.r, c.g, c.b], k);
       }
     }

@@ -87,9 +87,20 @@ export function countryHeight(x: number, z: number): number {
   return lerp(h, far, smoothstep(0, 620, out));
 }
 
-/** Standing height (m) of the forest over the far country, as its tops are seen from a distance. */
+/**
+ * How much of the forest is drawn by its tops alone: 0 where trees stand one by one, as they do in the valley and for a way
+ * past its north and west edges, which Mount Wyatt looks down on; 1 where the country is only seen from afar.
+ */
+export function canopyLeft(x: number, z: number): number {
+  const out = Math.max(Math.abs(x), Math.abs(z)) - liftHalf;
+  if (out <= 0) return 0;
+  const overlooked = (-x > liftHalf && z < liftHalf) || (-z > liftHalf && x < liftHalf + 100);
+  return overlooked ? smoothstep(150, 360, out + (fbm(x * 0.011, z * 0.011) - 0.47) * 120) : smoothstep(0, 30, out);
+}
+
+/** Standing height (m) of the forest over the far country, as its tops are seen from a distance. It swells and sinks too slowly for the survey's grid to show. */
 export function canopyAt(x: number, z: number, height: number): number {
   if (pondShore(x, z) < 1.05) return 0;
   const zone = lerp(17, 9, smoothstep(95, 118, height)) * (1 - smoothstep(190, 212, height));
-  return zone * (1 - meadowAt(x, z)) * (0.82 + 0.36 * clamp01(fbm(x * 0.05, z * 0.05)));
+  return zone * (1 - meadowAt(x, z)) * (0.84 + 0.32 * clamp01(fbm(x * 0.013 + 7, z * 0.013)));
 }

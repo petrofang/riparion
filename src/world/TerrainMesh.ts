@@ -163,8 +163,11 @@ export class TerrainMesh {
     return this.land.waterAt(wx, wz);
   }
 
-  /** Walkable surface height: ground, or the streambed under water. */
-  groundAt(wx: number, wz: number): number {
+  /**
+   * Walkable surface height: ground, or the streambed under water.
+   * @param _feet how high the walker stands now, for where one surface lies over another (see FireTower)
+   */
+  groundAt(wx: number, wz: number, _feet?: number): number {
     return this.heightAt(wx, wz);
   }
 

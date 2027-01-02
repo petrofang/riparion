@@ -45,6 +45,9 @@ export class Player {
   /** Trunks near a point, so the player walks around trees instead of through them. */
   obstacles: ((x: number, z: number) => Array<{ x: number; z: number; radius: number }>) | null = null;
 
+  /** Whether something other than the ground stops a step to a point: rails and walls up off it. */
+  barrier: ((from: THREE.Vector3, x: number, z: number) => boolean) | null = null;
+
   constructor(camera: THREE.PerspectiveCamera, terrain: TerrainMesh, dom: HTMLElement) {
     this.camera = camera;
     this.terrain = terrain;
@@ -125,7 +128,7 @@ export class Player {
       if (this.keys.has('KeyA') || this.keys.has('ArrowLeft')) mx -= 1;
       if (this.keys.has('KeyD') || this.keys.has('ArrowRight')) mx += 1;
     }
-    const ground = this.terrain.groundAt(this.position.x, this.position.z);
+    const ground = this.terrain.groundAt(this.position.x, this.position.z, this.position.y);
     this.wading = Math.max(0, (this.terrain.waterSurfaceAt(this.position.x, this.position.z) ?? -Infinity) - ground);
     const sprint = this.keys.has('ShiftLeft') || this.keys.has('ShiftRight');
     let speed = sprint && !this.crouching ? SPRINT : WALK;
@@ -165,9 +168,15 @@ export class Player {
           nz = o.z + (oz / gap) * reach;
         }
       }
-      const depth = (this.terrain.waterSurfaceAt(nx, nz) ?? -Infinity) - this.terrain.groundAt(nx, nz);
+      if (this.barrier?.(this.position, nx, nz)) {
+        // Slide along a rail or a wall, as far as it lets one.
+        if (!this.barrier(this.position, nx, this.position.z)) nz = this.position.z;
+        else if (!this.barrier(this.position, this.position.x, nz)) nx = this.position.x;
+        else [nx, nz] = [this.position.x, this.position.z];
+      }
+      const depth = (this.terrain.waterSurfaceAt(nx, nz) ?? -Infinity) - this.terrain.groundAt(nx, nz, this.position.y);
       // Too steep to climb: slide along instead of walking up cliffs.
-      const rise = this.terrain.groundAt(nx, nz) - ground;
+      const rise = this.terrain.groundAt(nx, nz, this.position.y) - ground;
       const run = Math.hypot(nx - this.position.x, nz - this.position.z) || 1e-3;
       if (rise / run < (this.wading > 0.05 ? CLAMBER : 1.1) && (depth < MAX_DEPTH || depth < this.wading)) {
         this.position.x = nx;
@@ -181,7 +190,7 @@ export class Player {
         this.onStep?.(this.wading > 0.05 ? 'water' : d < 3.4 ? 'gravel' : 'grass', Math.min(1, this.velocity.length() / WALK));
       }
     }
-    this.position.y = this.terrain.groundAt(this.position.x, this.position.z);
+    this.position.y = this.terrain.groundAt(this.position.x, this.position.z, this.position.y);
 
     const targetEye = this.crouching ? CROUCH_EYE : EYE;
     this.eye += (targetEye - this.eye) * (1 - Math.exp(-dt * 8));

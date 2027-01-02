@@ -297,7 +297,13 @@ export function distantMaterial(): MatteMaterial {
   const leafy = attribute<'vec2'>('wood', 'vec2').y;
   // Up a steep side the pattern runs on with the height, or it would smear into streaks.
   const across = p.xz.add(vec2(p.y.mul(0.7), p.y.mul(-0.7)));
-  const crowns = texture(cloudTexture(), across.mul(1 / 46)).r.mul(0.62).add(texture(cloudTexture(), across.mul(1 / 17).add(0.37)).r.mul(0.38));
+  // Each reading is turned its own way, and their sizes share no measure, so that nothing lines up or comes round again.
+  const turned = (degrees: number, metres: number) => {
+    const [c, s] = [Math.cos((degrees * Math.PI) / 180) / metres, Math.sin((degrees * Math.PI) / 180) / metres];
+    return texture(cloudTexture(), vec2(across.x.mul(c).sub(across.y.mul(s)), across.x.mul(s).add(across.y.mul(c))));
+  };
+  const broad = turned(17, 211).g;
+  const crowns = turned(38, 53).r.mul(0.34).add(turned(71, 23.7).g.mul(0.36)).add(turned(113, 97).b.mul(0.3)).add(broad.sub(0.5).mul(0.35));
   // Open ground is mottled too: turf, heath and bare ledge.
   const near = mix(smoothstep(0.2, 0.8, crowns).mul(0.55).add(0.72), smoothstep(0.26, 0.74, crowns).mul(1.05).add(0.42), wood);
   // A mile off, single crowns run together, and the picture would show its repeats.

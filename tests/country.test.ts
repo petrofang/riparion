@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { COUNTRY, FAR_PLACES, canopyAt, countryHeight, liftAt, meadowAt, pondShore } from '../src/nature/Country';
+import { edgeWoods } from '../src/nature/EdgeWoods';
 import { DAM_Z, FALL_Z, LAND_HALF, type PlaceId } from '../src/nature/Land';
 import { createValley } from '../src/nature/StreamLine';
 
@@ -46,5 +47,17 @@ describe('the country round the valley', () => {
     expect(canopyAt(pond.x, pond.z, -27)).toBe(0);
     expect(meadowAt(meadow.x, meadow.z)).toBe(1);
     expect(Number.isFinite(countryHeight(COUNTRY.x1 + 900, COUNTRY.z1 + 900))).toBe(true);
+  });
+});
+
+describe('the woods past the edge', () => {
+  it('carry on to the north and west as thick as inside, then thin out, and never within reach', () => {
+    const woods = edgeWoods(land);
+    expect(woods.length).toBeGreaterThan(1500);
+    expect(woods.length).toBeLessThan(9000);
+    expect(woods.every((t) => Math.max(-t.x, -t.z) >= LAND_HALF)).toBe(true);
+    const strip = (from: number, to: number) => woods.filter((t) => -t.z - LAND_HALF >= from && -t.z - LAND_HALF < to && Math.abs(t.x) < 900).length;
+    expect(strip(0, 100)).toBeGreaterThan(strip(260, 360) * 2);
+    for (const t of woods) expect(Math.abs(t.y - land.height(t.x, t.z))).toBeLessThan(0.01);
   });
 });

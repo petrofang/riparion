@@ -78,9 +78,14 @@ export class ForestRenderer {
   private readonly variants: VariantMeshes[] = [];
   private readonly cells: Cell[] = [];
 
-  constructor(plan: ReadonlyArray<PlannedTree & Partial<GrownTree>>) {
+  /**
+   * @param plan trees of the valley
+   * @param scenery trees past its edge: drawn like the others, but nobody can come to them, so they are not counted
+   */
+  constructor(plan: ReadonlyArray<PlannedTree & Partial<GrownTree>>, scenery: readonly PlannedTree[] = []) {
+    const beyond = new Set<PlannedTree>(scenery);
     const bySpecies = new Map<string, Array<PlannedTree & Partial<GrownTree>>>();
-    for (const t of plan) {
+    for (const t of [...plan, ...scenery] as Array<PlannedTree & Partial<GrownTree>>) {
       const list = bySpecies.get(t.id);
       if (list) list.push(t);
       else bySpecies.set(t.id, [t]);
@@ -110,7 +115,7 @@ export class ForestRenderer {
             scarred: t.scar != null,
             swap: 0.88 + rnd(t.seed + 29) * 0.24,
           };
-          this.trees.push(tree);
+          if (!beyond.has(t)) this.trees.push(tree);
           const key = `${Math.floor(t.x / CELL)},${Math.floor(t.z / CELL)}`;
           const cell = cells.get(key);
           if (cell) cell.push(tree);

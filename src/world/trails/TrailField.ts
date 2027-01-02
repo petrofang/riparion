@@ -215,7 +215,7 @@ export class TrailField {
   footing(): TerrainMesh {
     const { terrain } = this;
     const walked = Object.create(terrain) as TerrainMesh;
-    walked.groundAt = (x, z) => this.deckAt(x, z) ?? terrain.groundAt(x, z);
+    walked.groundAt = (x, z, feet) => this.deckAt(x, z) ?? terrain.groundAt(x, z, feet);
     walked.waterSurfaceAt = (x, z) => {
       const water = terrain.waterSurfaceAt(x, z);
       return water !== null && (this.deckAt(x, z) ?? -Infinity) > water ? null : water;

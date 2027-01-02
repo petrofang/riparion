@@ -310,6 +310,7 @@ export class HudController {
       this.notices.say(text, id === 'noticed' || id === 'dazzled' ? 'answer' : 'note', { kind: 'hint' });
     };
     this.almanac = new AlmanacPages(root, scene, (m, k, leads) => this.toast(m, k, { leads }));
+    this.almanac.known = (id) => this.expedition.visited.has(id);
     this.almanac.onNotice = (id) => this.expedition.learn(`sign:${id}`);
     this.expedition.moments = () => scene.wonders.almanac.memories.map((m) => ({ name: wonder(m.id).name, day: m.day, season: seasonOf(m.day) }));
     this.almanac.load(options.field ? SaveStore.read()?.signs : null);
@@ -996,6 +997,7 @@ export class HudController {
       this.el.camp.classList.toggle('hidden', !this.calm.campKeys || this.tent.previewing || this.wayfinding.up);
       this.el.camp.classList.toggle('at-tent', this.scene.camp.nearest(p.x, p.z).at === 'tent');
       this.renderStatus();
+      if (this.scene.tower.plan.onDeck(this.scene.player.position) && SaveStore.firstTime('tower')) this.toast('The watchman up here had to know every hill by name. Look at anything far off, and give it a moment. Clear, dry days show the most.', 'hint');
       if (this.scene.atmosphere.night > 0.6 && !this.scene.flashlight.on && !this.sleeping && this.el.pause.classList.contains('hidden') && SaveStore.firstTime('torch-dark')) this.toast('It is getting dark. There is a flashlight in your pack: press <kbd>L</kbd>.', 'hint');
     }
     if (this.wayfinding.guided) this.renderCompass();

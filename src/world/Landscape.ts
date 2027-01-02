@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TreeIndex, planForest, type Clearing } from '../nature/ForestPlan';
+import { edgeWoods } from '../nature/EdgeWoods';
 import { Horizon } from '../nature/Horizon';
 import type { Forest, GrownTree } from '../nature/Forest';
 import type { TrailNetwork } from '../nature/Trails';
@@ -123,7 +124,7 @@ export class Landscape {
     const cover = new GroundCover(terrain.land, new CanopyMap(standing, LAND_HALF));
     terrain.setCover(cover);
     this.wild = new WildTerrain(terrain.land, TERRAIN_HALF, cover);
-    this.forest = new ForestRenderer(standing);
+    this.forest = new ForestRenderer(standing, edgeWoods(terrain.land));
     this.group.add(this.wild.group, this.ponds.group, this.forest.group);
     this.camp = new THREE.Vector3(cx, terrain.heightAt(cx, cz), cz);
     this.buildRocks();

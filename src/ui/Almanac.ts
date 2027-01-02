@@ -6,6 +6,7 @@ import * as THREE from 'three/webgpu';
 import weatherData from '../data/weather.json';
 import { conditionsLine, wonder } from '../nature/Wonders';
 import type { SceneManager } from '../world/SceneManager';
+import type { PlaceId } from '../nature/Land';
 import type { Witnessed } from './book/Desk';
 import './almanac.css';
 
@@ -16,6 +17,8 @@ const QUIET = 75;
 export class AlmanacPages {
   /** Told of each sign of the weather the first time the player notices it. */
   onNotice: ((id: string) => void) | null = null;
+  /** Whether the player has been to a place, and so would know it from above. */
+  known: (id: PlaceId) => boolean = () => false;
   private readonly scene: SceneManager;
   private readonly toast: (message: string, kind: string, leads: string) => void;
   private readonly readout: HTMLElement;
@@ -43,7 +46,7 @@ export class AlmanacPages {
     const { weather, camera, binoculars } = this.scene;
     camera.getWorldPosition(this.eye);
     camera.getWorldDirection(this.ahead);
-    const reading = binoculars.raised ? null : weather.station.reading(this.eye, this.ahead);
+    const reading = this.scene.tower.reading(this.scene.player.position, this.eye, this.ahead, (this.scene.scene.fog as THREE.FogExp2).density, this.known) ?? (binoculars.raised ? null : weather.station.reading(this.eye, this.ahead));
     this.readout.classList.toggle('on', !!reading);
     if (reading) {
       if (this.readout.textContent !== reading.text) this.readout.textContent = reading.text;
