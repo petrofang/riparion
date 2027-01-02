@@ -13,7 +13,7 @@ const RIDGES_OUT = 1900;
 /** Ground drawn as closely as the survey: the whole of it, and a strip to the west where trees stand one by one. */
 const CLOSE = { ...COUNTRY, x0: COUNTRY.x0 - 480 };
 /** Side (m) of a piece that is drawn or skipped as a whole. */
-const PIECE = 640;
+const PIECE = 1040;
 
 const COLORS = {
   hardwood: new THREE.Color(0x5f8040),
@@ -42,7 +42,7 @@ export class FarCountry {
     }
     const out = { x0: CLOSE.x0 - RIDGES_OUT, z0: COUNTRY.z0 - RIDGES_OUT, x1: COUNTRY.x1 + RIDGES_OUT, z1: COUNTRY.z1 + RIDGES_OUT };
     const surveyed = (cx: number, cz: number) => cx > CLOSE.x0 && cx < CLOSE.x1 && cz > COUNTRY.z0 && cz < COUNTRY.z1;
-    const side = RIDGE_CELL * 24;
+    const side = RIDGE_CELL * 32;
     for (let z = out.z0; z < out.z1; z += side) for (let x = out.x0; x < out.x1; x += side) this.sheet(x, z, Math.min(side, out.x1 - x), Math.min(side, out.z1 - z), RIDGE_CELL, material, surveyed);
     this.group.add(this.pond());
   }
