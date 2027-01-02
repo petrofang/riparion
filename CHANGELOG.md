@@ -1,0 +1,14 @@
+# Changelog
+
+Each release is a complete game. Releases are never changed after they're published, so any of them can be gone back to.
+
+## 0.1.0 (2027-01-01)
+
+The first official release: the game as it stood at the start of 2027, kept so that later work can't lose it.
+
+- A valley 1.84 km across (1.31 square miles) with about 28,000 trees, grown from records of real New England forests.
+- Eighteen mysteries, solved by reading what's on the ground.
+- The newest place, the Chestnut Slope, and its mystery, "The tree that won't stay dead".
+- Red maple, white ash and black birch in the woods, and traces of chestnut blight, elm disease, hemlock adelgid and ash borer.
+- A field book, Maren's paper map, trail camera, weather, seasons and animal calls.
+- Three ways to play: the field book, the restoration challenge and the sandbox.
