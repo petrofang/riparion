@@ -8,13 +8,12 @@ import { brookMaterial } from './BrookMaterial';
 import { makeInstanced, rnd, tintable } from './FoliageRenderer';
 import { boulderGeometry } from './Landscape';
 import { MatteMaterial } from './MatteMaterial';
+import { Regions } from './Regions';
 import { boulderMaterial } from './StoneAndWood';
 import { cobbleGeometry } from './WaterSystem';
 import { iceLine } from './weather/WeatherNodes';
 
 const ACROSS = 10;
-const MAX_STONES = 1500;
-const MAX_BOULDERS = 420;
 /** Stones at least this size (m) are in the way of the feet. */
 const UNDERFOOT = 0.45;
 const SPRAY = 26;
@@ -38,6 +37,7 @@ export class EastWater {
   readonly base: THREE.Vector3;
   private readonly land: Land;
   private readonly puffs: Puff[] = [];
+  private readonly stones = new Regions(170);
 
   constructor(land: Land, tops: Tops) {
     this.land = land;
@@ -97,52 +97,49 @@ export class EastWater {
 
   /** Boulders the brook cannot move: the steps are made of them. */
   private layStones(points: readonly StreamPoint[], lip: number, tops: Tops): void {
-    const stones = makeInstanced(...tintable(cobbleGeometry(), 0.88), MAX_STONES);
-    // The great ones are broken granite, not yet rolled smooth.
-    const great = makeInstanced(boulderGeometry(9.4), boulderMaterial(), MAX_BOULDERS);
-    const wear = new THREE.InstancedBufferAttribute(new Float32Array(MAX_BOULDERS * 2), 2);
-    great.geometry.setAttribute('stone', wear);
-    great.instanceColor = null;
-    for (const mesh of [stones, great]) mesh.castShadow = mesh.receiveShadow = true;
-    let big = 0;
-    const m = new THREE.Matrix4();
+    const [cobble, cobbleStone] = tintable(cobbleGeometry(2), 0.88);
     const q = new THREE.Quaternion();
     const e = new THREE.Euler();
-    const color = new THREE.Color();
-    let n = 0;
+    const small: Array<{ m: THREE.Matrix4; color: THREE.Color }> = [];
+    // The great ones are broken granite, not yet rolled smooth.
+    const great: Array<{ m: THREE.Matrix4; wear: [number, number] }> = [];
     for (let i = 1; i < points.length - 1; i++) {
       const p = points[i];
       if (p.z > 1000 || (i > lip - 4 && i < lip + 5)) continue;
       const fall = points[i - 1].level - points[i + 1].level;
       const rough = THREE.MathUtils.smoothstep(fall, 0.05, 0.5);
-      for (let k = 0; k < 8 && n < MAX_STONES; k++) {
+      for (let k = 0; k < 8; k++) {
         const r = (c: number) => rnd(i * 7.31 + k * 78.233 + c * 37.719 + 500);
         if (r(1) > 0.09 + 0.72 * rough) continue;
         const off = (r(2) * 2 - 1) * (p.half + 1.1);
         const x = p.x - p.dz * off + p.dx * (r(3) - 0.5) * 3;
         const z = p.z + p.dx * off + p.dz * (r(3) - 0.5) * 3;
         const size = (0.35 + r(4) ** 3 * 2.6) * (0.75 + 0.5 * rough);
-        const [wide, tall] = [size * (1 + 0.5 * r(8)), size * (0.5 + 0.35 * r(9))];
         const y = this.land.height(x, z);
-        e.set((r(5) - 0.5) * 0.5, r(6) * 6.28, (r(7) - 0.5) * 0.5);
+        q.setFromEuler(e.set((r(5) - 0.5) * 0.5, r(6) * 6.28, (r(7) - 0.5) * 0.5));
         if (size > 0.85) {
-          if (big >= MAX_BOULDERS) continue;
           const s = size * 0.72;
-          great.setMatrixAt(big, m.compose(new THREE.Vector3(x, y - s * 0.12, z), q.setFromEuler(e), new THREE.Vector3(s * (1 + 0.4 * r(8)), s, s)));
-          wear.setXY(big++, 0.72 + r(11) * 0.34, 0.25 + r(12) * 0.5);
+          great.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, y - s * 0.12, z), q, new THREE.Vector3(s * (1 + 0.4 * r(8)), s, s)), wear: [0.72 + r(11) * 0.34, 0.25 + r(12) * 0.5] });
           tops.add({ x, z, radius: s * 0.95, top: y + s * 0.5, foot: y });
           continue;
         }
-        stones.setMatrixAt(n, m.compose(new THREE.Vector3(x, y, z), q.setFromEuler(e), new THREE.Vector3(wide, tall, size)));
-        stones.setColorAt(n++, color.setHSL(0.08 + r(10) * 0.05, 0.05 + r(11) * 0.08, 0.3 + r(12) * 0.22));
+        const [wide, tall] = [size * (1 + 0.5 * r(8)), size * (0.5 + 0.35 * r(9))];
+        small.push({ m: new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), q, new THREE.Vector3(wide, tall, size)), color: new THREE.Color().setHSL(0.08 + r(10) * 0.05, 0.05 + r(11) * 0.08, 0.3 + r(12) * 0.22) });
         if (size > UNDERFOOT) tops.add({ x, z, radius: Math.sqrt(wide * size) * 0.5, top: y + tall * 0.46, foot: y });
       }
     }
-    stones.count = n;
-    stones.computeBoundingSphere();
-    great.count = big;
-    great.computeBoundingSphere();
-    this.group.add(stones, great);
+    const cobbles = makeInstanced(cobble, cobbleStone, small.length);
+    small.forEach((s, i) => (cobbles.setMatrixAt(i, s.m), cobbles.setColorAt(i, s.color)));
+    const boulders = makeInstanced(boulderGeometry(9.4), boulderMaterial(), great.length);
+    boulders.geometry.setAttribute('stone', new THREE.InstancedBufferAttribute(new Float32Array(great.flatMap((g) => g.wear)), 2));
+    boulders.instanceColor = null;
+    great.forEach((g, i) => boulders.setMatrixAt(i, g.m));
+    for (const [mesh, count] of [[cobbles, small.length], [boulders, great.length]] as const) {
+      mesh.count = count;
+      mesh.castShadow = mesh.receiveShadow = true;
+      this.stones.add(mesh);
+    }
+    this.group.add(this.stones.group);
   }
 
   /** Height of the cliff as it is drawn: a little less sharp than it is, in facets as large as its plot's (see FINE_GROUND). */
@@ -257,6 +254,7 @@ export class EastWater {
   /** @param full how full the brooks run, 0 – 1; @param cold whether the fall stands frozen */
   tick(dt: number, eye: THREE.Vector3, daylight: number, full: number, cold: boolean): void {
     plenty.value += (Math.min(1, Math.max(0, full)) - plenty.value) * (1 - Math.exp(-dt * 0.5));
+    this.stones.update(eye);
     const near = eye.distanceTo(this.base) < 130;
     for (const p of this.puffs) {
       p.sprite.visible = near && !cold;

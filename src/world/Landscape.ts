@@ -19,6 +19,7 @@ import { MOSSY, boulderMaterial, logMaterial, snagMaterial } from './StoneAndWoo
 import { BARK_FOR_TREE, BARK_SIZE, barkUv, type BarkId } from './Textures';
 import { ForestRenderer } from './trees/ForestRenderer';
 import { footOf, girthOf, leanOf } from './trees/Posture';
+import { Regions } from './Regions';
 import type { ViewDetail } from './ViewDetail';
 
 /** Mature height (m) of each tree species. */
@@ -107,6 +108,7 @@ export class Landscape {
   readonly trails: TrailNetwork;
   /** Whether the trees lived the valley's history, rather than being scattered for want of the grown forest. */
   readonly histories: boolean;
+  private readonly scatter = new Regions();
   private readonly grown: Forest;
   private readonly clearings: readonly Clearing[];
 
@@ -132,7 +134,7 @@ export class Landscape {
     terrain.setCover(cover);
     this.wild = new WildTerrain(terrain.land, TERRAIN_HALF, cover);
     this.forest = new ForestRenderer(standing, edgeWoods(terrain.land));
-    this.group.add(this.wild.group, this.ponds.group, this.forest.group);
+    this.group.add(this.wild.group, this.ponds.group, this.forest.group, this.scatter.group);
     this.camp = new THREE.Vector3(cx, terrain.heightAt(cx, cz), cz);
     this.buildRocks();
     this.buildSnags();
@@ -156,6 +158,7 @@ export class Landscape {
   updateLod(view: ViewDetail): void {
     this.horizon.update(view.position.x, view.position.y + 1, view.position.z);
     this.forest.update(view, this.horizon);
+    this.scatter.update(view.position);
   }
 
   private buildRocks(): void {
@@ -203,7 +206,7 @@ export class Landscape {
       mesh.count = counts[k];
       mesh.castShadow = true;
       mesh.receiveShadow = true;
-      this.group.add(mesh);
+      this.scatter.add(mesh);
     });
 
     const fallen = this.grown.logs.filter((l) => {
@@ -266,6 +269,6 @@ export class Landscape {
     });
     mesh.count = snags.length;
     mesh.castShadow = mesh.receiveShadow = true;
-    this.group.add(mesh);
+    this.scatter.add(mesh);
   }
 }

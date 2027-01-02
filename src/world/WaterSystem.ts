@@ -29,8 +29,8 @@ function hash(seed: number): number {
 }
 
 /** Smooth, slightly flattened river stone with a noise-displaced surface. */
-export function cobbleGeometry(): THREE.BufferGeometry {
-  let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(0.24, 3);
+export function cobbleGeometry(detail = 3): THREE.BufferGeometry {
+  let g: THREE.BufferGeometry = new THREE.IcosahedronGeometry(0.24, detail);
   g.deleteAttribute('uv');
   g.deleteAttribute('normal');
   g = mergeVertices(g);
