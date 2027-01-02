@@ -8,6 +8,7 @@
  */
 import type { Season } from '../sim/Types';
 import { bedBelow, type Brook, FALL_HEIGHT, FALL_Z, valleyGrade, WATER_BELOW_GRADE } from './Brook';
+import { countryHeight, liftAt } from './Country';
 import { clamp01, fbm, hash2, lerp, smoothstep } from './noise';
 import type { HabitatId } from './types';
 
@@ -223,6 +224,9 @@ export class Land {
       h += 9 * along * (smoothstep(face - 3, face + 3, x) - smoothstep(face, face + 90, x));
     }
 
+    // The land climbs toward the northern mountains, but the brook keeps its own bed.
+    h += liftAt(x, z) * smoothstep(24, 60, ax);
+
     h = this.level(h, x, z, FARM.x, FARM.z, FARM.level + (x - FARM.x) * 0.03 - (z - FARM.z) * 0.02, 85, 190);
     h = this.level(h, x, z, BOG.x, BOG.z, BOG.level, 78, 185);
     for (const b of this.basins) {
@@ -363,6 +367,15 @@ export class Land {
   }
 
   height(x: number, z: number, d = this.streamDistance(x, z)): number {
+    const ex = Math.max(-LAND_HALF, Math.min(LAND_HALF, x));
+    const ez = Math.max(-LAND_HALF, Math.min(LAND_HALF, z));
+    if (ex === x && ez === z) return this.valleyHeight(x, z, d);
+    // Past the edge the survey takes over, eased in from whatever the finer ground does there.
+    const seam = this.valleyHeight(ex, ez, this.streamDistance(ex, ez)) - countryHeight(ex, ez);
+    return countryHeight(x, z) + seam * (1 - smoothstep(0, 80, Math.hypot(x - ex, z - ez)));
+  }
+
+  private valleyHeight(x: number, z: number, d: number): number {
     let h = this.hills(x, z);
     // Close to the stream use the channel's own grade, so bed and water stay consistent.
     if (d < 10) h = lerp(valleyGrade(z), h, smoothstep(4, 10, d));
