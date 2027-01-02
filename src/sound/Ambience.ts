@@ -39,26 +39,27 @@ interface Voicing {
   leaves: number;
   needles: number;
   open: number;
-  creak: number;
+  /** Trunks that split in hard frost. */
+  trunks: number;
   /** Daytime grasshoppers and bees; night crickets. */
   insects: number;
 }
 
 const HABITAT: Readonly<Record<HabitatId, Voicing>> = {
-  stream: { leaves: 0.6, needles: 0.25, open: 0.1, creak: 0.3, insects: 0.4 },
-  alder_bank: { leaves: 0.8, needles: 0.05, open: 0.15, creak: 0.1, insects: 0.6 },
-  meadow: { leaves: 0.3, needles: 0, open: 0.45, creak: 0, insects: 1 },
-  old_field: { leaves: 0.35, needles: 0.15, open: 0.4, creak: 0.05, insects: 1 },
-  hardwood: { leaves: 1, needles: 0.05, open: 0, creak: 0.8, insects: 0.3 },
-  rich_cove: { leaves: 0.8, needles: 0, open: 0, creak: 0.6, insects: 0.3 },
-  hemlock_ravine: { leaves: 0.12, needles: 0.9, open: 0, creak: 1, insects: 0.15 },
-  oak_ridge: { leaves: 0.95, needles: 0.2, open: 0.25, creak: 0.6, insects: 0.5 },
-  spruce_fir: { leaves: 0.05, needles: 1, open: 0.1, creak: 1, insects: 0.1 },
-  krummholz: { leaves: 0, needles: 0.6, open: 0.75, creak: 0.1, insects: 0.05 },
-  alpine: { leaves: 0, needles: 0, open: 1, creak: 0, insects: 0.03 },
-  bog: { leaves: 0.15, needles: 0.45, open: 0.35, creak: 0.15, insects: 0.7 },
-  beaver_pond: { leaves: 0.4, needles: 0.2, open: 0.35, creak: 0.2, insects: 0.8 },
-  vernal_pool: { leaves: 0.8, needles: 0.05, open: 0, creak: 0.5, insects: 0.5 },
+  stream: { leaves: 0.6, needles: 0.25, open: 0.1, trunks: 0.3, insects: 0.4 },
+  alder_bank: { leaves: 0.8, needles: 0.05, open: 0.15, trunks: 0.1, insects: 0.6 },
+  meadow: { leaves: 0.3, needles: 0, open: 0.45, trunks: 0, insects: 1 },
+  old_field: { leaves: 0.35, needles: 0.15, open: 0.4, trunks: 0.05, insects: 1 },
+  hardwood: { leaves: 1, needles: 0.05, open: 0, trunks: 0.8, insects: 0.3 },
+  rich_cove: { leaves: 0.8, needles: 0, open: 0, trunks: 0.6, insects: 0.3 },
+  hemlock_ravine: { leaves: 0.12, needles: 0.9, open: 0, trunks: 1, insects: 0.15 },
+  oak_ridge: { leaves: 0.95, needles: 0.2, open: 0.25, trunks: 0.6, insects: 0.5 },
+  spruce_fir: { leaves: 0.05, needles: 1, open: 0.1, trunks: 1, insects: 0.1 },
+  krummholz: { leaves: 0, needles: 0.6, open: 0.75, trunks: 0.1, insects: 0.05 },
+  alpine: { leaves: 0, needles: 0, open: 1, trunks: 0, insects: 0.03 },
+  bog: { leaves: 0.15, needles: 0.45, open: 0.35, trunks: 0.15, insects: 0.7 },
+  beaver_pond: { leaves: 0.4, needles: 0.2, open: 0.35, trunks: 0.2, insects: 0.8 },
+  vernal_pool: { leaves: 0.8, needles: 0.05, open: 0, trunks: 0.5, insects: 0.5 },
 };
 
 /** Beech and oak keep some dead leaves all winter, so hardwoods are never quite silent. */
@@ -143,12 +144,11 @@ export class Ambience {
   private readonly crickets: Bed;
   private readonly peepers: Bed;
   private readonly pond: Bed;
-  private readonly creaks: AudioBuffer[] = [];
   private readonly drips: AudioBuffer[] = [];
   private readonly cracks: AudioBuffer[] = [];
   private readonly making: Array<[Making, (buffer: AudioBuffer) => void]> = [];
   /** The habitat being heard: a blend that follows the walker from one place into the next. */
-  private readonly around: Voicing = { leaves: 0, needles: 0, open: 0, creak: 0, insects: 0 };
+  private readonly around: Voicing = { leaves: 0, needles: 0, open: 0, trunks: 0, insects: 0 };
   private arrived = false;
   private sinceTick = TICK;
   private gustL = 0.3;
@@ -156,7 +156,6 @@ export class Ambience {
   private gustTarget = 0.4;
   private gustTimer = 0;
   private wetness = 0;
-  private creakTimer = 6;
   private dripTimer = 1;
   private crackTimer = 40;
   private readonly chirps: AudioBuffer[] = [];
@@ -192,7 +191,6 @@ export class Ambience {
     make(loopBuffer(ctx, nightCrickets(), 12, 4), this.crickets);
     make(loopBuffer(ctx, summerField(), 14, 3), this.drone);
     for (let i = 0; i < 4; i++) this.making.push([single(ctx, drip(i), 30 + i), (buffer) => this.drips.push(buffer)]);
-    for (let i = 0; i < 4; i++) this.making.push([single(ctx, creak(i), 20 + i), (buffer) => this.creaks.push(buffer)]);
     this.making.push([single(ctx, frostCrack(), 40), (buffer) => this.cracks.push(buffer)]);
     this.making.push([single(ctx, treeCrickets(), 41), (buffer) => this.chirps.push(buffer)]);
     this.prepare('startRendering' in ctx ? Infinity : SLICE);
@@ -299,12 +297,6 @@ export class Ambience {
       this.chirpTimer = Math.max(-0.05, this.chirpTimer) + 60 / rate;
       this.strike(this.chirps, this.chorus, 0.86 + 0.007 * (p.tempC ?? 20));
     } else if (this.chirpTimer <= 0) this.chirpTimer = 0;
-    const strain = Math.max(0, p.wind * (0.6 + 0.8 * this.gustL) - 1.1) * v.creak * p.canopy;
-    this.creakTimer -= dt * strain;
-    if (this.creakTimer <= 0) {
-      this.creakTimer = 3 + Math.random() * 9;
-      this.strike(this.creaks, 0.1 + 0.14 * Math.random(), 0.75 + Math.random() * 0.5);
-    }
     // Leaves go on dripping for a minute or two after the rain has stopped.
     this.dripTimer -= dt * this.wetness * p.canopy * (1 - 0.8 * p.storm) * 7;
     if (this.dripTimer <= 0) {
@@ -313,7 +305,7 @@ export class Ambience {
     }
     // On the coldest nights a trunk splits now and then.
     if (p.season === 'winter' && p.dayPart === 'night') {
-      this.crackTimer -= dt * v.creak * p.canopy;
+      this.crackTimer -= dt * v.trunks * p.canopy;
       if (this.crackTimer <= 0) {
         this.crackTimer = 50 + Math.random() * 90;
         this.strike(this.cracks, 0.12 + 0.1 * Math.random(), 0.8 + Math.random() * 0.4);
@@ -466,17 +458,6 @@ function pondEdge(): Note[] {
       const b = s.n(380, 800);
       s.add({ d: 0.06, f: [b, b * 1.5], a: s.n(0.08, 0.26), attack: 0.005, decay: 0.022, pan: side }, s.n(0.15, 0.7));
     }
-  }
-  return s.notes;
-}
-
-/** Two trunks leaning together: wood sticking and slipping. */
-function creak(kind: number): Note[] {
-  const s = new Take(seededRng(15, kind));
-  const f = [62, 88, 120, 74][kind];
-  for (let i = kind % 2 ? 2 : 1; i > 0; i--) {
-    const formants: Note['formants'] = [[340 + 90 * kind, 90, 1], [780 + 120 * kind, 140, 0.55], [1500, 260, 0.2]];
-    s.put({ d: s.n(0.7, 1.5), f: [f * 0.8, f, f * 1.5, f * 1.3, f * 0.9], a: 0.8, amp: [0.15, 0.7, 1, 0.8, 0.2], attack: 0.1, release: 0.25, rough: 0.55, formants }, 0.15);
   }
   return s.notes;
 }

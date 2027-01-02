@@ -2,6 +2,10 @@
 
 Each release is a complete game. Releases are never changed after they're published, so any of them can be gone back to.
 
+## 0.1.1 (2027-01-01)
+
+- The trees no longer groan in the wind. Creaking wood will come back when it sounds like wood.
+
 ## 0.1.0 (2027-01-01)
 
 The first official release: the game as it stood at the start of 2027, kept so that later work can't lose it.
