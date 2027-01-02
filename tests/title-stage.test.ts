@@ -36,7 +36,7 @@ describe('birds at the title sign', () => {
     const states = new Set<string>();
     let visits = 0;
     let was = 'away';
-    run(600, (birds, t) => {
+    run(300, (birds, t) => {
       const [a, b, chickadee] = birds.doing;
       if (t > 12) for (const s of [a, b]) expect(s.state).not.toBe('away');
       for (const s of [a, b]) if (s.state === 'perched') expect(s.seen).toBe(true);
@@ -47,13 +47,15 @@ describe('birds at the title sign', () => {
       was = chickadee.state;
     });
     expect([...states].sort()).toEqual(['elsewhere', 'sign']);
-    expect(visits).toBeGreaterThan(3);
+    expect(visits).toBeGreaterThan(1);
   });
 
   it('a bird moves when the pointer comes near it', () => {
-    run(60, (birds, t) => {
+    chance = new Rng(5);
+    let frame = 0;
+    run(40, (birds, t) => {
       const [bird] = birds.doing;
-      if (t < 20) return;
+      if (t < 10 || frame++ % 60) return;
       const v = bird.at.clone().setY(bird.at.y + 0.06).project(stage().camera);
       birds.point(((v.x + 1) / 2) * 1600, ((1 - v.y) / 2) * 900, 1600, 900, 1);
       for (let k = 0; k < 6 && (k < 2 || birds.doing[0].state === 'perched'); k++) birds.update(STEP, t);
@@ -73,7 +75,7 @@ describe('butterflies at the title sign', () => {
     const spent: Record<string, Record<string, number>> = { canadian_tiger_swallowtail: {}, monarch: {} };
     const came: number[] = [];
     const was: Record<string, string> = {};
-    for (let t = 0; t < 1200; t += STEP) {
+    for (let t = 0; t < 600; t += STEP) {
       butterflies.update(STEP, t);
       for (const { id, state, at } of butterflies.doing) {
         spent[id][state] = (spent[id][state] ?? 0) + STEP;

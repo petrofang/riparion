@@ -2,6 +2,18 @@
 
 Each release is a complete game. Releases are never changed after they're published, so any of them can be gone back to.
 
+## 0.3.0 (2027-01-02)
+
+The water. Saves from earlier versions work as before.
+
+- The brook has a natural course, with deep pools on its bends, shallow riffles between them, and gravel bars.
+- It rises over the hours after rain and with the snowmelt in April, and runs low in August. Leaves and foam drift on it.
+- The current pushes you where it's deep and fast.
+- Each riffle can be heard as you come to it, and the pools between are quiet.
+- New sounds for the waterfall, which grows with the brook, and for rain, which sounds like what it lands on: leaves, ground, water or your tent.
+- The bald summit is now Mount Wyatt.
+- A livelier title screen: two sparrows, a visiting chickadee, a swallowtail, a monarch, and summer flowers.
+
 ## 0.2.0 (2027-01-01)
 
 New sounds for water, leaves and wood, chosen by ear. Saves from earlier versions work as before.
