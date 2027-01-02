@@ -10,10 +10,18 @@ const KNOTWEED_SPREAD_CHANCE = 0.2;
 const BEAVER_CHANCE = 0.04;
 const BEAVER_MIN_ALDERS = 4;
 const MAX_DAMS = 2;
+/** Days that hard rain goes on washing in. */
+const STORM_LASTS = 2;
 /** The same troubles where nobody is being tested. */
 const GENTLE = { knotweedChance: 0.04, knotweedGrowth: 0.035, spreadThreshold: 0.75, spreadChance: 0.08, mostPatches: 4, beaverChance: 0.08 };
-/** Days between two remarks on hard rain. */
+/** Days between two remarks on hard rain, and between one beaver and the next where a dam has been taken out. */
 const RAIN_REMARK = 12;
+const BEAVER_REST = 40;
+/** Silt (0 – 1) at which water is no longer clear, and a rise in it that anybody would notice. */
+const CLOUDY = 0.3;
+const COLOURED = 0.12;
+
+const lately = (sim: WatershedSim, opening: string, days: number) => sim.log.some((e) => e.kind === 'event' && e.message.startsWith(opening) && e.day > sim.day - days);
 
 function alderCount(sim: WatershedSim): number {
   return sim.tiles.reduce((n, t) => n + t.plants.filter((p) => p.speciesId === 'speckled_alder').length, 0);
@@ -32,12 +40,7 @@ export function whereabouts(t: Tile): string {
 function stirGently(sim: WatershedSim): void {
   if (!sim.tended) return;
   const { rng } = sim;
-  if (sim.weather.stormDays === 0 && sim.rainsHard(sim.day - 1)) {
-    sim.weather.stormDays = 2;
-    if (!sim.log.some((e) => e.kind === 'event' && e.message.startsWith('Hard rain') && e.day > sim.day - RAIN_REMARK)) {
-      sim.record('event', sim.meanStreamTurbidity() < 0.3 ? 'Hard rain yesterday, and the brook has hardly coloured. The banks are holding.' : 'Hard rain yesterday. Bare ground has washed into the brook, and it will run brown for a day or two.');
-    }
-  }
+  if (sim.weather.stormDays === 0 && sim.rainsHard(sim.day - 1)) sim.weather.stormDays = STORM_LASTS;
   if (sim.seasonInfo().season === 'winter') return;
   if (!sim.tiles.some((t) => t.invasive > 0) && rng.next() < GENTLE.knotweedChance) {
     const tile = rng.pick(sim.tiles.filter((t) => t.terrain === 'bank' && sim.coverOf(t) < 0.6));
@@ -46,10 +49,18 @@ function stirGently(sim: WatershedSim): void {
       sim.record('event', `Japanese knotweed has come up ${whereabouts(tile)}. It is easy to dig out while it is small.`);
     }
   }
-  if (sim.welcomes('beaver') && !sim.streamPath.some((t) => t.hasDam) && alderCount(sim) >= BEAVER_MIN_ALDERS && rng.next() < GENTLE.beaverChance) {
+  if (sim.welcomes('beaver') && !sim.streamPath.some((t) => t.hasDam) && alderCount(sim) >= BEAVER_MIN_ALDERS && !lately(sim, 'A beaver', BEAVER_REST) && rng.next() < GENTLE.beaverChance) {
     const site = settleBeaver(sim);
     if (site) sim.record('event', `A beaver has come to your alders. It took one and built a dam ${whereabouts(site)}. The pond will catch silt and hold water, and warm it a little. You can leave it, or notch it with the spade.`);
   }
+}
+
+/** Says what the first day after hard rain did to the brook. `before` is how silty it was. Call once the water has run. */
+export function remarkOnRain(sim: WatershedSim, before: number): void {
+  if (!sim.flags.gentle || sim.weather.stormDays !== STORM_LASTS || lately(sim, 'Hard rain', RAIN_REMARK)) return;
+  const now = sim.meanStreamTurbidity();
+  const held = now < CLOUDY && now - before < COLOURED;
+  sim.record('event', held ? 'Hard rain yesterday, and the brook has hardly coloured. The banks are holding.' : 'Hard rain yesterday. Soil has washed in off the banks, and the brook will run brown for a day or two.');
 }
 
 /** Dams the brook beside somebody's alders, at the cost of one of them. */

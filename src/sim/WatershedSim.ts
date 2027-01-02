@@ -4,7 +4,7 @@ import objectiveData from '../data/objectives.json';
 import economyData from '../data/economy.json';
 import { Rng } from './Rng';
 import { NEUTRAL_SEASON, SUMMER_OPEN_C, SUMMER_SHADED_C, seasonEffects, type SeasonEffects } from './Seasons';
-import { rollDisturbances, stepInvasives, decayWeather } from './Disturbances';
+import { rollDisturbances, stepInvasives, decayWeather, remarkOnRain } from './Disturbances';
 import { TREE_FLORA, coolingWeight } from './TreeSpecies';
 import type {
   ActionResult,
@@ -701,7 +701,9 @@ export class WatershedSim {
       if (this.flags.disturbances) rollDisturbances(this);
       this.stepPlants();
       if (this.flags.disturbances) stepInvasives(this);
+      const silt = this.meanStreamTurbidity();
       this.stepEnvironment();
+      remarkOnRain(this, silt);
       this.evaluateFauna(false);
       this.stepEconomy();
       this.evaluateObjectives();

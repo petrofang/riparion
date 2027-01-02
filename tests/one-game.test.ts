@@ -58,6 +58,13 @@ describe('the one game', () => {
       built = Math.max(built, dams());
     }
     expect(built).toBe(1);
+    // Whoever takes the dam out is left in peace for a good while.
+    const came = () => sim.log.filter((e) => e.message.startsWith('A beaver')).map((e) => e.day);
+    for (let d = 0; d < 200; d++) {
+      for (const t of sim.streamPath) if (t.hasDam) sim.removeDam(t.x, t.z);
+      sim.advanceDay(1);
+    }
+    came().slice(1).forEach((day, i) => expect(day - came()[i]).toBeGreaterThanOrEqual(40));
   });
 
   it('muddies the brook when it really rains, and less where the banks are held', () => {
@@ -74,7 +81,7 @@ describe('the one game', () => {
     const [bare, held] = [silt(false), silt(true)];
     expect(bare.rose).toBeGreaterThan(held.rose + 0.05);
     expect(bare.said).toHaveLength(1);
-    expect(bare.said[0]).toMatch(/washed into the brook/);
+    expect(bare.said[0]).toMatch(/washed in off the banks/);
     expect(held.said[0]).toMatch(/banks are holding/);
   });
 
