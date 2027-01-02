@@ -1,13 +1,20 @@
+import type { CaseRecord } from '../src/nature/CaseFile';
 import type { Expedition } from '../src/nature/Expedition';
+import type { Reasoning } from '../src/nature/Reasoning';
 
 /** Argues a question of its own shape as well as the evidence in hand allows, and writes it down if it holds. */
 export function argue(e: Expedition, caseId: string): void {
-  const r = e.reasoning;
-  const s = r.shape(caseId);
   const c = e.cases.get(caseId);
-  if (!s || !c || e.cases.state(caseId).solved) return;
-  const act = (name: string, ...args: string[]) => r.act(caseId, name, args.join('|'));
-  const found = r.found(caseId);
+  if (!c || !e.reasoning.shape(caseId) || e.cases.state(caseId).solved) return;
+  argueThrough(e.reasoning, c);
+  e.conclude(caseId);
+}
+
+/** Takes every step of an argument that the evidence allows. */
+export function argueThrough(r: Reasoning, c: CaseRecord, first?: string): void {
+  const s = r.shape(c.id)!;
+  const act = (name: string, ...args: string[]) => r.act(c.id, name, args.join('|'));
+  const found = r.found(c.id);
   const right = c.hypotheses.find((h) => h.correct)!;
   switch (s.shape) {
     case 'predict':
@@ -20,7 +27,7 @@ export function argue(e: Expedition, caseId: string): void {
       act('check');
       break;
     case 'revise':
-      act('first', s.tempting);
+      act('first', first ?? s.tempting);
       for (const k of found) act('answer', k);
       act('now', right.id);
       break;
@@ -35,5 +42,4 @@ export function argue(e: Expedition, caseId: string): void {
     case 'join':
       for (const m of s.marks) act('link', m.id, m.from);
   }
-  e.conclude(caseId);
 }

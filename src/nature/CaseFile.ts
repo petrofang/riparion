@@ -122,6 +122,8 @@ export class CaseBook {
   readonly cases: readonly CaseRecord[];
   private readonly lookup: ClueLookup;
   private states = new Map<string, CaseState>();
+  /** Whether what has been found is enough for the way a question is argued, where that is more than a count of clues. */
+  suffices: (id: string, found: readonly string[]) => boolean = () => true;
 
   constructor(cases: readonly CaseRecord[], lookup: ClueLookup) {
     this.cases = cases;
@@ -156,7 +158,7 @@ export class CaseBook {
     const have = found.length + (s.coreRead ? 1 : 0);
     if (s.coreRead) found.push(CORE_CLUE);
     const lacking = (c.key ?? []).filter((k) => !found.includes(k));
-    const status = s.solved ? 'solved' : have >= needed && !lacking.length ? 'ready' : have || this.lookup.isFound(c.place) ? 'open' : 'unopened';
+    const status = s.solved ? 'solved' : have >= needed && !lacking.length && this.suffices(id, found) ? 'ready' : have || this.lookup.isFound(c.place) ? 'open' : 'unopened';
     return { status, found, missing, needed, lacking, coreRead: s.coreRead };
   }
 

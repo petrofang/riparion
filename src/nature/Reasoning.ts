@@ -110,6 +110,14 @@ export class Reasoning {
 
   constructor(cases: CaseBook) {
     this.cases = cases;
+    cases.suffices = (id, found) => this.suffices(id, found);
+  }
+
+  /** To be called ready, a question must be one the player can finish with thinking alone. */
+  private suffices(caseId: string, found: readonly string[]): boolean {
+    const s = this.shape(caseId);
+    // Whichever wrong idea they begin with, they must have something to say against it.
+    return s?.shape !== 'revise' || this.record(caseId).hypotheses.every((h) => h.correct || h.contradictedBy.some((k) => found.includes(k)));
   }
 
   shape(caseId: string): Shape | null {
@@ -143,10 +151,15 @@ export class Reasoning {
     return { expected, result: expected === t.seen ? 'holds' : 'fails' };
   }
 
-  /** Whether an idea has been knocked down by its own prediction, or has stood every test. */
+  /**
+   * Whether an idea has been knocked down by its own prediction, or stands: it has said what it expects of every test, and has come
+   * through one that no other idea would. A test nobody has looked into yet does not hold it back.
+   */
   standing(s: Predict, idea: string): 'fallen' | 'stands' | null {
-    const all = s.tests.map((t) => this.outcome(s, idea, t.id).result);
-    return all.includes('fails') ? 'fallen' : all.every((r) => r === 'holds') ? 'stands' : null;
+    const all = s.tests.map((t) => ({ t, result: this.outcome(s, idea, t.id).result }));
+    if (all.some(({ result }) => result === 'fails')) return 'fallen';
+    const alone = (t: Predict['tests'][number]) => Object.entries(s.expects).every(([other, x]) => other === idea || x[t.id] !== t.seen);
+    return all.every(({ result }) => result) && all.some(({ t, result }) => result === 'holds' && alone(t)) ? 'stands' : null;
   }
 
   /* ------------------------------------------------------------------ order */
@@ -181,7 +194,9 @@ export class Reasoning {
   private wanted(s: Revise): number {
     const rival = this.rival(s);
     const against = rival ? this.idea(s.case, rival)!.contradictedBy.filter((k) => this.record(s.case).clues.includes(k)) : [];
-    return Math.min(s.need, against.length);
+    // With evidence enough to answer, one good find will do if there is no other in hand.
+    const most = this.cases.progress(s.case).status === 'ready' ? against.filter((k) => this.found(s.case).includes(k)).length : against.length;
+    return Math.min(s.need, most);
   }
 
   pressedEnough(s: Revise): boolean {
@@ -372,7 +387,7 @@ export class Reasoning {
     const { picks } = this.thought(caseId);
     let whole = false;
     let gaveUp: string | null = null;
-    if (s.shape === 'predict') whole = this.standing(s, right.id) === 'stands' && Object.keys(s.expects).some((i) => i !== right.id && this.standing(s, i) === 'fallen');
+    if (s.shape === 'predict') whole = this.standing(s, right.id) === 'stands';
     else if (s.shape === 'order') whole = picks.checked === 'holds';
     else if (s.shape === 'revise') {
       whole = this.pressedEnough(s) && picks.now === right.id;
@@ -391,6 +406,7 @@ export class Reasoning {
     if (this.conclusion(caseId)) return 'It holds together. Open your book and write it down.';
     switch (s.shape) {
       case 'predict':
+        if (this.cases.progress(caseId).status === 'ready') return 'You have all you need. In your book, choose the idea you believe, and say what it expects.';
         return Object.keys(picks).some((k) => k.includes('.')) ? null : 'Before you measure anything, open your book and say what you expect to find.';
       case 'revise':
         return !picks.first && this.found(caseId).length ? 'You must have a first thought by now. Put it in your book, and see if it lasts.' : null;

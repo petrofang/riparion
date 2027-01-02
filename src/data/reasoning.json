@@ -15,7 +15,7 @@
           ]
         },
         {
-          "id": "ages", "ask": "Will they all be of an age?", "go": "Compare the trees that have come up since.", "clue": "even_aged_canopy", "seen": "one", "said": "Everything that has grown up since is much of an age.",
+          "id": "ages", "ask": "Will they all be of an age?", "go": "Look closely at the living trees standing together by the pits. Are any much older than the rest?", "clue": "even_aged_canopy", "seen": "one", "said": "Everything that has grown up since is much of an age.",
           "options": [
             { "id": "every", "text": "Every age, fresh ones beside ancient ones" },
             { "id": "one", "text": "One age. It happened all at once" }

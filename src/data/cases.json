@@ -46,6 +46,7 @@
       "survey": [
         { "id": "pits", "clue": "pillow_and_cradle", "text": "Stand on a hump and look across its hollow." },
         { "id": "trunks", "clue": "aligned_deadfalls", "text": "Find trunks lying where they fell." },
+        { "id": "ages", "clue": "even_aged_canopy", "text": "Look closely at the living trees standing together by the pits. Are any much older than the rest?" },
         { "id": "bearing", "act": "bearing", "aim": 315, "within": 32, "text": "Take a bearing along the fall, from hollow to hump: face that way with the compass up (N), turn the ring's N to the red end (Q, E) and hold still.", "finding": { "name": "They fell to the {v}", "means": "From hollow to hump and from root to top it is the same direction. The wind that did this came from the other way, the southeast." }, "for": ["hurricane"], "against": ["ordinary", "loggers"] },
         { "id": "core", "act": "core", "tool": "borer", "text": "Come back with a borer and find the year. Which tree would know? One that was here: it may lean the way the others fell, or stand far stouter than the rest. Failing that, core three of the young ones." }
       ],

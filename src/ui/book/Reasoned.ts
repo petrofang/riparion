@@ -6,7 +6,7 @@ import type { StoryCase } from '../../nature/Expedition';
 import { capital, words } from '../../nature/Insight';
 import type { Doubt, Join, Order, Predict, Revise, Shape, Wait } from '../../nature/Reasoning';
 import { isFinding } from '../../nature/Survey';
-import { cluePicture, missingFrom, shuffled } from './clues';
+import { cluePicture, missingFrom, shuffled, type Wanted } from './clues';
 import type { Desk, Spread } from './Desk';
 import { esc, go } from './html';
 import './reasoned.css';
@@ -73,11 +73,21 @@ export class Reasoned {
   /* ---------- the left page ---------- */
 
   private left(c: StoryCase): string {
-    const todo = missingFrom(this.desk, c).map((m) => `<li>${m.key ? `<kbd title="${esc(m.tool)}">${m.key}</kbd>` : ''}${esc(m.text)}</li>`).join('');
+    const list = (wanted: Wanted[]) => wanted.map((m) => `<li>${m.key ? `<kbd title="${esc(m.tool)}">${m.key}</kbd>` : ''}${esc(m.text)}</li>`).join('');
+    const missing = missingFrom(this.desk, c);
+    const [todo, later] = [list(missing.filter((m) => !m.lacking)), list(missing.filter((m) => m.lacking))];
+    const ready = this.expedition.cases.progress(c.id).status === 'ready';
     const found = this.expedition.reasoning.found(c.id);
     return `<p class="lb-intro">${this.desk.words.text(c.intro)}</p><p class="lb-question">${esc(c.question)}</p>
       ${found.length ? `<h3>What you have</h3><div class="rs-finds">${found.map((k) => `<div class="rs-find">${this.card(c, k)}</div>`).join('')}</div>` : ''}
-      ${todo ? `<h3>${found.length ? 'Still to do' : 'To do there'}</h3><ul class="bk-todo">${todo}</ul>` : ''}`;
+      ${todo ? `<h3>${ready ? 'You could still' : found.length ? 'Still to do' : 'To do there'}</h3><ul class="bk-todo">${todo}</ul>` : ''}
+      ${later ? `<h3>For another day</h3><ul class="bk-todo">${later}</ul>${this.needs(c) ? '' : '<p class="lb-quiet">You can answer without it.</p>'}` : ''}`;
+  }
+
+  /** Whether a question cannot be answered without something the player has no tool for. */
+  private needs(c: StoryCase): boolean {
+    const { lacking } = this.expedition.cases.progress(c.id);
+    return missingFrom(this.desk, c).some((m) => m.lacking && lacking.includes(m.id));
   }
 
   private card(c: StoryCase, clue: string): string {
@@ -99,17 +109,21 @@ export class Reasoned {
     const open = r.thought(c.id).picks.idea ?? null;
     const ideas = shuffled(c).map(({ id }) => {
       const how = r.standing(s, id);
-      const mark = how === 'fallen' ? '<em>its own prediction sank it</em>' : how === 'stands' ? '<em class="good">it has stood every test</em>' : '';
+      const mark = how === 'fallen' ? '<em>its own prediction sank it</em>' : how === 'stands' ? '<em class="good">it has stood its tests</em>' : '';
       return `<li><button type="button" class="lb-idea ${how === 'fallen' ? 'refuted' : ''} ${open === id ? 'active' : ''}" aria-pressed="${open === id}" ${this.to(c, 'idea', id)}><span>${how === 'fallen' ? '✕' : how === 'stands' ? '✓' : '?'}</span><b>${this.text(c, id)}</b>${mark}</button></li>`;
     }).join('');
+    const settled = open !== null && r.standing(s, open) === 'stands' && r.conclusion(c.id) !== null;
+    const unsaid = open !== null && s.tests.some((t) => !r.outcome(s, open, t.id).expected);
+    const ready = this.expedition.cases.progress(c.id).status === 'ready' && !r.conclusion(c.id);
+    const hint = !ready ? '' : `<p class="lb-hint">You have all the evidence you need. ${!open ? 'Choose the idea you believe.' : unsaid ? 'Say what this idea expects at each question below.' : 'This one has fallen. Try another.'}</p>`;
     const tests = open ? s.tests.map((t) => {
       const { expected, result } = r.outcome(s, open, t.id);
       if (!expected) return `<div class="rs-test"><h4>${esc(t.ask)}</h4><div class="rs-options">${t.options.map((o) => `<button type="button" ${this.to(c, 'expect', open, t.id, o.id)}>${esc(o.text)}</button>`).join('')}</div></div>`;
       const says = t.options.find((o) => o.id === expected)!.text;
-      const line = result === 'untested' ? `<p class="rs-go">${esc(t.go)}</p>` : `<p class="${result}">${esc(t.said)} ${result === 'holds' ? 'It holds.' : 'That is not what this idea expected.'}</p>`;
+      const line = result === 'untested' ? `<p class="rs-go">${esc(t.go)}${settled ? ' It would make the case stronger, but it stands without.' : ''}</p>` : `<p class="${result}">${esc(t.said)} ${result === 'holds' ? 'It holds.' : 'That is not what this idea expected.'}</p>`;
       return `<div class="rs-test"><h4>${esc(t.ask)}</h4><p class="rs-expected">${esc(says)}.</p>${line}</div>`;
     }).join('') : '<p class="lb-hint">Take any of them, and suppose for the moment that it is true.</p>';
-    return `<ol class="lb-ideas rs-ideas">${ideas}</ol>${open ? '<h3>If that is so, then</h3>' : ''}${tests}`;
+    return `<ol class="lb-ideas rs-ideas">${ideas}</ol>${hint}${open ? '<h3>If that is so, then</h3>' : ''}${tests}`;
   }
 
   private order(c: StoryCase, s: Order): string {
