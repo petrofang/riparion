@@ -34,6 +34,15 @@ const EAR_RANGE = 70;
 const EAR_CONE = 0.2;
 /** An animal is noticed for one at this many times the distance at which it can be named. */
 const NOTICED = 4.5;
+/** How far (radians) off centre something small on the wing may be and still be what the player means. */
+const WING_CONE = 0.07;
+/** The same once the eye is on it, so that a dart to one side does not shake the eye off. */
+const KEPT_CONE = 0.3;
+/** The colour of a firefly's light can be told from this far (m) in the dark. */
+const GLOW_RANGE = 12;
+
+/** Small, and never where it was a moment ago: a butterfly, a firefly, a warbler between two trees. */
+export const onTheWing = (s: Observable): boolean => s.kind === 'fauna' && s.state === 'in flight' && s.radius < 0.2;
 
 /** Greatest distance (m) at which something of this radius can be identified, by eye or through raised glasses. */
 export function identifyRange(radius: number, seeing: Seeing = NAKED): number {
@@ -51,6 +60,7 @@ export function sightRange(light: number): number {
  * @param blocked line-of-sight test against the ground and trees
  * @param light how well lit a subject is, 0 (pitch dark) to 1
  * @param seeing what the glasses are worth while they are up; owning them is no help
+ * @param kept what the player is already watching, if it is on the wing
  */
 export function pickSubject(
   eye: Eye,
@@ -60,6 +70,7 @@ export function pickSubject(
   blocked: (s: Observable) => boolean = () => false,
   light: (s: Observable) => number = () => 1,
   seeing: Seeing = NAKED,
+  kept: Pick<Observable, 'id' | 'individual'> | null = null,
 ): FocusTarget | null {
   let best: FocusTarget | null = null;
   let bestScore = Infinity;
@@ -79,24 +90,26 @@ export function pickSubject(
     const singing = s.state === 'singing' || s.state === 'calling';
     const byEar = singing && tools.has('ear') && distance <= EAR_RANGE && off < EAR_CONE;
     // A little generosity around small or distant bodies, so the reticle need not be pixel-perfect.
-    const aimed = off < Math.max(body * 1.15, 0.028 * fine, (0.055 * fine) / Math.max(1, distance));
+    const wing = onTheWing(s);
+    const same = wing && kept?.id === s.id && kept.individual === s.individual;
+    const aimed = off < Math.max(body * 1.15, (wing ? (same ? KEPT_CONE : WING_CONE) : 0.028) * fine, (0.055 * fine) / Math.max(1, distance));
     if (!aimed && !byEar) continue;
     const needsLens = tiny(s);
-    const range = needsLens ? 1.9 : identifyRange(s.radius, seeing);
+    const range = needsLens ? 1.9 : Math.max(identifyRange(s.radius, seeing), s.glows ? GLOW_RANGE : 0);
     // Well beyond where it could be named, an animal is a dot among dots, and nothing should point it out.
     if (s.kind === 'fauna' && !singing && distance > range * NOTICED) continue;
     let obstacle: Obstacle | null = null;
     if (!aimed || blocked(s)) obstacle = 'hidden';
     else if (needsLens && !tools.has('loupe')) obstacle = 'needs_loupe';
     else if (distance > range) obstacle = 'too_far';
-    else if (distance > sightRange(light(s)) * seeing.power) obstacle = 'too_dark';
+    else if (!s.glows && distance > sightRange(light(s)) * seeing.power) obstacle = 'too_dark';
     // Marks on one side of a trunk, or lichen on a rock face, cannot be read from behind it.
     if (!obstacle && s.kind !== 'fauna' && s.facing && x * s.facing.x + z * s.facing.z > 0) obstacle = 'wrong_side';
     const heard = obstacle !== null && byEar;
     if (heard) obstacle = null;
     // Prefer what is centred and small in front of what is large and behind.
     // Glasses are raised to look at what is alive, not at the leaves round it.
-    const score = off / Math.max(body, 0.02 * fine) - (glasses && s.kind === 'fauna' ? 3 : 0) + distance * 0.02 + (obstacle ? 2 : 0) + (heard ? 1.5 : 0);
+    const score = off / Math.max(body, (wing ? WING_CONE : 0.02) * fine) - (same ? 6 : 0) - (glasses && s.kind === 'fauna' ? 3 : 0) + distance * 0.02 + (obstacle ? 2 : 0) + (heard ? 1.5 : 0);
     if (score < bestScore) {
       bestScore = score;
       best = { subject: s, distance, obstacle, byEar: heard };

@@ -124,7 +124,7 @@ export function animalMaterials(): AnimalMaterials {
   // In the translucent material the gloss channel carries opacity.
   glass.opacityNode = g.gloss;
 
-  const glow = new THREE.MeshBasicMaterial({ color: 0xc9f25a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
+  const glow = new THREE.MeshBasicMaterial({ color: 0xffa02c, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false });
   shared = { body, glass, glow };
   return shared;
 }

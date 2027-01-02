@@ -1,7 +1,7 @@
 import * as THREE from 'three/webgpu';
 import type { WatershedSim } from '../sim/WatershedSim';
 import type { Observable } from '../nature/types';
-import type { Tile } from '../sim/Types';
+import type { Season, Tile } from '../sim/Types';
 import { tileCenterXZ, type TerrainMesh } from './TerrainMesh';
 import type { WaterSystem } from './WaterSystem';
 import { makeInstanced } from './FoliageRenderer';
@@ -34,6 +34,10 @@ const SPAWNS: Array<{ fauna: string; kind: CreatureKind; perTile: number; max: n
 ];
 
 const MAX_FIREFLIES = 260;
+/** Keeps these from being taken for any other animal. */
+const FIRST_LIGHT = 2e9;
+/** Fireflies farther off than this (m) are only lights. */
+const LIGHT_REACH = 18;
 
 function wingTexture(kind: 'monarch' | 'fritillary'): THREE.CanvasTexture {
   const c = document.createElement('canvas');
@@ -110,6 +114,9 @@ export class WildlifeRenderer {
   private readonly geos: Record<string, THREE.BufferGeometry>;
   private readonly fireflies: THREE.InstancedMesh;
   private fireflySeeds: Array<{ x: number; y: number; z: number; phase: number; speed: number }> = [];
+  private clock = 0;
+  private readonly eye = new THREE.Vector3();
+  private lightsOut = true;
 
   constructor(sim: WatershedSim, terrain: TerrainMesh, water: WaterSystem) {
     this.sim = sim;
@@ -149,7 +156,7 @@ export class WildlifeRenderer {
     };
     this.fireflies = makeInstanced(
       new THREE.SphereGeometry(0.025, 6, 4),
-      new THREE.MeshBasicMaterial({ color: 0xc9f27a, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }),
       MAX_FIREFLIES,
     );
     this.group.add(this.fireflies);
@@ -284,10 +291,17 @@ export class WildlifeRenderer {
   /** Animals of the restored reach, for looking closely. */
   observables(): Observable[] {
     const ids = Object.fromEntries(SPAWNS.map((s) => [s.kind, s.fauna]));
-    return [...this.creatures.values()].filter((c) => c.object.visible).map((c) => {
+    const lights = this.lightsOut ? [] : this.fireflySeeds.map((f, i): Observable => ({ kind: 'fauna', id: 'eastern_firefly', ...this.fireflyAt(f), radius: 0.05, state: 'in flight', individual: FIRST_LIGHT + i, glows: true }))
+      .filter((o) => (o.x - this.eye.x) ** 2 + (o.z - this.eye.z) ** 2 < LIGHT_REACH ** 2);
+    return [...lights, ...[...this.creatures.values()].filter((c) => c.object.visible).map((c): Observable => {
       const p = c.object.position;
       return { kind: 'fauna', id: ids[c.kind], x: p.x, y: p.y, z: p.z, radius: c.kind === 'trout' ? 0.2 : 0.12, state: c.kind === 'trout' ? 'swimming' : 'in flight' };
-    });
+    })];
+  }
+
+  private fireflyAt(f: (typeof this.fireflySeeds)[number]): { x: number; y: number; z: number } {
+    const t = this.clock * f.speed + f.phase;
+    return { x: f.x + Math.sin(t) * 1.6, y: f.y + Math.sin(t * 1.7) * 0.4, z: f.z + Math.cos(t * 0.8) * 1.6 };
   }
 
   get activeCount(): number {
@@ -295,7 +309,9 @@ export class WildlifeRenderer {
   }
 
   /** @param night 0 (day) – 1 (night): insects roost, fireflies glow. */
-  tick(dt: number, time: number, night = 0): void {
+  tick(dt: number, time: number, night = 0, season: Season = 'summer', eye: THREE.Vector3 = this.eye): void {
+    this.clock = time;
+    this.eye.copy(eye);
     const active = 1 - Math.min(1, Math.max(0, (night - 0.35) / 0.4));
     for (const [key, c] of this.creatures) {
       c.appear = THREE.MathUtils.clamp(c.appear + (c.leaving ? -dt : dt) * 0.8, 0, 1);
@@ -313,7 +329,7 @@ export class WildlifeRenderer {
       else if (c.kind === 'trout') this.tickTrout(c, dt, time);
       else this.tickButterfly(c, dt, time);
     }
-    this.tickFireflies(time, night);
+    this.tickFireflies(time, night, season);
   }
 
   private tickDragonfly(c: Creature, dt: number, time: number): void {
@@ -405,25 +421,27 @@ export class WildlifeRenderer {
     c.wings[0].rotation.y = Math.sin(time * 8 + c.phase) * 0.45;
   }
 
-  private tickFireflies(time: number, night: number): void {
+  private tickFireflies(time: number, night: number, season: Season): void {
     const m = new THREE.Matrix4();
     const p = new THREE.Vector3();
     const q = new THREE.Quaternion();
     const s = new THREE.Vector3();
     const col = new THREE.Color();
-    const glowLevel = Math.max(0, (night - 0.4) / 0.6);
+    const glowLevel = season === 'summer' ? Math.max(0, (night - 0.4) / 0.6) : 0;
+    this.lightsOut = glowLevel < 0.15;
     if (glowLevel <= 0) {
       this.fireflies.count = 0;
       return;
     }
     this.fireflySeeds.forEach((f, i) => {
-      const t = time * f.speed + f.phase;
-      p.set(f.x + Math.sin(t) * 1.6, f.y + Math.sin(t * 1.7) * 0.4, f.z + Math.cos(t * 0.8) * 1.6);
-      // Each firefly flashes in a slow, species-typical rhythm.
-      const flash = Math.max(0, Math.sin(time * 1.6 + f.phase * 3)) ** 6;
-      m.compose(p, q, s.setScalar(0.8 + flash * 1.2));
+      p.copy(this.fireflyAt(f));
+      // The candle firefly gutters for about a second, then goes dark for three.
+      const t = ((time / 4.4 + f.phase * 0.618) % 1) * 4.4;
+      const flash = t < 1.1 ? Math.sin((t / 1.1) * Math.PI) * (0.35 + 0.65 * Math.sin(t * 28) ** 2) : 0;
+      // Far lights are kept from shrinking to nothing, as the eye keeps them.
+      m.compose(p, q, s.setScalar((0.7 + flash * 0.7) * Math.max(1, p.distanceTo(this.eye) * 0.09)));
       this.fireflies.setMatrixAt(i, m);
-      this.fireflies.setColorAt(i, col.setRGB(0.8, 1, 0.45).multiplyScalar(flash * glowLevel));
+      this.fireflies.setColorAt(i, col.setRGB(1, 0.5, 0.1).multiplyScalar(flash * glowLevel * 2.4));
     });
     this.fireflies.count = this.fireflySeeds.length;
     this.fireflies.instanceMatrix.needsUpdate = true;

@@ -35,6 +35,8 @@ export function branchGeometry(): THREE.BufferGeometry {
 }
 
 /** Only songbirds sing; the rest call, and some make their music on wood or with their wings. */
+const lit = (one: Individual): boolean => one.record.id === 'eastern_firefly' && one.pose === 'fly';
+
 function describe(one: Individual): string {
   if (one.state === 'alert' && one.awareness >= 0.5 && !one.leaving) return 'watching you';
   if (one.state !== 'singing') return one.state;
@@ -141,8 +143,7 @@ export class FaunaDirector {
     this.showPerch(one, view);
     object.position.set(one.x, one.y, one.z);
     const d = object.position.distanceTo(this.eye);
-    const glows = one.record.id === 'eastern_firefly' && one.pose === 'fly';
-    object.visible = !one.hidden && (glows || (size * this.zoom) / Math.max(1, d) > VISIBLE_RATIO);
+    object.visible = !one.hidden && (lit(one) || (size * this.zoom) / Math.max(1, d) > VISIBLE_RATIO);
     if (view.perch) view.perch.visible = object.visible;
     if (!object.visible) return;
     object.rotation.set(one.tilt, one.heading, one.bank);
@@ -193,7 +194,7 @@ export class FaunaDirector {
       const body = Math.max(0.05, Math.min(view.animal.size, one.size * 1.2) * 0.5);
       // Swimmers float at the waterline and a web's owner sits at its hub; everything else stands on its feet.
       const lift = one.pose === 'swim' || one.traits.niche === 'web' ? 0 : body * 0.7;
-      out.push({ kind: 'fauna', id: one.record.id, x: one.x, y: one.y + lift, z: one.z, radius: body, state: describe(one), individual: one.who, awareness: one.leaving ? 1 : one.awareness, facing: { x: Math.sin(one.heading), z: Math.cos(one.heading) } });
+      out.push({ kind: 'fauna', id: one.record.id, x: one.x, y: one.y + lift, z: one.z, radius: body, state: describe(one), individual: one.who, awareness: one.leaving ? 1 : one.awareness, facing: { x: Math.sin(one.heading), z: Math.cos(one.heading) }, ...(lit(one) ? { glows: true } : {}) });
     }
     return out;
   }

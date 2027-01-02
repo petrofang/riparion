@@ -28,6 +28,8 @@ const PAUSE = 1.1;
 const STAY = 10;
 const STAY_BRIEF = 4;
 const LOST_AFTER = 2.5;
+/** Seconds a mark half made out is remembered when the animal darts out of view. */
+const SLIP = 0.9;
 /** Seconds a pencilled name is left alone before the choices come back. */
 const HOLD = 6;
 
@@ -131,6 +133,7 @@ export class IdentifyPanel {
       return session.noting ? session.progress : 0;
     }
     if (this.session) this.linger(dt, this.session);
+    if (looking && this.session?.noting) return this.session.progress;
     return unknown ? 0 : null;
   }
 
@@ -258,8 +261,8 @@ export class IdentifyPanel {
   }
 
   private linger(dt: number, q: Session): void {
-    q.noting = null;
     q.lost += dt;
+    if (q.lost > SLIP || !this.looking) q.noting = null;
     q.stay -= dt;
     q.hold -= dt;
     const s = this.expedition.sightings.get(q.id);

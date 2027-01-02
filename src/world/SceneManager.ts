@@ -833,7 +833,7 @@ export class SceneManager {
     groundWear.update(this.camera.position.x, this.camera.position.z);
     if (this.frameCount % 3 === 0) this.evidence.update(this.player.position.x, this.player.position.z);
     if (this.frameCount % 3 === 1) this.trails.update(this.player.position.x, this.player.position.z);
-    this.wildlife.tick(dt, this.elapsed, this.atmosphere.night);
+    this.wildlife.tick(dt, this.elapsed, this.atmosphere.night, this.season, this.camera.position);
     const ahead = this.player.forward();
     const around: FaunaContext = {
       x: this.player.position.x,

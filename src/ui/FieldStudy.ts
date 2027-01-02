@@ -1,5 +1,5 @@
 import type { Expedition, ExpeditionEvent } from '../nature/Expedition';
-import { OBSTACLE_TEXT, identifyRange, pickSubject, studySeconds, type FieldTool, type FocusTarget } from '../nature/Field';
+import { OBSTACLE_TEXT, identifyRange, onTheWing, pickSubject, studySeconds, type FieldTool, type FocusTarget } from '../nature/Field';
 import type { PlaceId } from '../nature/Land';
 import type { CatalogueEntry, RecordResult } from '../nature/Logbook';
 import type { Observable, Observation } from '../nature/types';
@@ -173,6 +173,7 @@ export class FieldStudy {
     this.lead.classList.toggle('slim', this.hushed || this.leadTimer <= 0);
 
     const t = this.target;
+    if (this.looking && t && onTheWing(t.subject) && !this.finished(t.subject)) this.scene.player.follow(t.subject.x, t.subject.y, t.subject.z, dt);
     this.insights.update(dt, this.looking, t, !!t && this.finished(t.subject));
     const tiny = t?.obstacle !== 'too_far' && !!t && t.distance < 2.2 && t.subject.radius < 0.12;
     const stars = t?.subject.kind === 'sky' && t.subject.id !== 'moon';
@@ -187,7 +188,9 @@ export class FieldStudy {
     const watched = this.hooks.watch?.update(dt, t, this.looking) ?? null;
     if (watched !== null) this.progress = watched;
     else if (!this.looking || !t || t.obstacle || this.finished(t.subject)) {
-      this.progress = Math.max(0, this.progress - dt * 3);
+      // What darts out of view for a moment is not forgotten.
+      const darted = this.looking && !!this.held && onTheWing(this.held) && !t;
+      this.progress = Math.max(0, this.progress - dt * (darted ? 0.4 : 3));
       if (!this.looking) this.done = null;
     } else {
       if (this.held?.id !== t.subject.id) this.progress = 0;
@@ -231,6 +234,7 @@ export class FieldStudy {
       (s) => this.scene.sight.blocked(eye, s, s.kind === 'fauna'),
       (s) => this.scene.lightAt(s.x, s.y, s.z),
       this.scene.binoculars.seeing,
+      this.looking && this.target && onTheWing(this.target.subject) ? this.target.subject : null,
     );
     if ((!this.target || this.target.obstacle) && eye.dy > 0.06) {
       const s = this.hooks.sky?.(eye.dx, eye.dy, eye.dz);

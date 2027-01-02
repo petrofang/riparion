@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { Fn, attribute, cameraPosition, cameraProjectionMatrix, cameraViewMatrix, clamp, cos, exp, float, floor, fract, max, mix, normalize, positionGeometry, screenSize, sin, smoothstep, step, uniform, varying, vec2, vec3, vec4 } from 'three/tsl';
 import type { Node } from 'three/webgpu';
+import type { Observable } from '../../nature/types';
 import { dice, type Act, type Stage } from './Stage';
 
 const PHOTINUS = 0;
@@ -9,6 +10,10 @@ const PHOTURIS = 2;
 const ANSWER = 3;
 const LIGHTS = 2800;
 const SPREAD = 74;
+/** Lights farther off than this (m) are only lights. */
+const REACH = 18;
+/** Keeps these from being taken for any other animal. */
+const FIRST_CANDLE = 3e9;
 /** Slices along each streak of light. */
 const SLICES = 12;
 
@@ -28,6 +33,8 @@ export class FireflyField implements Act {
   private readonly clock = uniform(0);
   private readonly power = uniform(0);
   private readonly middle = new THREE.Vector3();
+  private readonly eye = new THREE.Vector3();
+  private readonly candles: number[] = [];
 
   constructor() {
     const strip = new THREE.PlaneGeometry(2, 1, 1, SLICES).translate(0, 0.5, 0);
@@ -135,6 +142,7 @@ export class FireflyField implements Act {
       const phase = kind === PHOTINUS && roll() < 0.62 ? wave + roll() * 0.16 : kind === ANSWER ? wave + 0.42 + roll() * 0.12 : roll();
       this.home.setXYZW(n, x, y, z, phase + 4);
       this.habit.setXYZW(n, kind, roll(), period, 0);
+      if (kind === CANDLE) this.candles.push(n);
       n++;
     }
     this.home.needsUpdate = this.habit.needsUpdate = true;
@@ -148,11 +156,23 @@ export class FireflyField implements Act {
 
   update(stage: Stage, strength: number): void {
     this.clock.value += stage.dt;
+    this.eye.copy(stage.eye);
     this.power.value = strength * Math.min(1, Math.max(0, stage.night - 0.35) / 0.4) * (1 - 0.35 * stage.moonlight);
   }
 
   end(): void {
     this.power.value = 0;
+  }
+
+  /** The amber ones within reach are the kind in the field book. Each flash strays a little from here. */
+  observables(out: Observable[]): void {
+    if (this.power.value < 0.1) return;
+    for (const i of this.candles) {
+      const [x, y, z, seed] = [this.home.getX(i), this.home.getY(i), this.home.getZ(i), this.habit.getY(i)];
+      if ((x - this.eye.x) ** 2 + (z - this.eye.z) ** 2 > REACH * REACH) continue;
+      const wander = this.clock.value * 0.13 + seed * 63;
+      out.push({ kind: 'fauna', id: 'eastern_firefly', x: x + Math.sin(wander) * 2.6, y: y + 0.17, z: z + Math.cos(wander * 0.83) * 2.6, radius: 0.05, state: 'in flight', individual: FIRST_CANDLE + i, glows: true });
+    }
   }
 
   focus(out: THREE.Vector3): boolean {

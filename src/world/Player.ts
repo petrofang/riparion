@@ -11,6 +11,9 @@ const MAX_PITCH = Math.PI * 0.47;
 /** Deepest water (m) the player will wade into. */
 const MAX_DEPTH = 1.15;
 const BODY_RADIUS = 0.28;
+/** How far (radians) something may stray from the middle of the view before the eye follows, and how fast it does (per second). */
+const FOLLOW_SLACK = 0.02;
+const FOLLOW_SPEED = 1.1;
 /** Steepest bank (m per m) that can be scrambled up out of water, which a walker on dry ground would go round. */
 const CLAMBER = 1.9;
 
@@ -79,6 +82,18 @@ export class Player {
     const dz = z - eye.z;
     this.yaw = Math.atan2(-dx, -dz);
     this.pitch = Math.atan2(y - eye.y, Math.hypot(dx, dz));
+  }
+
+  /** Lets the eye drift after something on the move. Slow enough that the mouse always has the last word. */
+  follow(x: number, y: number, z: number, dt: number): void {
+    const eye = this.camera.position;
+    const yaw = Math.atan2(eye.x - x, eye.z - z) - this.yaw;
+    const turn = Math.atan2(Math.sin(yaw), Math.cos(yaw));
+    const lift = Math.atan2(y - eye.y, Math.hypot(x - eye.x, z - eye.z)) - this.pitch;
+    const off = Math.hypot(turn, lift);
+    if (off < FOLLOW_SLACK) return;
+    const step = Math.min((off - FOLLOW_SLACK) * (1 - Math.exp(-dt * 4)), FOLLOW_SPEED * dt) / off;
+    this.look(turn * step, lift * step);
   }
 
   /** Unit forward vector on the ground plane. */
