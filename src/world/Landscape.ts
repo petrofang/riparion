@@ -1,6 +1,7 @@
 import * as THREE from 'three/webgpu';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { TreeIndex, planForest, type Clearing } from '../nature/ForestPlan';
+import { Tops } from '../nature/Scramble';
 import { edgeWoods } from '../nature/EdgeWoods';
 import { Horizon } from '../nature/Horizon';
 import type { Forest, GrownTree } from '../nature/Forest';
@@ -89,6 +90,8 @@ export class Landscape {
   readonly camp: THREE.Vector3;
   /** Boulders and logs, which leave no room for a tent. */
   readonly litter: Array<{ x: number; z: number; radius: number }> = [];
+  /** Boulders, logs and dead trees as hands and feet find them. */
+  readonly tops = new Tops();
   private readonly terrain: TerrainMesh;
   readonly forest: ForestRenderer;
   readonly wild: WildTerrain;
@@ -187,6 +190,8 @@ export class Landscape {
       m.compose(new THREE.Vector3(wx, land.height(wx, wz) - s * 0.35, wz), q, new THREE.Vector3(s, s, s));
       meshes[k].setMatrixAt(counts[k], m);
       this.litter.push({ x: wx, z: wz, radius: s * 0.8 });
+      const foot = land.height(wx, wz);
+      if (s > 0.55) this.tops.add({ x: wx, z: wz, radius: s * 0.82, top: foot + s * 0.27, foot });
       stones[k].setXY(counts[k]++, 0.78 + rnd(i + 6) * 0.36, (MOSSY[habitat] ?? 0.45) * (0.6 + rnd(i + 7) * 0.5));
     }
     meshes.forEach((mesh, k) => {
@@ -221,6 +226,8 @@ export class Landscape {
         // Rotting logs settle, flatten and vanish into the moss.
         m.compose(new THREE.Vector3(l.x, l.y + r * (0.75 - 1.1 * l.decay), l.z), q.setFromEuler(e), new THREE.Vector3(l.length, r * (1 - 0.35 * l.decay), r));
         logs.setMatrixAt(i, m);
+        const [core, half] = [l.y + r * (0.75 - 1.1 * l.decay), r * (1 - 0.35 * l.decay)];
+        this.tops.add({ ax: l.x, az: l.z, bx: l.x + Math.cos(l.angle) * l.length, bz: l.z + Math.sin(l.angle) * l.length, ra: r, rb: r * 0.62, ya: core + half, yb: core + rise + half * 0.62, round: true, under: [core - half, core + rise - half * 0.62] });
         const damp = MOSSY[land.habitatAt(l.x, l.z)] ?? 0.4;
         span.setXYZW(i, bark ? barkUv(bark, r, 1, 1)[0] : 1, l.length, 2 * Math.PI * r, damp * (0.35 + 0.75 * l.decay) * (bark === 'paper_birch' ? 0.65 : 1));
         // Wood goes from silver to the red-brown of rot.
@@ -248,6 +255,7 @@ export class Landscape {
       const r = s.dbhCm / 200;
       e.set((rnd(s.seed) - 0.5) * 0.12, rnd(s.seed + 1) * 6.28, (rnd(s.seed + 2) - 0.5) * 0.12);
       mesh.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), q.setFromEuler(e), new THREE.Vector3(r, height, r)));
+      this.tops.add({ x: s.x, z: s.z, radius: r + 0.16, top: s.y + Math.max(2.4, height) * 1.6, foot: s.y });
       // Chestnut weathers hard and pale, and keeps.
       mesh.setColorAt(i, c.setHSL(0.09, 0.1, (s.id === 'american_chestnut' ? 0.62 : 0.42) + rnd(s.seed + 3) * 0.16));
     });

@@ -288,6 +288,7 @@ export class SceneManager {
     this.scene.add(this.highlight);
 
     this.player = new Player(this.camera, this.tower.footing(this.trails.footing()), this.renderer.domElement);
+    this.player.tops = this.evidence.tops = this.landscape.tops;
     this.player.barrier = (from, x, z) => this.tower.plan.stops(from, x, z, this.terrain.groundAt(x, z));
     this.sound.onStart = (ctx, output) => {
       this.voices = new CallSynth(ctx, output);

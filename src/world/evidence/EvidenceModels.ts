@@ -39,6 +39,7 @@ export function buildEvidence(id: EvidenceId, seed: number, groundAt: Ground, co
   const { from, also, ...focus } = BUILDERS[id](sculpt);
   const object = sculpt.build(id, cover);
   object.userData.evidence = id;
+  object.userData.footing = sculpt.footing;
   object.userData.oneSided = ONE_SIDED.has(id);
   return { object, focus, viewFrom: { x: from?.[0] ?? 0, z: from?.[1] ?? 1 }, also: also ?? [] };
 }

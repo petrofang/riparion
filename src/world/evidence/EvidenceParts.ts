@@ -323,6 +323,11 @@ export function log(s: Sculpt, o: LogOptions): Tube {
     const r = lerp(o.r0, o.r1, k);
     return [x, s.ground(x, z) + r * (1 - sink) + (o.prop ?? 0) * (1 - k), z];
   });
+  for (let i = 0; i < n; i++) {
+    const [p, q] = [path[i], path[i + 1]];
+    const [ra, rb] = [lerp(o.r0, o.r1, i / n), lerp(o.r0, o.r1, (i + 1) / n)];
+    s.footing.push({ ax: p[0], az: p[2], bx: q[0], bz: q[2], ra, rb, ya: p[1] + ra, yb: q[1] + rb, round: true, under: [p[1] - ra, q[1] - rb] });
+  }
   const c = tint(o.color ?? '#6d6256');
   const end: Paint = { color: tint('#7a6c59'), aux: [0.25, 0, 0, 0.5] };
   const phase = s.rand() * TAU;
@@ -346,6 +351,8 @@ export function rootwad(s: Sculpt, x: number, z: number, dir: number, radius: nu
   const n = Math.sin(dir);
   const g = s.ground(x, z);
   const soil = tint('#6f5a44');
+  const [wide, top] = [radius * 0.8, g + radius * 1.2];
+  s.footing.push({ ax: x + n * wide, az: z - c * wide, bx: x - n * wide, bz: z + c * wide, ra: radius * 0.34, rb: radius * 0.34, ya: top, yb: top, round: false });
   // Slumped plate of earth still held by the roots.
   s.stone([x - c * radius * 0.1, g + radius * 0.52, z - n * radius * 0.1], [radius * 0.75, radius * 1.7, radius * 1.9], {
     detail: 4, cuts: 4, round: 0.85, lump: 0.7, layer: 'earth', rotation: [0, -dir, 0],

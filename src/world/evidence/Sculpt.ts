@@ -14,6 +14,7 @@ import { BARK_IDS, BARK_MEAN, BARK_SIZE, cloudTexture, reliefNormal, textures, t
 import { FoliageMaterial } from '../trees/FoliageMaterial';
 import { ATLAS_COLS, ATLAS_ROWS, SPRAYS, foliageAtlas, smooth, surfaceTexture, type SprayId, type SurfaceId } from './EvidenceTextures';
 import { leavesAt } from '../../nature/LeafCalendar';
+import type { Bar, Dome } from '../../nature/Scramble';
 
 export type V3 = [number, number, number];
 /** Ground height at an offset from the object's origin, relative to the origin's own height (m). */
@@ -681,6 +682,9 @@ export class Sculpt {
       ground.touch(g);
     };
   }
+
+  /** What can be climbed over or ducked under, in the object's own frame (see nature/Scramble). */
+  readonly footing: Array<Bar | Dome> = [];
 
   /** Merges everything into one mesh per surface. */
   build(name: string, cover: CoverSampler = OPEN_WOODS): THREE.Group {

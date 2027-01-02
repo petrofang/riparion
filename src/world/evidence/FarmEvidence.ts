@@ -35,6 +35,16 @@ function wall(s: Sculpt, rubble: boolean) {
       }
     }
   }
+  // The wall as hands and feet find it: as high as the stones really stand, and low where it has slumped.
+  const crest = Array.from({ length: 25 }, (_, i) => {
+    const at = [-0.2, 0, 0.2].map((dx) => Math.max(topAt(-HALF + i / 2 + dx, cz(-HALF + i / 2) - 0.22), topAt(-HALF + i / 2 + dx, cz(-HALF + i / 2) + 0.22)));
+    return at.reduce((a, b) => a + b, 0) / 3;
+  });
+  for (let i = 0; i < 24; i++) {
+    const [x0, x1] = [-HALF + i / 2, -HALF + (i + 1) / 2];
+    if (Math.max(crest[i], crest[i + 1]) < 0.12) continue;
+    s.footing.push({ ax: x0, az: cz(x0), bx: x1, bz: cz(x1), ra: 0.46, rb: 0.46, ya: s.ground(x0, cz(x0)) + crest[i], yb: s.ground(x1, cz(x1)) + crest[i + 1], round: false });
+  }
   // Stones shed from the breach and the faces, half sunk in the leaves.
   for (let i = 0; i < (rubble ? 5 : 10); i++) {
     const x = i < 5 ? breach + s.jit(1.1) : s.jit(5.4);
