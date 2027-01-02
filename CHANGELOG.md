@@ -2,6 +2,18 @@
 
 Each release is a complete game. Releases are never changed after they're published, so any of them can be gone back to.
 
+## 0.4.0 (2027-01-02)
+
+One game. Saves from earlier versions work as before.
+
+- Two choices at the start: Begin and Sandbox. Exploring, solving and mending the brook are now one game, with no deadlines and no way to lose. Saves from the restoration challenge open in it.
+- The first mystery gives you the planting kit, so mending starts early. Some later mysteries open something new as well.
+- Hard rain, knotweed and beavers come gently, and only once you've planted. The brook's page (`J`) says plainly what it needs next.
+- A mystery that says it's ready can always be finished. "Which way did they fall?" and "Black at the root" could get stuck.
+- Hold `V` on an insect, or on any bird in the air, and your eye follows it.
+- Fireflies are seen by their own light, and the amber ones along the brook can be recorded.
+- Hawks, eagles, vultures, ravens and crows are drawn from below while they're overhead, and in the field book.
+
 ## 0.3.0 (2027-01-02)
 
 The water. Saves from earlier versions work as before.
