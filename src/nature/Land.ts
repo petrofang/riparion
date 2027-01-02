@@ -163,7 +163,7 @@ export class Land {
       { id: 'ridge', name: 'Oak Ridge', x: RIDGE.x, z: RIDGE.z, radius: 85 },
       { id: 'talus', name: 'The Rockfall', x: CLIFF_X - 14, z: -285, radius: 28 },
       { id: 'spruce', name: 'The Dark Woods', x: -375, z: -325, radius: 65 },
-      { id: 'summit', name: 'Bald Summit', x: SUMMIT.x, z: SUMMIT.z, radius: 140 },
+      { id: 'summit', name: 'Mount Wyatt', x: SUMMIT.x, z: SUMMIT.z, radius: 140 },
       { id: 'chestnuts', name: 'The Chestnut Slope', x: STORY_GROUND.chestnuts.x, z: STORY_GROUND.chestnuts.z, radius: 45 },
     ];
   }

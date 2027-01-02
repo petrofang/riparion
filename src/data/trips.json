@@ -141,7 +141,7 @@
       },
       "steps": [
         { "id": "belts", "text": "Write down a plant in each belt: the hardwoods, the spruce and fir, the stunted trees at timberline, and the open top.", "short": "Write down a plant in the next belt up", "kind": "record", "kinds": ["flora"], "habitats": ["hardwood", "spruce_fir", "krummholz", "alpine"], "distinct": "habitat", "n": 4 },
-        { "id": "top", "text": "Stand on Bald Summit in two different seasons.", "short": "Stand on Bald Summit in another season", "kind": "listen", "seconds": 4, "distinct": "season", "n": 2, "places": ["summit"] }
+        { "id": "top", "text": "Stand on Mount Wyatt in two different seasons.", "short": "Stand on Mount Wyatt in another season", "kind": "listen", "seconds": 4, "distinct": "season", "n": 2, "places": ["summit"] }
       ],
       "after": "In 1984 I tied a red thread round the last sugar maple on the way up. It is not the last one now. The last one is eleven trees higher. Nobody made an announcement. - M.T."
     },
@@ -198,7 +198,7 @@
         "sources": ["https://www.hawkmigration.org/new-to-hawkwatching/", "https://hawkcount.org/", "https://en.wikipedia.org/wiki/Broad-winged_hawk"]
       },
       "steps": [
-        { "id": "watch", "text": "Keep watch on Oak Ridge or Bald Summit on two autumn days.", "short": "Keep still on high ground and watch the sky", "kind": "listen", "seconds": 25, "distinct": "day", "n": 2, "places": ["ridge", "talus", "summit"], "seasons": ["autumn"], "hours": [8, 17.5] },
+        { "id": "watch", "text": "Keep watch on Oak Ridge or Mount Wyatt on two autumn days.", "short": "Keep still on high ground and watch the sky", "kind": "listen", "seconds": 25, "distinct": "day", "n": 2, "places": ["ridge", "talus", "summit"], "seasons": ["autumn"], "hours": [8, 17.5] },
         { "id": "birds", "text": "Write down two kinds of bird from up there in autumn.", "short": "Write down two kinds of bird from the ridge or the summit", "kind": "record", "groups": ["bird"], "places": ["ridge", "talus", "summit"], "distinct": "subject", "n": 2, "seasons": ["autumn"] }
       ],
       "after": "September 14, 1989. Eleven hundred and four broad-wings between ten and three, and I had told myself I would only stay for lunch. Most days it was a raven and a stiff neck. I'd not have missed those either. If you have only been up there on the good day, you don't know that it was good. - M.T."

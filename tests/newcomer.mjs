@@ -81,7 +81,7 @@ async function main() {
 
   console.log('Wandering off');
   await goTo('summit');
-  check('a place nobody has mentioned announces itself', await says(/Bald Summit/));
+  check('a place nobody has mentioned announces itself', await says(/Mount Wyatt/));
   const sealed = await waitFor(() => js(`/cannot read yet.*shape of the wind/is.test(document.querySelector('.notice-page.on')?.textContent ?? '')`), 40000, 'the sealed story').then(() => true, () => false);
   check('and says its story has to wait for a tool', sealed);
   await shoot('summit');
