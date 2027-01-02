@@ -24,6 +24,12 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
+      # Release 0.1.0 stays playable at /v1/, from its own release file. The checksum stops it changing unnoticed.
+      - name: Add the kept copy of 0.1.0
+        run: |
+          curl -fsSL --retry 3 -o v1.zip https://github.com/petrofang/riparion/releases/download/v0.1.0/riparion-0.1.0.zip
+          echo "74879ee6ee4a469d15248572fcc253c36eba22afeb940c74dbd2b888df5c6b56  v1.zip" | sha256sum -c
+          unzip -q v1.zip -d dist/v1
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
