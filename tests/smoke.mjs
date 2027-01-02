@@ -326,12 +326,19 @@ async function main() {
   check('a constellation can be studied into the logbook', !!learned);
   await cdp.eval(`canopy.scene.setTimeOfDay('noon')`);
 
-  // Watch a deer from right across the reach, with the glasses and without, from where it shows even lying down.
-  await cdp.eval(`(() => { const s = canopy.scene, p = s.terrain.land.place('reach'); s.fauna.brain.animals.length = 0;
-    for (let i = 0; i < 900; i++) { const a = i * 2.39996, r = Math.sqrt(i) * 2.2, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, b = i * 1.7, px = x + Math.sin(b) * 130, pz = z - Math.cos(b) * 130;
-      const eye = { x: px, y: s.terrain.heightAt(px, pz) + 1.65, z: pz }, body = { x, y: s.terrain.heightAt(x, z) + 0.4, z, radius: 0.4 };
-      if (s.terrain.waterSurfaceAt(px, pz) !== null || s.sight.blocked(eye, body) || !s.fauna.force('white_tailed_deer', x, z)) continue;
-      s.player.teleport(px, pz); return; } })()`);
+  // Watch a deer from right across the reach, with the glasses and without. It lies down out on the open meadow, as shrubs along
+  // the brook are only laid out once glasses are turned on them, and would then hide it.
+  const deerFrom = (start) => cdp.eval(`(() => { const s = canopy.scene, p = s.terrain.land.place('reach');
+    for (let i = ${start}; i < 900; i++) { const a = i * 2.39996, r = Math.sqrt(i) * 2.2, x = p.x + Math.cos(a) * r, z = p.z + Math.sin(a) * r, b = i * 1.7, px = x + Math.sin(b) * 130, pz = z - Math.cos(b) * 130;
+      const eye = { x: px, y: s.terrain.heightAt(px, pz) + 1.65, z: pz }, body = { x, y: s.terrain.heightAt(x, z) + 0.6, z, radius: 0.8 };
+      if (s.terrain.distanceToStream(x, z) < 20 || s.terrain.waterSurfaceAt(px, pz) !== null || s.sight.blocked(eye, body)) continue;
+      s.fauna.brain.animals.length = 0;
+      if (!s.fauna.force('white_tailed_deer', x, z)) continue;
+      s.player.teleport(px, pz); return i; } return -1; })()`);
+  for (let i = await deerFrom(0), tries = 0; i >= 0 && tries < 25; i = await deerFrom(i + 1), tries++) {
+    await sleep(1500);
+    if (await cdp.eval(`(() => { const s = canopy.scene, o = s.fauna.observables().find((o) => o.id === 'white_tailed_deer'); return !!o && Math.hypot(o.x - s.camera.position.x, o.z - s.camera.position.z) > 110 && !s.sight.blocked(s.camera.position, o); })()`)) break;
+  }
   const watch = () => cdp.eval(`(() => { const o = canopy.scene.fauna.observables().find((o) => o.id === 'white_tailed_deer'); if (o) canopy.scene.player.lookAt(o.x, o.y, o.z); return !!canopy.hud.expedition.sightings.get('white_tailed_deer') && !!document.querySelector('.idn-choices button'); })()`);
   await cdp.keyDown('KeyV');
   for (let i = 0; i < 12; i++) await watch().then(() => sleep(200));

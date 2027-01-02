@@ -11,6 +11,8 @@ const MAX_PITCH = Math.PI * 0.47;
 /** Deepest water (m) the player will wade into. */
 const MAX_DEPTH = 1.15;
 const BODY_RADIUS = 0.28;
+/** Steepest bank (m per m) that can be scrambled up out of water, which a walker on dry ground would go round. */
+const CLAMBER = 1.9;
 
 export type StepSurface = 'grass' | 'water' | 'gravel';
 
@@ -114,10 +116,12 @@ export class Player {
     this.velocity.x += (wx - this.velocity.x) * k;
     this.velocity.y += (wz - this.velocity.y) * k;
 
-    // The brook leans on whoever stands in it: hardly at all in a pool, hard in a spate.
+    // The brook leans on whoever is in it. Feet hold against shallow or slow water, and begin to slip as depth times speed mounts.
     const push = this.enabled && this.wading > 0.12 ? this.terrain.currentAt(this.position.x, this.position.z) : null;
     if (push) {
-      const hold = Math.min(0.7, this.wading * 0.9) * k;
+      const force = this.wading * Math.hypot(push.x, push.z);
+      const moving = Math.min(1, Math.hypot(wx, wz));
+      const hold = (0.35 * moving * Math.min(1, force / 0.3) + 0.55 * THREE.MathUtils.smoothstep(force, 0.3, 0.9)) * k;
       this.velocity.x += push.x * hold;
       this.velocity.y += push.z * hold;
     }
@@ -139,7 +143,7 @@ export class Player {
       // Too steep to climb: slide along instead of walking up cliffs.
       const rise = this.terrain.groundAt(nx, nz) - ground;
       const run = Math.hypot(nx - this.position.x, nz - this.position.z) || 1e-3;
-      if (rise / run < 1.1 && (depth < MAX_DEPTH || depth < this.wading)) {
+      if (rise / run < (this.wading > 0.05 ? CLAMBER : 1.1) && (depth < MAX_DEPTH || depth < this.wading)) {
         this.position.x = nx;
         this.position.z = nz;
       } else this.velocity.multiplyScalar(0.3);
