@@ -73,6 +73,20 @@ const HURRICANE_YEAR = 1938;
 /** Share of the trees that lived through it whose burn never closed. */
 const SCARRED = 0.7;
 
+/** Saplings bend instead of creaking (cm). */
+const CREAKS_ABOVE = 12;
+
+/** The closest of these trees that leans and is stout enough to creak. */
+export function nearestLeaner(trees: readonly GrownTree[], x: number, z: number): GrownTree | null {
+  let best: GrownTree | null = null;
+  let least = Infinity;
+  for (const t of trees) {
+    const d = (t.x - x) ** 2 + (t.z - z) ** 2;
+    if (t.lean !== null && t.dbhCm > CREAKS_ABOVE && d < least) [best, least] = [t, d];
+  }
+  return best;
+}
+
 /** Whether the hurricane pushed this tree over without bringing it down: it leans the way the others fell, and was there. */
 export function tiltedByWind(t: Pick<GrownTree, 'lean' | 'sprout' | 'birthYear'>): boolean {
   if (t.lean === null || t.sprout || t.birthYear > HURRICANE_YEAR - 4) return false;

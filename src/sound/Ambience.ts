@@ -1,6 +1,7 @@
 import type { DayPart, HabitatId } from '../nature/types';
 import { cricketChirps } from '../nature/Weather';
 import type { Season } from '../sim/Types';
+import { CREAKS, creaksFor, creakSteps } from './Creak';
 import { limiter, loopBuffer, noteBuffer } from './graph';
 import { seededRng, Take, type Note } from './Score';
 
@@ -32,6 +33,16 @@ export interface AmbienceState {
   snow: number;
   /** 0–1 watershed health. */
   health: number;
+  /** The nearest tree that leans, which is the one that creaks. */
+  leaner?: Leaner | null;
+}
+
+export interface Leaner {
+  /** Metres away. */
+  distance: number;
+  /** −1 to the listener's left … 1 to the right. */
+  side: number;
+  dbhCm: number;
 }
 
 /** What the wind has to play on in each habitat, 0–1. */
@@ -75,6 +86,8 @@ const VOICINGS = Object.keys(HABITAT.stream) as Array<keyof Voicing>;
 
 /** Seconds between parameter updates; gains glide between them. */
 const TICK = 0.12;
+/** Loudness of a creak right beside the listener. */
+const CREAK_LEVEL = 1.4;
 
 /** A looping sound with a filter and a level that glides instead of jumping. Silent until its loop is ready. */
 class Bed {
@@ -144,6 +157,9 @@ export class Ambience {
   private readonly crickets: Bed;
   private readonly peepers: Bed;
   private readonly pond: Bed;
+  private readonly creaks: Record<'heavy' | 'slight', AudioBuffer[]> = { heavy: [], slight: [] };
+  /** The pan of the creak now sounding, which follows the listener's head. */
+  private creakPan: StereoPannerNode | null = null;
   private readonly drips: AudioBuffer[] = [];
   private readonly cracks: AudioBuffer[] = [];
   private readonly making: Array<[Making, (buffer: AudioBuffer) => void]> = [];
@@ -156,6 +172,7 @@ export class Ambience {
   private gustTarget = 0.4;
   private gustTimer = 0;
   private wetness = 0;
+  private creakTimer = 12;
   private dripTimer = 1;
   private crackTimer = 40;
   private readonly chirps: AudioBuffer[] = [];
@@ -191,6 +208,7 @@ export class Ambience {
     make(loopBuffer(ctx, nightCrickets(), 12, 4), this.crickets);
     make(loopBuffer(ctx, summerField(), 14, 3), this.drone);
     for (let i = 0; i < 4; i++) this.making.push([single(ctx, drip(i), 30 + i), (buffer) => this.drips.push(buffer)]);
+    for (const kind of ['heavy', 'slight'] as const) CREAKS[kind].forEach((shape) => this.making.push([creakBuffer(ctx, shape), (buffer) => this.creaks[kind].push(buffer)]));
     this.making.push([single(ctx, frostCrack(), 40), (buffer) => this.cracks.push(buffer)]);
     this.making.push([single(ctx, treeCrickets(), 41), (buffer) => this.chirps.push(buffer)]);
     this.prepare('startRendering' in ctx ? Infinity : SLICE);
@@ -297,6 +315,18 @@ export class Ambience {
       this.chirpTimer = Math.max(-0.05, this.chirpTimer) + 60 / rate;
       this.strike(this.chirps, this.chorus, 0.86 + 0.007 * (p.tempC ?? 20));
     } else if (this.chirpTimer <= 0) this.chirpTimer = 0;
+    // Leaning trunks work against their neighbours, but only when it really blows.
+    const { leaner } = p;
+    if (leaner) {
+      this.creakPan?.pan.setTargetAtTime(leaner.side * 0.9, this.ctx.currentTime, 0.06);
+      this.creakTimer -= dt * Math.max(0, p.wind * (0.6 + 0.8 * this.gustL) - 1.1);
+      if (this.creakTimer <= 0) {
+        this.creakTimer = 14 + Math.random() * 26;
+        const near = 1 / (1 + (leaner.distance / 15) ** 1.3);
+        const pan = this.strike(this.creaks[creaksFor(leaner.dbhCm)], CREAK_LEVEL * near * (0.7 + 0.5 * Math.random()), 0.94 + 0.12 * Math.random(), leaner.side * 0.9);
+        if (pan) this.creakPan = pan;
+      }
+    }
     // Leaves go on dripping for a minute or two after the rain has stopped.
     this.dripTimer -= dt * this.wetness * p.canopy * (1 - 0.8 * p.storm) * 7;
     if (this.dripTimer <= 0) {
@@ -313,22 +343,24 @@ export class Ambience {
     }
   }
 
-  private strike(from: readonly AudioBuffer[], level: number, rate: number): void {
-    if (!from.length) return;
+  private strike(from: readonly AudioBuffer[], level: number, rate: number, side = Math.random() * 1.6 - 0.8): StereoPannerNode | null {
+    if (!from.length) return null;
     const source = this.ctx.createBufferSource();
     source.buffer = from[Math.floor(Math.random() * from.length)];
     source.playbackRate.value = rate;
     const gain = this.ctx.createGain();
     gain.gain.value = level;
     const pan = this.ctx.createStereoPanner();
-    pan.pan.value = Math.random() * 1.6 - 0.8;
+    pan.pan.value = side;
     source.connect(gain).connect(pan).connect(this.damp);
     source.onended = () => {
       source.disconnect();
       gain.disconnect();
       pan.disconnect();
+      if (this.creakPan === pan) this.creakPan = null;
     };
     source.start();
+    return pan;
   }
 }
 
@@ -378,6 +410,14 @@ function* noiseLoop(ctx: BaseAudioContext, seconds: number, grainy: boolean, sof
 function* single(ctx: BaseAudioContext, notes: readonly Note[], seed: number): Making {
   yield;
   return noteBuffer(ctx, notes, seed);
+}
+
+function* creakBuffer(ctx: BaseAudioContext, shape: Parameters<typeof creakSteps>[1]): Making {
+  const [left, right] = yield* creakSteps(ctx.sampleRate, shape);
+  const buffer = ctx.createBuffer(2, left.length, ctx.sampleRate);
+  buffer.copyToChannel(left, 0);
+  buffer.copyToChannel(right, 1);
+  return buffer;
 }
 
 function peeperChorus(): Note[] {

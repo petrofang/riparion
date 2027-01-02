@@ -119,7 +119,8 @@ export async function ambienceClips(): Promise<Clip[]> {
   return [
     await scene('hardwood, summer breeze', {}),
     await scene('spruce-fir, breeze', { habitat: 'spruce_fir', elevation: 0.6 }),
-    await scene('spruce-fir, storm wind', { habitat: 'spruce_fir', elevation: 0.6, wind: 2.6 }),
+    await scene('hardwood, windy (creak)', { wind: 1.8, gust: 1, leaner: { distance: 9, side: 0.6, dbhCm: 20 } }),
+    await scene('spruce-fir, storm wind (creak)', { habitat: 'spruce_fir', elevation: 0.6, wind: 2.6, leaner: { distance: 9, side: -0.6, dbhCm: 34 } }),
     await scene('alpine summit, blowing', { habitat: 'alpine', canopy: 0, elevation: 1, wind: 2.2 }, 3000),
     await scene('snowy hardwood, winter night', { season: 'winter', dayPart: 'night', snow: 1 }),
     await scene('meadow, summer day', { habitat: 'meadow', canopy: 0.05, elevation: 0.1 }, 11000),

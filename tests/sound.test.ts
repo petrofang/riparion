@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import faunaData from '../src/data/fauna.json';
 import type { FaunaRecord } from '../src/nature/types';
 import { composeCue, CUES, type CueName } from '../src/sound/Cues';
+import { CREAKS, creaksFor, creakSteps } from '../src/sound/Creak';
+import { nearestLeaner, type GrownTree } from '../src/nature/Forest';
 import { fft } from '../src/sound/render';
 import { renderNotes, scoreDuration, splitScore, type Note } from '../src/sound/Score';
 import { compose, VOICES } from '../src/sound/voices';
@@ -156,5 +158,29 @@ describe('interface cues', () => {
     expect(scoreDuration(notes)).toBeLessThan(3.2);
     const { left } = renderNotes(notes, RATE, 1);
     expect(left.reduce((m, v) => Math.max(m, Math.abs(v)), 0)).toBeLessThan(0.6);
+  });
+});
+
+describe('creaking trunks', () => {
+  const tree = (x: number, dbhCm: number, lean: number | null) => ({ x, z: 0, dbhCm, lean }) as GrownTree;
+
+  it('come from the nearest stout tree that leans', () => {
+    expect(nearestLeaner([tree(3, 40, null), tree(5, 6, 1), tree(20, 30, 2), tree(9, 30, 0)], 0, 0)?.x).toBe(9);
+    expect(nearestLeaner([tree(3, 40, null)], 0, 0)).toBeNull();
+  });
+
+  it('are runs of separate knocks, not a steady voice', () => {
+    for (const shape of [...CREAKS.heavy, ...CREAKS.slight]) {
+      const steps = creakSteps(44100, shape);
+      let step = steps.next();
+      while (!step.done) step = steps.next();
+      const [left] = step.value;
+      const frames = Array.from({ length: Math.floor((shape.seconds * 44100) / 220) }, (_, i) => left.subarray(i * 220, i * 220 + 220).reduce((s, v) => s + v * v, 0));
+      const mean = frames.reduce((a, b) => a + b, 0) / frames.length;
+      expect(Math.max(...frames) / mean).toBeGreaterThan(4);
+      expect(left.every((v) => Math.abs(v) < 1)).toBe(true);
+    }
+    expect(creaksFor(45)).toBe('heavy');
+    expect(creaksFor(15)).toBe('slight');
   });
 });

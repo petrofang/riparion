@@ -10,7 +10,7 @@ import { EvidenceField } from './evidence/EvidenceField';
 import { applyEvidenceSeason } from './evidence/EvidenceModels';
 import { FAUNA_RECORDS, FLORA_RECORDS } from '../nature/Expedition';
 import { dayPart } from '../nature/Land';
-import { loadForest } from '../nature/Forest';
+import { loadForest, nearestLeaner, type GrownTree } from '../nature/Forest';
 import { IRON_STRENGTH } from '../nature/Wayfinding';
 import { FaunaDirector, type FaunaContext } from './fauna/FaunaDirector';
 import { Passage } from './fauna/Passage';
@@ -61,6 +61,8 @@ import { WonderDirector } from './wonders/WonderDirector';
 /** Seconds of real time per in-game day. */
 export const DAY_SECONDS = 480;
 const DAWN = 0.25;
+/** How far off a creaking trunk is heard (m). */
+const CREAK_RANGE = 30;
 /** After a good night the morning lingers for about an hour and a half after waking. */
 const MORNING_LASTS = 0.068;
 const BASE_FOV = 68;
@@ -181,6 +183,8 @@ export class SceneManager {
   private listenTimer = 0;
   private here: HabitatId = 'meadow';
   private pondDistance = Infinity;
+  /** The nearest tree that leans on its neighbours. */
+  private leaner: GrownTree | null = null;
   private callSeed = 1;
   private canopyTimer = 0;
   private canopyTarget = 0;
@@ -639,8 +643,10 @@ export class SceneManager {
       this.here = land.habitatAt(x, z);
       this.voices.setHabitat(this.here);
       this.pondDistance = Math.min(...land.waters.map((w) => Math.max(0, Math.hypot(w.x - x, w.z - z) - Math.min(w.rx, w.rz))));
+      this.leaner = nearestLeaner(this.landscape.trees.near(x, z, CREAK_RANGE), x, z);
     }
     this.voices.setListener(x, this.camera.position.y, z, ahead.x, ahead.z);
+    const lean = this.leaner && { x: this.leaner.x - x, z: this.leaner.z - z, d: Math.hypot(this.leaner.x - x, this.leaner.z - z) };
     this.ambience.update({
       dt,
       habitat: this.here,
@@ -656,6 +662,7 @@ export class SceneManager {
       elevation: Math.min(1, Math.max(0, this.player.position.y / 260)),
       snow: this.weather.snowCover(this.player.position.y, this.yearPhase),
       health: this.healthCache,
+      leaner: lean && { distance: lean.d, side: (lean.z * ahead.x - lean.x * ahead.z) / (Math.hypot(ahead.x, ahead.z) * Math.max(2.5, lean.d)), dbhCm: this.leaner!.dbhCm },
     });
   }
 
